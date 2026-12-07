@@ -62,7 +62,7 @@
 
 .card {
   position: relative;
-  padding: calc(var(--orb-height) * .70 + 17px) 22px 24px;
+  padding: calc(var(--orb-height) * .70 + 13px) 22px 28px;
   border: 1px solid #e0d4f1;
   border-radius: 27px;
   background: #fffdff;
