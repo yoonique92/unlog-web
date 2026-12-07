@@ -53,9 +53,6 @@ export default function HomeFortuneResult({ children, onClose, onDetails, return
             loading="eager"
             className={styles.orbImage}
           />
-          <span className={styles.star}>✦</span>
-          <span className={styles.star}>✦</span>
-          <span className={styles.star}>✦</span>
         </div>
         <div className={styles.card}>
           <button type="button" className={styles.close} onClick={onClose} aria-label="운세 결과 닫기" autoFocus>
