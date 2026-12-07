@@ -22,6 +22,12 @@ describe("outdoor home interactions", () => {
     mocks.push.mockReset();
     mocks.getSaju.mockReturnValue({ dayStem: "갑", dayBranch: "자" });
     localStorage.clear();
+    Object.defineProperty(HTMLDialogElement.prototype, "showModal", { configurable: true, value: vi.fn(function (this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    }) });
+    Object.defineProperty(HTMLDialogElement.prototype, "close", { configurable: true, value: vi.fn(function (this: HTMLDialogElement) {
+      this.removeAttribute("open");
+    }) });
     vi.stubGlobal("ResizeObserver", class {
       observe() {}
       disconnect() {}
@@ -31,6 +37,7 @@ describe("outdoor home interactions", () => {
   });
   afterEach(() => {
     cleanup();
+    vi.restoreAllMocks();
     vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
@@ -62,11 +69,44 @@ describe("outdoor home interactions", () => {
     act(() => vi.advanceTimersByTime(2499));
     expect(screen.queryByRole("button", { name: "자세히 보기" })).toBeNull();
     act(() => vi.advanceTimersByTime(1));
-    expect(screen.getByRole("status").textContent).toContain("오늘의 운세");
+    expect(screen.getByRole("dialog", { name: "오늘의 운세" }).textContent).toContain("오늘의 운세");
     expect(screen.getByRole("img", { name: "신미일주 캐릭터" }).getAttribute("src"))
       .toBe("/image/home/shinmi-outdoor.png");
     fireEvent.click(screen.getByRole("button", { name: "자세히 보기" }));
     expect(mocks.push).toHaveBeenCalledExactlyOnceWith("/today");
+  });
+
+  it("closes with the X button or Escape, restores scroll, and allows a fresh draw", async () => {
+    document.body.style.overflow = "auto";
+    await act(async () => { render(<HomeFortuneDraw />); });
+    for (const escape of [false, true]) {
+      fireEvent.click(screen.getByRole("button", { name: "오늘의 운세 뽑기" }));
+      act(() => vi.advanceTimersByTime(2500));
+      const dialog = screen.getByRole("dialog", { name: "오늘의 운세" });
+      expect(dialog.hasAttribute("open")).toBe(true);
+      expect(document.body.style.overflow).toBe("hidden");
+      expect(dialog.textContent).toContain("내가 아는 것을 정리하고 설명할수록이해가 깊어져요.");
+      expect(dialog.getAttribute("aria-describedby")).toBeTruthy();
+      if (escape) fireEvent(dialog, new Event("cancel", { cancelable: true }));
+      else fireEvent.click(screen.getByRole("button", { name: "운세 결과 닫기" }));
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(document.activeElement).toBe(screen.getByRole("button", { name: "오늘의 운세 뽑기" }));
+      expect(document.body.style.overflow).toBe("auto");
+      expect(screen.getByLabelText("오늘은 어떤 운이 기다리고 있을까?")).toBeTruthy();
+    }
+    expect(mocks.push).not.toHaveBeenCalled();
+    document.body.style.overflow = "";
+  });
+
+  it("restores page scrolling when an open result unmounts", async () => {
+    document.body.style.overflow = "";
+    let unmount!: () => void;
+    await act(async () => { ({ unmount } = render(<HomeFortuneDraw />)); });
+    fireEvent.click(screen.getByRole("button", { name: "오늘의 운세 뽑기" }));
+    act(() => vi.advanceTimersByTime(2500));
+    expect(document.body.style.overflow).toBe("hidden");
+    unmount();
+    expect(document.body.style.overflow).toBe("");
   });
 
   it("releases pending draw timers on unmount", async () => {
@@ -88,7 +128,7 @@ describe("outdoor home interactions", () => {
     expect(screen.getByRole("button", { name: "오늘의 운세 뽑기" }).hasAttribute("disabled"))
       .toBe(true);
     act(() => vi.advanceTimersByTime(2500));
-    fireEvent.click(label);
+    fireEvent.click(screen.getByRole("button", { name: "자세히 보기" }));
     expect(mocks.push).toHaveBeenCalledExactlyOnceWith("/today");
   });
   it("shows the authenticated profile name and hides the nameplate for guests", async () => {

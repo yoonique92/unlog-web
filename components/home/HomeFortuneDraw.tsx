@@ -3,11 +3,12 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { House, MoonStar } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { getSaju } from "../../lib/saju";
 import type { UnlogUser } from "../../lib/user";
 import styles from "./HomeFortuneDraw.module.css";
 import HomeCharacterDialogue from "./HomeCharacterDialogue";
+import HomeFortuneResult from "./HomeFortuneResult";
 
 type DrawState = "idle" | "drawing" | "result";
 
@@ -175,6 +176,7 @@ export default function HomeFortuneDraw() {
   const sceneRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLElement>(null);
   const drawInProgress = useRef(false);
+  const resultOpener = useRef<HTMLButtonElement | null>(null);
   const activeCharacterDayPillar = characterDayPillar ?? "신미";
   useEffect(() => {
     let isCancelled = false;
@@ -273,12 +275,13 @@ export default function HomeFortuneDraw() {
     return () => window.clearTimeout(timer);
   }, [drawState]);
 
-  function handleButtonClick() {
+  function handleButtonClick(event?: MouseEvent<HTMLButtonElement>) {
     if (drawInProgress.current) return;
     if (drawState === "result") {
       router.push("/today");
       return;
     }
+    resultOpener.current = event?.currentTarget ?? null;
     drawInProgress.current = true;
     setDrawState("drawing");
   }
@@ -355,14 +358,17 @@ export default function HomeFortuneDraw() {
         {drawState === "drawing" && (
           <p className={styles.srOnly} role="status">오늘의 운세를 점치는 중이에요...</p>
         )}
-        {drawState === "result" && (
-          <div className={styles.result} role="status">
-            <p>오늘의 운세</p>
-            <p>내가 아는 것을 정리하고 설명할수록<br />이해가 깊어져요.</p>
-            <button type="button" onClick={handleButtonClick}>자세히 보기</button>
-          </div>
-        )}
+
       </div>
+      {drawState === "result" && (
+        <HomeFortuneResult
+          onClose={() => setDrawState("idle")}
+          onDetails={handleButtonClick}
+          returnFocusRef={resultOpener}
+        >
+          내가 아는 것을 정리하고 설명할수록<br />이해가 깊어져요.
+        </HomeFortuneResult>
+      )}
       {drawState !== "result" && (
         <HomeCharacterDialogue
           nickname={process.env.NEXT_PUBLIC_UNLOG_PAGES === "true" ? "TEST 버전" : nickname}

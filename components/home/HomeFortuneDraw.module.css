@@ -224,37 +224,6 @@
   pointer-events: none;
 }
 
-.result {
-  position: absolute;
-  z-index: 4;
-  left: 50%;
-  top: 69%;
-  translate: -50% 0;
-  width: min(82%, 330px);
-  padding: 14px 18px;
-  border-radius: 24px;
-  background: rgb(255 245 223 / 96%);
-  color: #674532;
-  text-align: center;
-  box-shadow: 0 5px 18px rgb(98 71 37 / 14%);
-  font-size: clamp(12px, 3.3cqw, 16px);
-}
-
-.result p:first-child {
-  font-weight: 800;
-  margin-bottom: 6px;
-}
-
-.result button {
-  margin-top: 10px;
-  padding: 8px 18px;
-  border-radius: 18px;
-  background: #fffaf0;
-  color: #674532;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 .srOnly {
   position: absolute;
   width: 1px;
