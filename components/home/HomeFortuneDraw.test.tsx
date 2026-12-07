@@ -104,21 +104,17 @@ describe("outdoor home interactions", () => {
     expect(screen.queryByText("뀨리")).toBeNull();
   });
 
-  it("shows and refreshes the browser profile nickname in the static Pages build", async () => {
+  it("shows the fixed test label in the public Pages build", async () => {
     vi.stubEnv("NEXT_PUBLIC_UNLOG_PAGES", "true");
     localStorage.setItem("unlog-user", JSON.stringify({ name: "뀨리" }));
     await act(async () => { render(<HomeFortuneDraw />); });
-    expect(screen.getByText("뀨리")).toBeTruthy();
-    expect(fetch).not.toHaveBeenCalled();
-
-    localStorage.setItem("unlog-user", JSON.stringify({ name: "새닉네임" }));
-    await act(async () => { window.dispatchEvent(new Event("focus")); });
+    expect(screen.getByText("TEST 버전")).toBeTruthy();
     expect(screen.queryByText("뀨리")).toBeNull();
-    expect(screen.getByText("새닉네임")).toBeTruthy();
+    expect(fetch).not.toHaveBeenCalled();
 
     localStorage.removeItem("unlog-user");
     await act(async () => { window.dispatchEvent(new StorageEvent("storage", { key: "unlog-user" })); });
-    expect(screen.queryByText("새닉네임")).toBeNull();
+    expect(screen.getByText("TEST 버전")).toBeTruthy();
   });
 
   it("refreshes edited nicknames and ignores an older profile response", async () => {

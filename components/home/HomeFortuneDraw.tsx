@@ -365,7 +365,7 @@ export default function HomeFortuneDraw() {
       </div>
       {drawState !== "result" && (
         <HomeCharacterDialogue
-          nickname={nickname}
+          nickname={process.env.NEXT_PUBLIC_UNLOG_PAGES === "true" ? "TEST 버전" : nickname}
           dialogue={dialogue}
           typedDialogue={typedDialogue}
         />
