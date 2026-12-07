@@ -1,5 +1,5 @@
 .modal {
-  --orb-width: calc(clamp(65px, 17.5vw, 75px) * 2 / 3);
+  --orb-width: calc(clamp(65px, 17.5vw, 75px) * 2 / 3 * 1.1);
   --orb-height: calc(var(--orb-width) * 1050 / 845);
   position: fixed;
   inset: 0;
@@ -22,14 +22,14 @@
 .composition {
   position: relative;
   /* The overhanging artwork participates in the centered composition's height. */
-  padding-top: calc(var(--orb-height) * .66);
+  padding-top: calc(var(--orb-height) * .30);
   animation: reveal .28s ease-out both;
 }
 
 .artwork {
   position: absolute;
   z-index: 1;
-  top: 5px;
+  top: 0;
   left: 50%;
   translate: -50% 0;
   width: var(--orb-width);
@@ -62,7 +62,7 @@
 
 .card {
   position: relative;
-  padding: calc(var(--orb-height) * .34 + 17px) 22px 24px;
+  padding: calc(var(--orb-height) * .70 + 17px) 22px 24px;
   border: 1px solid #e0d4f1;
   border-radius: 27px;
   background: #fffdff;
@@ -83,12 +83,13 @@
   cursor: pointer;
 }
 .eyebrow { color: #a68dc4; font-size: 10px; font-weight: 700; letter-spacing: .19em; }
-.title { margin: 7px 0 20px; color: #65468f; font-size: 22px; font-weight: 800; line-height: 1.4; }
+.title { margin: 7px 0 20px; color: #7562d3; font-size: 22px; font-weight: 800; line-height: 1.4; }
 .result {
   padding: 23px 14px;
   border-radius: 18px;
   background: #f4eefb;
   font-size: clamp(15px, 4vw, 16px);
+  font-weight: 500;
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
