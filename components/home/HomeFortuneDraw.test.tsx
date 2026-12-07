@@ -1,0 +1,80 @@
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ImgHTMLAttributes } from "react";
+
+const mocks = vi.hoisted(() => ({ push: vi.fn(), getSaju: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }));
+vi.mock("../../lib/saju", () => ({ getSaju: mocks.getSaju }));
+vi.mock("next/image", () => ({
+  default: ({ fill, preload, unoptimized, ...props }: ImgHTMLAttributes<HTMLImageElement> & {
+    fill?: boolean; preload?: boolean; unoptimized?: boolean;
+  }) => {
+    void fill; void preload; void unoptimized;
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img {...props} alt={props.alt ?? ""} />;
+  },
+}));
+import HomeFortuneDraw from "./HomeFortuneDraw";
+
+describe("outdoor home interactions", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    mocks.push.mockReset();
+    mocks.getSaju.mockReturnValue({ dayStem: "갑", dayBranch: "자" });
+    localStorage.clear();
+    vi.stubGlobal("ResizeObserver", class {
+      observe() {}
+      disconnect() {}
+    });
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }));
+  });
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("uses the saved profile mapping instead of the former fixed test character", async () => {
+    localStorage.setItem("unlog-user", JSON.stringify({
+      birthDate: "1992-01-14", birthHour: 13, birthMinute: 0,
+      calendarType: "solar", gender: "female",
+    }));
+    await act(async () => { render(<HomeFortuneDraw />); });
+    expect(screen.getByRole("img", { name: "갑자일주 캐릭터" }).getAttribute("src"))
+      .toBe("/image/home/gapja-idle.png");
+    expect(mocks.getSaju).toHaveBeenCalled();
+  });
+
+  it("shows the supplied Sinmi artwork as the unconfigured home default", async () => {
+    await act(async () => { render(<HomeFortuneDraw />); });
+    expect(screen.getByRole("img", { name: "신미일주 캐릭터" }).getAttribute("src"))
+      .toBe("/image/home/shinmi-outdoor.png");
+  });
+
+  it("draws once from the crystal ball and opens the existing today route", async () => {
+    await act(async () => { render(<HomeFortuneDraw />); });
+    const orb = screen.getByRole("button", { name: "오늘의 운세 뽑기" });
+    fireEvent.click(orb);
+    fireEvent.click(orb);
+    expect(orb.hasAttribute("disabled")).toBe(true);
+    act(() => vi.advanceTimersByTime(2499));
+    expect(screen.queryByRole("button", { name: "자세히 보기" })).toBeNull();
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.getByText("오늘의 운세")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "신미일주 캐릭터" }).getAttribute("src"))
+      .toBe("/image/home/shinmi-outdoor.png");
+    fireEvent.click(screen.getByRole("button", { name: "자세히 보기" }));
+    expect(mocks.push).toHaveBeenCalledExactlyOnceWith("/today");
+  });
+
+  it("releases pending draw timers on unmount", async () => {
+    let unmount: () => void;
+    await act(async () => { ({ unmount } = render(<HomeFortuneDraw />)); });
+    fireEvent.click(screen.getByRole("button", { name: "오늘의 운세 뽑기" }));
+    unmount!();
+    act(() => vi.advanceTimersByTime(3000));
+    expect(mocks.push).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
