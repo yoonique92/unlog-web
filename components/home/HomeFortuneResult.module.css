@@ -29,7 +29,7 @@
 .artwork {
   position: absolute;
   z-index: 1;
-  top: 0;
+  top: 5px;
   left: 50%;
   translate: -50% 0;
   width: var(--orb-width);
@@ -102,15 +102,13 @@
   margin-top: 20px;
   padding: 12px 18px;
   border-radius: 999px;
-  /* Slightly deeper lavender for white text contrast. */
-  background: #8565b0;
+  background: #7562d3;
   color: white;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
 }
 .close:hover { background: #f4eefb; }
-.details:hover { background: #7959a5; }
 .close:focus-visible, .details:focus-visible { outline: 3px solid #a68dc4; outline-offset: 2px; }
 @keyframes reveal { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
 @keyframes twinkle { 0%, 100% { opacity: .15; } 50% { opacity: .7; } }
