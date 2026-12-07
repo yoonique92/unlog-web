@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getSaju } from "../../lib/saju";
 import type { UnlogUser } from "../../lib/user";
 import styles from "./HomeFortuneDraw.module.css";
+import HomeCharacterDialogue from "./HomeCharacterDialogue";
 
 type DrawState = "idle" | "drawing" | "result";
 
@@ -170,14 +171,17 @@ export default function HomeFortuneDraw() {
   const router = useRouter();
   const [drawState, setDrawState] = useState<DrawState>("idle");
   const [characterDayPillar, setCharacterDayPillar] = useState<SupportedDayPillar | null>(null);
+  const [nickname, setNickname] = useState("");
   const sceneRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLElement>(null);
   const drawInProgress = useRef(false);
   const activeCharacterDayPillar = characterDayPillar ?? "신미";
   useEffect(() => {
     let isCancelled = false;
+    let requestVersion = 0;
 
     async function loadProfile() {
+      const version = ++requestVersion;
       await Promise.resolve();
 
       const savedUser = localStorage.getItem("unlog-user");
@@ -193,10 +197,17 @@ export default function HomeFortuneDraw() {
 
       try {
         const response = await fetch("/api/auth/me", { cache: "no-store" });
-        if (!response.ok) return;
+        if (!response.ok) {
+          if (!isCancelled && version === requestVersion && response.status === 401) {
+            setNickname("");
+          }
+          return;
+        }
 
         const data = await response.json();
-        if (!isCancelled && data?.user?.sajuProfile) {
+        if (isCancelled || version !== requestVersion) return;
+        setNickname(typeof data?.user?.name === "string" ? data.user.name.trim() : "");
+        if (data?.user?.sajuProfile) {
           setCharacterDayPillar(getSupportedDayPillar(data.user.sajuProfile));
         }
       } catch {
@@ -204,10 +215,25 @@ export default function HomeFortuneDraw() {
       }
     }
 
-    void loadProfile();
+    const refreshProfile = () => { void loadProfile(); };
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") refreshProfile();
+    };
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === null || ["unlog-user", "unlog-account", "unlog-user-id"].includes(event.key)) {
+        refreshProfile();
+      }
+    };
+    refreshProfile();
+    window.addEventListener("focus", refreshProfile);
+    window.addEventListener("storage", handleStorage);
+    document.addEventListener("visibilitychange", handleVisibility);
 
     return () => {
       isCancelled = true;
+      window.removeEventListener("focus", refreshProfile);
+      window.removeEventListener("storage", handleStorage);
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, []);
 
@@ -295,11 +321,6 @@ export default function HomeFortuneDraw() {
             unoptimized
             className={styles.characterImage}
           />
-          {drawState !== "result" && (
-            <div className={styles.speech} aria-label={dialogue}>
-              <span aria-hidden="true">{typedDialogue || " "}</span>
-            </div>
-          )}
         </div>
         <button
           type="button"
@@ -337,6 +358,13 @@ export default function HomeFortuneDraw() {
           </div>
         )}
       </div>
+      {drawState !== "result" && (
+        <HomeCharacterDialogue
+          nickname={nickname}
+          dialogue={dialogue}
+          typedDialogue={typedDialogue}
+        />
+      )}
     </section>
   );
 }

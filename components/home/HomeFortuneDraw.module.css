@@ -59,33 +59,58 @@
   filter: blur(3px);
 }
 
-.speech {
+/* This panel uses the home viewport, independently of the artwork coordinates. */
+.dialogue {
   position: absolute;
-  z-index: 2;
-  top: 88%;
+  z-index: 4;
   left: 50%;
+  bottom: clamp(16px, 2vh, 24px);
   translate: -50% 0;
-  width: max-content;
-  max-width: 82cqw;
-  min-height: 36px;
-  padding: 10px 16px;
-  border-radius: 22px;
-  background: #fff5df;
-  color: #674532;
-  text-align: center;
-  font-size: clamp(12px, 3.3cqw, 16px);
-  font-weight: 700;
-  line-height: 1.5;
-  box-shadow: 0 4px 14px rgb(98 71 37 / 12%);
+  width: 91%;
+  min-height: 100px;
+  padding: 26px 22px 22px;
+  border: 1px solid #dcc29d;
+  border-radius: 26px;
+  background: #fff5e2;
+  color: #65452f;
+  text-align: left;
+  box-shadow: 0 4px 14px rgb(101 69 47 / 13%);
+  font-size: clamp(15px, 3.8vw, 16px);
+  font-weight: 500;
+  line-height: 1.65;
 }
 
-.speech::before {
-  content: "";
+.nickname {
   position: absolute;
-  bottom: 100%;
-  left: calc(50% - 7px);
-  border-inline: 7px solid transparent;
-  border-bottom: 7px solid #fff5df;
+  top: 0;
+  left: 20px;
+  translate: 0 -50%;
+  max-width: calc(100% - 40px);
+  padding: 5px 16px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #b9a2d8;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dialogueText {
+  display: grid;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.dialogueText > span {
+  grid-area: 1 / 1;
+}
+
+/* Reserve the entire line layout before typing to avoid shifting panel edges. */
+.dialogueMeasure {
+  visibility: hidden;
 }
 
 .orb {

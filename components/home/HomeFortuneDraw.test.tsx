@@ -90,4 +90,51 @@ describe("outdoor home interactions", () => {
     fireEvent.click(label);
     expect(mocks.push).toHaveBeenCalledExactlyOnceWith("/today");
   });
+  it("shows the authenticated profile name and hides the nameplate for guests", async () => {
+    vi.mocked(fetch).mockResolvedValue({
+      ok: true,
+      json: async () => ({ user: { id: "member", name: "뀨리" } }),
+    } as Response);
+    await act(async () => { render(<HomeFortuneDraw />); });
+    expect(screen.getByText("뀨리")).toBeTruthy();
+
+    vi.mocked(fetch).mockResolvedValue({ ok: false, status: 401 } as Response);
+    await act(async () => { window.dispatchEvent(new Event("focus")); });
+    expect(screen.queryByText("뀨리")).toBeNull();
+  });
+
+  it("refreshes edited nicknames and ignores an older profile response", async () => {
+    let finishOldRequest!: (response: Response) => void;
+    vi.mocked(fetch).mockImplementationOnce(() => new Promise<Response>((resolve) => {
+      finishOldRequest = resolve;
+    }));
+    await act(async () => { render(<HomeFortuneDraw />); });
+    vi.mocked(fetch).mockResolvedValue({
+      ok: true,
+      json: async () => ({ user: { id: "member", name: "새닉네임" } }),
+    } as Response);
+    await act(async () => { window.dispatchEvent(new Event("focus")); });
+    expect(screen.getByText("새닉네임")).toBeTruthy();
+    await act(async () => {
+      finishOldRequest({
+        ok: true,
+        json: async () => ({ user: { id: "member", name: "이전닉네임" } }),
+      } as Response);
+    });
+    expect(screen.queryByText("이전닉네임")).toBeNull();
+    expect(screen.getByText("새닉네임")).toBeTruthy();
+  });
+
+  it("does not use an unauthenticated cached name or an empty profile name", async () => {
+    localStorage.setItem("unlog-user", JSON.stringify({ name: "지난방문자" }));
+    vi.mocked(fetch).mockResolvedValue({
+      ok: true,
+      json: async () => ({ user: { id: "member", name: "   " } }),
+    } as Response);
+    await act(async () => { render(<HomeFortuneDraw />); });
+    expect(screen.queryByText("지난방문자")).toBeNull();
+    expect(screen.getByLabelText("오늘은 어떤 운이 기다리고 있을까?").textContent)
+      .not.toContain("신미");
+  });
+
 });
