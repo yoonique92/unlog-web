@@ -86,13 +86,14 @@
   left: 20px;
   translate: 0 -50%;
   max-width: calc(100% - 40px);
-  padding: 5px 16px;
+  padding: 4px 10px;
   overflow: hidden;
   border-radius: 999px;
-  background: #b9a2d8;
+  background: #7562d3;
   color: white;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
   line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;

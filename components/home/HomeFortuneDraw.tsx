@@ -185,15 +185,20 @@ export default function HomeFortuneDraw() {
       await Promise.resolve();
 
       const savedUser = localStorage.getItem("unlog-user");
+      let savedProfile: Partial<UnlogUser> | null = null;
       if (savedUser && !isCancelled) {
         try {
-          setCharacterDayPillar(getSupportedDayPillar(JSON.parse(savedUser) as UnlogUser));
+          savedProfile = JSON.parse(savedUser) as Partial<UnlogUser>;
+          setCharacterDayPillar(getSupportedDayPillar(savedProfile));
         } catch {
           setCharacterDayPillar(null);
         }
       }
 
-      if (process.env.NEXT_PUBLIC_UNLOG_PAGES === "true") return;
+      if (process.env.NEXT_PUBLIC_UNLOG_PAGES === "true") {
+        setNickname(typeof savedProfile?.name === "string" ? savedProfile.name.trim() : "");
+        return;
+      }
 
       try {
         const response = await fetch("/api/auth/me", { cache: "no-store" });
