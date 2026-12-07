@@ -61,7 +61,7 @@ describe("outdoor home interactions", () => {
     act(() => vi.advanceTimersByTime(2499));
     expect(screen.queryByRole("button", { name: "자세히 보기" })).toBeNull();
     act(() => vi.advanceTimersByTime(1));
-    expect(screen.getByText("오늘의 운세")).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toContain("오늘의 운세");
     expect(screen.getByRole("img", { name: "신미일주 캐릭터" }).getAttribute("src"))
       .toBe("/image/home/shinmi-outdoor.png");
     fireEvent.click(screen.getByRole("button", { name: "자세히 보기" }));
@@ -76,5 +76,18 @@ describe("outdoor home interactions", () => {
     act(() => vi.advanceTimersByTime(3000));
     expect(mocks.push).not.toHaveBeenCalled();
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("uses the facility label and crystal ball for the same draw flow", async () => {
+    await act(async () => { render(<HomeFortuneDraw />); });
+    expect(screen.getByText("로그하우스").closest("button, a")).toBeNull();
+    const label = screen.getByRole("button", { name: "오늘의 운세" });
+    fireEvent.click(label);
+    expect(label.hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: "오늘의 운세 뽑기" }).hasAttribute("disabled"))
+      .toBe(true);
+    act(() => vi.advanceTimersByTime(2500));
+    fireEvent.click(label);
+    expect(mocks.push).toHaveBeenCalledExactlyOnceWith("/today");
   });
 });

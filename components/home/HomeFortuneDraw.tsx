@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { House, MoonStar } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getSaju } from "../../lib/saju";
 import type { UnlogUser } from "../../lib/user";
@@ -310,6 +311,20 @@ export default function HomeFortuneDraw() {
         >
           <span className={styles.orbGlow} aria-hidden="true" />
           <span className={styles.sparkle} aria-hidden="true">✦</span>
+        </button>
+        <div className={`${styles.facilityLabel} ${styles.houseLabel}`}>
+          <House aria-hidden="true" strokeWidth={1.7} />
+          <span>로그하우스</span>
+        </div>
+        <button
+          type="button"
+          className={`${styles.facilityLabel} ${styles.fortuneLabel}`}
+          onClick={handleButtonClick}
+          disabled={drawState === "drawing"}
+          aria-busy={drawState === "drawing"}
+        >
+          <MoonStar aria-hidden="true" strokeWidth={1.7} />
+          <span>오늘의 운세</span>
         </button>
         {drawState === "drawing" && (
           <p className={styles.srOnly} role="status">오늘의 운세를 점치는 중이에요...</p>
