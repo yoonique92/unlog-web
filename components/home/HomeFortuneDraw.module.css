@@ -7,9 +7,9 @@
 
 .scene {
   /* Placement coordinates measured against the supplied outdoor artwork. */
-  --character-width: 41%;
+  --character-width: 45.1%;
   --character-center-x: 50%;
-  --character-center-y: 57%;
+  --character-center-y: 54.5%;
   --orb-left: 21%;
   --orb-top: 43.2%;
   --orb-width: 12.5%;
@@ -61,6 +61,8 @@
 
 /* This panel uses the home viewport, independently of the artwork coordinates. */
 .dialogue {
+  --dialogue-text-inset: 22px;
+  --nickname-padding: 10px;
   position: absolute;
   z-index: 4;
   left: 50%;
@@ -68,7 +70,7 @@
   translate: -50% 0;
   width: 91%;
   min-height: 100px;
-  padding: 26px 22px 22px;
+  padding: 26px var(--dialogue-text-inset) 22px;
   border: 1px solid #dcc29d;
   border-radius: 26px;
   background: #fff5e2;
@@ -83,15 +85,15 @@
 .nickname {
   position: absolute;
   top: 0;
-  left: 20px;
+  left: calc(var(--dialogue-text-inset) - var(--nickname-padding));
   translate: 0 -50%;
   max-width: calc(100% - 40px);
-  padding: 4px 10px;
+  padding: 4px var(--nickname-padding);
   overflow: hidden;
   border-radius: 999px;
   background: #7562d3;
   color: white;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.04em;
   line-height: 1.4;

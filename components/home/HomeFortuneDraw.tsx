@@ -8,6 +8,7 @@ import { getSaju } from "../../lib/saju";
 import type { UnlogUser } from "../../lib/user";
 import styles from "./HomeFortuneDraw.module.css";
 import HomeCharacterDialogue from "./HomeCharacterDialogue";
+import HomeCharacterBlink from "./HomeCharacterBlink";
 import HomeFortuneResult from "./HomeFortuneResult";
 
 type DrawState = "idle" | "drawing" | "result";
@@ -287,7 +288,7 @@ export default function HomeFortuneDraw() {
   }
 
   const dialogue = drawState === "drawing"
-    ? "오늘의 운세를 점치는 중이에요..."
+    ? "오늘의 운세를 확인 중이에요..."
     : "오늘은 어떤 운이 기다리고 있을까?";
   const [typedDialogue, setTypedDialogue] = useState("");
   useEffect(() => {
@@ -329,6 +330,10 @@ export default function HomeFortuneDraw() {
             unoptimized
             className={styles.characterImage}
           />
+          <HomeCharacterBlink
+            key={activeCharacterDayPillar}
+            src={characterByDayPillar[activeCharacterDayPillar].idle}
+          />
         </div>
         <button
           type="button"
@@ -356,7 +361,7 @@ export default function HomeFortuneDraw() {
           <span>오늘의 운세</span>
         </button>
         {drawState === "drawing" && (
-          <p className={styles.srOnly} role="status">오늘의 운세를 점치는 중이에요...</p>
+          <p className={styles.srOnly} role="status">오늘의 운세를 확인 중이에요...</p>
         )}
 
       </div>

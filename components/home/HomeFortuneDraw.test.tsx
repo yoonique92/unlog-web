@@ -66,6 +66,8 @@ describe("outdoor home interactions", () => {
     fireEvent.click(orb);
     fireEvent.click(orb);
     expect(orb.hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("status").textContent).toBe("오늘의 운세를 확인 중이에요...");
+    expect(screen.getByLabelText("오늘의 운세를 확인 중이에요...")).toBeTruthy();
     act(() => vi.advanceTimersByTime(2499));
     expect(screen.queryByRole("button", { name: "자세히 보기" })).toBeNull();
     act(() => vi.advanceTimersByTime(1));

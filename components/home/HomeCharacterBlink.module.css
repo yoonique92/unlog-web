@@ -1,0 +1,36 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  opacity: 0;
+  animation: blink 5.2s linear infinite;
+}
+
+.eye {
+  position: absolute;
+  border-radius: 50%;
+  background: linear-gradient(var(--eyelid-top), var(--eyelid-bottom));
+}
+
+.eye::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  top: 35%;
+  width: 80%;
+  height: 25%;
+  border-bottom: 1px solid #604133;
+  border-radius: 0 0 50% 50%;
+}
+
+/* Both eyes close together for about 160ms; the source artwork stays still. */
+@keyframes blink {
+  0%, 92%, 98%, 100% { opacity: 0; }
+  93%, 96% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer { display: none; animation: none; }
+}
