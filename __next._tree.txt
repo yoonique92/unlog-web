@@ -1,3 +1,3 @@
-:HL["/unlog-web/_next/static/css/c5fefdb125a6d5c6.css","style"]
-:HL["/unlog-web/_next/static/css/9941a5f1d760642f.css","style"]
-0:{"tree":{"name":"","param":null,"prefetchHints":4176,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":4256,"slots":null}}},"staleTime":300,"buildId":"VVLIiJ4OZeDz03toQN0b7"}
+:HL["/unlog-web/_next/static/css/6816b7de32b9484d.css","style"]
+:HL["/unlog-web/_next/static/css/85cd148a7d0a9ba0.css","style"]
+0:{"tree":{"name":"","param":null,"prefetchHints":4176,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":4256,"slots":null}}},"staleTime":300,"buildId":"WDPpia682PQicReQVFQcy"}
