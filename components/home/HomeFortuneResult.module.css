@@ -1,5 +1,5 @@
 .modal {
-  --orb-width: clamp(65px, 17.5vw, 75px);
+  --orb-width: calc(clamp(65px, 17.5vw, 75px) * 2 / 3);
   --orb-height: calc(var(--orb-width) * 1050 / 845);
   position: fixed;
   inset: 0;
