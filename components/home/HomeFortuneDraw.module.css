@@ -8,7 +8,7 @@
 .scene {
   /* Placement coordinates measured against the supplied outdoor artwork. */
   --character-width: 45.1%;
-  --character-center-x: 50%;
+  --character-center-x: calc(50% + 15px);
   --character-center-y: 54.5%;
   --orb-left: 21%;
   --orb-top: 43.2%;
