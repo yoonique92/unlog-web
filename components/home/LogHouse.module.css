@@ -1,4 +1,7 @@
-.interior { background: #f5dcc4; }
+.interior {
+  --scene-rise: 20px;
+  background: #f5dcc4;
+}
 .record {
   /* Notebook center x=441/864, with the tail above its y=840 top edge. */
   --record-x: 51%;
