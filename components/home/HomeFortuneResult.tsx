@@ -25,6 +25,9 @@ export default function HomeFortuneResult({ children, onClose, onDetails, return
     document.body.style.overflow = "hidden";
     // Native modal dialogs make the entire page inert, trap focus, and restore
     // focus to the opener on close, including when rendered in the app frame.
+    // showModal/autofocus can inherit :focus-visible on touch browsers.
+    // Preserve opening via keyboard, and track Tab/pointer input in this modal only.
+    dialog.dataset.keyboardFocus = String(opener?.matches(":focus-visible") ?? false);
     dialog.showModal();
     return () => {
       dialog.close();
@@ -40,6 +43,10 @@ export default function HomeFortuneResult({ children, onClose, onDetails, return
       aria-labelledby={titleId}
       aria-describedby={resultId}
       aria-modal="true"
+      onKeyDownCapture={(event) => {
+        if (event.key === "Tab") event.currentTarget.dataset.keyboardFocus = "true";
+      }}
+      onPointerDownCapture={(event) => { event.currentTarget.dataset.keyboardFocus = "false"; }}
       onCancel={(event) => { event.preventDefault(); onClose(); }}
     >
       <div className={styles.composition}>
