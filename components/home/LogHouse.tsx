@@ -20,7 +20,7 @@ export default function LogHouse() {
           sizes="(max-width: 639px) 100vw, 430px" className={scene.background} />
         <div className={`${scene.facilityLabel} ${styles.record}`}>
           <NotebookPen aria-hidden="true" strokeWidth={1.7} />
-          <span>기록</span>
+          <span>오늘의 기록</span>
         </div>
       </div>
       <Link href="/" className={styles.back} aria-label="야외 홈으로 돌아가기">
