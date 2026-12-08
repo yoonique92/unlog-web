@@ -128,7 +128,7 @@ describe("outdoor home interactions", () => {
 
   it("uses the facility label and crystal ball for the same draw flow", async () => {
     await act(async () => { render(<HomeFortuneDraw />); });
-    expect(screen.getByText("로그하우스").closest("button, a")).toBeNull();
+    expect(screen.getByRole("link", { name: "로그하우스" }).getAttribute("href")).toBe("/house");
     const label = screen.getByRole("button", { name: "오늘의 운세" });
     fireEvent.click(label);
     expect(label.hasAttribute("disabled")).toBe(true);

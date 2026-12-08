@@ -1,0 +1,24 @@
+.interior { background: #f5dcc4; }
+.record {
+  /* Notebook center x=441/864, with the tail above its y=840 top edge. */
+  --record-x: 51%;
+  --record-y: 53.5%;
+  left: var(--record-x);
+  top: var(--record-y);
+}
+.back {
+  position: absolute;
+  z-index: 4;
+  top: 16px;
+  left: 16px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #d4ae7e;
+  border-radius: 50%;
+  background: #fff3de;
+  color: #65452f;
+  box-shadow: 0 3px 7px rgb(101 69 47 / 16%);
+}
+.back:focus-visible { outline: 3px solid #65452f; outline-offset: 3px; }

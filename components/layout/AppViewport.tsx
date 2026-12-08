@@ -9,7 +9,7 @@ const unframedPrefixes = ["/api", "/auth", "/dev", "/test"];
 const desktopBreakpoint = 640;
 const designWidth = 430;
 const designHeight = 900;
-const chromePaths = new Set(["/", "/friends", "/saju", "/compatibility", "/charge", "/my", "/today"]);
+const chromePaths = new Set(["/", "/house", "/friends", "/saju", "/compatibility", "/charge", "/my", "/today"]);
 
 export default function AppViewport({ children }: { children: ReactNode }) {
   const pathname = usePathname().replace(/\/$/, "") || "/";
@@ -18,7 +18,7 @@ export default function AppViewport({ children }: { children: ReactNode }) {
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
   const hasAppChrome = chromePaths.has(pathname);
-  const contentMode = pathname === "/" ? "fixed" : "scrollable";
+  const contentMode = (pathname === "/" || pathname === "/house") ? "fixed" : "scrollable";
 
   useLayoutEffect(() => {
     function updateScale() {

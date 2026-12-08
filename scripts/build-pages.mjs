@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 const root = process.cwd();
 const stage = await mkdtemp(join(root, ".pages-build-"));
 const basePath = "/unlog-web";
-const routes = ["charge", "friends", "friends/relationship", "compatibility", "onboarding/saju", "result", "saju", "saju/detail", "today"];
+const routes = ["house", "charge", "friends", "friends/relationship", "compatibility", "onboarding/saju", "result", "saju", "saju/detail", "today"];
 const unavailable = {
   "saju/yearly": ["신년운세", "신년운세를 보려면 계정에 내 사주를 연결해야 해요."],
 };

@@ -49,7 +49,7 @@ export default function BottomNavigation() {
 
           const isActive =
             menu.href === "/"
-              ? pathname === "/"
+              ? pathname === "/" || pathname.replace(/\/$/, "") === "/house"
               : pathname.startsWith(menu.href);
 
           return (

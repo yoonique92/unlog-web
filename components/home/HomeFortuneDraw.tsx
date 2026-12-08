@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { useHomeSceneLayout } from "./useHomeSceneLayout";
 import { useRouter } from "next/navigation";
 import { House, MoonStar } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { getSaju } from "../../lib/saju";
 import type { UnlogUser } from "../../lib/user";
 import styles from "./HomeFortuneDraw.module.css";
@@ -245,27 +247,7 @@ export default function HomeFortuneDraw() {
     };
   }, []);
 
-  useLayoutEffect(() => {
-    const viewport = viewportRef.current;
-    const scene = sceneRef.current;
-    if (!viewport || !scene) return;
-    const resize = () => {
-      const { width, height } = viewport.getBoundingClientRect();
-      if (!width || !height) return;
-      // Cover the content area without stretching the artwork. Keep the house
-      // and crystal ball in view when a short container crops the scenery.
-      const sceneWidth = Math.max(width, height * 864 / 1536);
-      const sceneHeight = sceneWidth * 1536 / 864;
-      scene.style.width = `${sceneWidth}px`;
-      scene.style.height = `${sceneHeight}px`;
-      scene.style.left = `${(width - sceneWidth) / 2}px`;
-      scene.style.top = `${-Math.min((sceneHeight - height) / 2, sceneHeight * 0.10)}px`;
-    };
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(viewport);
-    return () => observer.disconnect();
-  }, []);
+  useHomeSceneLayout(viewportRef, sceneRef);
 
   useEffect(() => {
     if (drawState !== "drawing") return;
@@ -346,13 +328,15 @@ export default function HomeFortuneDraw() {
           <span className={styles.orbGlow} aria-hidden="true" />
           <span className={styles.sparkle} aria-hidden="true">✦</span>
         </button>
-        <div
+        <Link
+          href="/house"
+          tabIndex={drawState === "result" ? -1 : undefined}
           className={`${styles.facilityLabel} ${styles.houseLabel}`}
           aria-hidden={drawState === "result" || undefined}
         >
           <House aria-hidden="true" strokeWidth={1.7} />
           <span>로그하우스</span>
-        </div>
+        </Link>
         <button
           type="button"
           className={`${styles.facilityLabel} ${styles.fortuneLabel}`}
