@@ -4,6 +4,8 @@
 }
 .record {
   /* Notebook center x=441/864, with the tail above its y=840 top edge. */
+  cursor: pointer;
+  touch-action: manipulation;
   --record-x: 51%;
   --record-y: 53.5%;
   left: var(--record-x);
@@ -25,3 +27,5 @@
   box-shadow: 0 3px 7px rgb(101 69 47 / 16%);
 }
 .back:focus-visible { outline: 3px solid #65452f; outline-offset: 3px; }
+
+.record:focus-visible { outline: 3px solid #65452f; outline-offset: 4px; }

@@ -1,0 +1,75 @@
+.modal.modal {
+  inset: auto;
+  margin: 0;
+  translate: -50% -50%;
+  width: var(--log-width, min(84vw, 360px));
+  max-height: min(var(--log-height, calc(100dvh - 24px)), 780px);
+  overflow: hidden;
+  background: #fffdff;
+  border: 1px solid #e0d4f1;
+  border-radius: 27px;
+  color: #69557d;
+  font: inherit;
+}
+.shell.shell { padding: 0; display: flex; flex-direction: column; max-height: min(var(--log-height, calc(100dvh - 24px)), 778px); }
+.header { position: relative; padding: 15px 18px 12px; text-align: center; flex-shrink: 0; background: #fffdff; }
+.artwork { height: 50px; display: grid; place-items: center; color: #a58acf; margin-bottom: 5px; }
+.title { font-size: 22px; font-weight: 800; color: #7562d3; margin: 6px 0 13px; line-height: 1.35; }
+.tabs { display: flex; border-radius: 999px; padding: 4px; background: #f4eefb; }
+.tabs button { flex: 1; border-radius: 999px; padding: 10px 3px; color: #7562a3; font-size: 13px; font-weight: 700; }
+.tabs [aria-selected="true"] { color: white; background: #7562d3; }
+.body { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; min-height: 0; padding: 0 18px 20px; scrollbar-width: thin; font-size: 14px; }
+.demo { background: #f4eefb; border-radius: 10px; padding: 9px; font-size: 10px; line-height: 1.5; color: #80718c; margin: 2px 0 12px; }
+.notice { color: #7562d3; font-size: 12px; text-align: center; }
+.notice:empty { display: none; }
+.date { color: #94839f; font-size: 12px; text-align: center; margin: 6px 0 12px; }
+.question { text-align: center; color: #65468f; font-size: 18px; font-weight: 700; margin: 6px 0; }
+.hint { text-align: center; font-size: 11px; color: #94839f; margin: 6px 0 12px; }
+.moods { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; padding: 3px 2px; scroll-padding: 2px; overscroll-behavior-x: contain; }
+.moods::-webkit-scrollbar { display: none; }
+.mood { position: relative; flex: 0 0 calc((100% - 24px) / 4.4); min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; background: #f8f4fc; border: 1px solid transparent; border-radius: 14px; padding: 12px 1px 10px; font-size: 11px; white-space: nowrap; scroll-snap-align: start; cursor: pointer; }
+.mood input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.mood:has(input:focus-visible) { outline: 2px solid #7562d3; outline-offset: 1px; }
+.mood[data-selected="true"] { border-color: #a58acf; color: #7562d3; background: #ece3f8; font-weight: 700; }
+.emoji { font-size: 29px; line-height: 1.2; pointer-events: none; }
+.scrollTools { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 5px; }
+.scrollTools button { min-width: 28px; height: 25px; display: grid; place-items: center; color: #a68dc4; }
+.track { position: relative; display: block; width: 64px; height: 4px; background: #f0e8f8; border-radius: 3px; }
+.track span { position: absolute; top: 0; height: 4px; width: 40%; border-radius: 3px; background: #b9a2d8; }
+.storyLabel { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 8px; font-size: 14px; font-weight: 600; }
+.storyLabel small { font-size: 10px; font-weight: 400; color: #94839f; }
+.inputBox { background: #f4eefb; border-radius: 15px; padding: 12px; }
+.inputBox textarea { width: 100%; resize: vertical; min-height: 94px; display: block; background: transparent; border: 0; color: #69557d; font: inherit; font-size: 16px; line-height: 1.6; scroll-margin: 15px; }
+.inputBox textarea::placeholder { color: #a498af; font-size: 12px; }
+.inputBox > span { display: block; text-align: right; color: #94839f; font-size: 10px; margin-top: 4px; }
+.save.save { position: relative; top: 0; margin-top: 16px; min-height: 46px; }
+.save:disabled { opacity: .4; cursor: default; }
+.privacy { display: flex; justify-content: center; align-items: center; gap: 4px; margin: 12px 0 0; font-size: 10px; color: #94839f; }
+.monthBar { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; }
+.monthBar h3 { font-size: 16px; color: #65468f; font-weight: 700; }
+.monthBar button { width: 36px; height: 36px; display: grid; place-items: center; }
+.monthBar button:disabled { opacity: .25; }
+.weekdays, .calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.weekdays { font-size: 11px; text-align: center; padding: 4px 0 6px; }
+.weekdays > :first-child, .calendar > :nth-child(7n + 1) { color: #cb8fa7; }
+.weekdays > :last-child, .calendar > :nth-child(7n) { color: #88a2c8; }
+.calendar button { min-width: 0; height: 53px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 1px solid transparent; border-radius: 10px; font-size: 11px; }
+.calendar button > :last-child { min-height: 22px; font-size: 20px; line-height: 22px; }
+.calendar [aria-pressed="true"] { background: #f4eefb; border-color: #b9a2d8; }
+.calendar [aria-current="date"] > :first-child { color: #7562d3; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.calendar button:disabled { color: #d0c6d8; cursor: default; }
+.count { text-align: center; font-size: 11px; color: #94839f; margin: 14px 0; }
+.entry { background: #f4eefb; padding: 14px; border-radius: 16px; font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
+.entry h4 { font-size: 12px; font-weight: 700; margin-bottom: 8px; color: #7562a3; }
+.entry h5 { font-weight: 600; margin: 10px 0 4px; }
+.entryMood { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; }
+.entryMood span { color: #7562d3; font-weight: 600; }
+.story { white-space: pre-wrap; }
+.entryActions { display: flex; justify-content: flex-end; gap: 14px; margin-top: 8px; }
+.entryActions button, .deleteConfirm button { color: #7562a3; min-height: 36px; padding: 2px 7px; }
+.deleteConfirm { margin-top: 10px; border-top: 1px solid #e0d4f1; padding-top: 8px; }
+.textButton { display: block; margin: 12px auto 0; color: #94839f; font-size: 11px; min-height: 32px; text-decoration: underline; }
+.body button, .tabs button { cursor: pointer; }
+.body button:disabled { cursor: default; }
+.body button:focus-visible, .tabs button:focus-visible { outline: 2px solid #a68dc4; outline-offset: 1px; }
+@media (max-height: 550px) { .header { padding-top: 10px; } .artwork { height: 30px; } .artwork svg { height: 28px; } .title { margin: 4px 0 8px; font-size: 20px; } }
