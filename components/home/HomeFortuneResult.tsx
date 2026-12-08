@@ -44,6 +44,7 @@ export default function HomeFortuneResult({ children, onClose, onDetails, return
     >
       <div className={styles.composition}>
         <div className={styles.artwork} aria-hidden="true">
+          <span className={styles.glow} />
           <Image
             src="/image/home/fortune-result-orb.png"
             alt=""
@@ -53,6 +54,16 @@ export default function HomeFortuneResult({ children, onClose, onDetails, return
             loading="eager"
             className={styles.orbImage}
           />
+          {[styles.starOne, styles.starTwo, styles.starThree, styles.starFour].map((position) => (
+            <svg
+              key={position}
+              className={`${styles.star} ${position}`}
+              viewBox="0 0 24 24"
+              focusable="false"
+            >
+              <path d="M12 1.5C13.2 1.5 13.2 7.8 15.4 9.1S22.5 10.8 22.5 12s-5 1.7-7.1 2.9S13.2 22.5 12 22.5s-1.2-6.3-3.4-7.6S1.5 13.2 1.5 12s5-1.7 7.1-2.9S10.8 1.5 12 1.5Z" />
+            </svg>
+          ))}
         </div>
         <div className={styles.card}>
           <button type="button" className={styles.close} onClick={onClose} aria-label="운세 결과 닫기" autoFocus>

@@ -87,11 +87,16 @@ describe("outdoor home interactions", () => {
       const dialog = screen.getByRole("dialog", { name: "오늘의 운세" });
       expect(dialog.hasAttribute("open")).toBe(true);
       expect(document.body.style.overflow).toBe("hidden");
+      expect(screen.getByText("로그하우스").parentElement?.getAttribute("aria-hidden")).toBe("true");
+      expect(screen.getByText("오늘의 운세", { selector: "span" }).parentElement?.getAttribute("aria-hidden"))
+        .toBe("true");
       expect(dialog.textContent).toContain("내가 아는 것을 정리하고 설명할수록이해가 깊어져요.");
       expect(dialog.getAttribute("aria-describedby")).toBeTruthy();
       if (escape) fireEvent(dialog, new Event("cancel", { cancelable: true }));
       else fireEvent.click(screen.getByRole("button", { name: "운세 결과 닫기" }));
       expect(screen.queryByRole("dialog")).toBeNull();
+      expect(screen.getByText("로그하우스").parentElement?.hasAttribute("aria-hidden")).toBe(false);
+      expect(screen.getByRole("button", { name: "오늘의 운세" })).toBeTruthy();
       expect(document.activeElement).toBe(screen.getByRole("button", { name: "오늘의 운세 뽑기" }));
       expect(document.body.style.overflow).toBe("auto");
       expect(screen.getByLabelText("오늘은 어떤 운이 기다리고 있을까?")).toBeTruthy();

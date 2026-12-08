@@ -346,13 +346,17 @@ export default function HomeFortuneDraw() {
           <span className={styles.orbGlow} aria-hidden="true" />
           <span className={styles.sparkle} aria-hidden="true">✦</span>
         </button>
-        <div className={`${styles.facilityLabel} ${styles.houseLabel}`}>
+        <div
+          className={`${styles.facilityLabel} ${styles.houseLabel}`}
+          aria-hidden={drawState === "result" || undefined}
+        >
           <House aria-hidden="true" strokeWidth={1.7} />
           <span>로그하우스</span>
         </div>
         <button
           type="button"
           className={`${styles.facilityLabel} ${styles.fortuneLabel}`}
+          aria-hidden={drawState === "result" || undefined}
           onClick={handleButtonClick}
           disabled={drawState === "drawing"}
           aria-busy={drawState === "drawing"}

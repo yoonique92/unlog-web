@@ -42,6 +42,7 @@
   /* Original 1254-square PNG, visible alpha bounds (191,119)-(1036,1169).
      Offset the transparent margins without editing or clipping the asset. */
   position: absolute;
+  z-index: 1;
   left: calc(-100% * 191 / 845);
   top: calc(-100% * 119 / 1050);
   width: calc(100% * 1254 / 845);
@@ -49,9 +50,64 @@
   height: auto;
 }
 
+.glow {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% 0;
+  width: 220%;
+  height: 100%;
+  background: radial-gradient(ellipse, rgb(211 188 244 / 24%), rgb(233 220 250 / 12%) 38%, transparent 70%);
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  z-index: 2;
+  aspect-ratio: 1;
+  fill: currentColor;
+  opacity: .6;
+  pointer-events: none;
+  animation: gentle-twinkle var(--twinkle-duration) ease-in-out var(--twinkle-delay) infinite;
+}
+
+.starOne {
+  left: -45%;
+  top: 25%;
+  width: 20%;
+  color: #f8e5af;
+  --twinkle-duration: 2.4s;
+  --twinkle-delay: -.4s;
+}
+.starTwo {
+  right: -50%;
+  top: 12%;
+  width: 14%;
+  color: #dcc9f0;
+  --twinkle-duration: 2.8s;
+  --twinkle-delay: -1.3s;
+}
+.starThree {
+  left: -20%;
+  top: 72%;
+  width: 12%;
+  color: #dcc9f0;
+  --twinkle-duration: 3s;
+  --twinkle-delay: -.8s;
+}
+.starFour {
+  right: -30%;
+  top: 65%;
+  width: 17%;
+  color: #f8e5af;
+  --twinkle-duration: 2.6s;
+  --twinkle-delay: -2s;
+}
+
 .card {
   position: relative;
-  padding: calc(var(--orb-height) * .70 + 13px) 22px 28px;
+  /* Reduce the 14px object-to-caption gap to 10.5px, without moving the orb. */
+  padding: calc(var(--orb-height) * .70 + 9.5px) 22px 31.5px;
   border: 1px solid #e0d4f1;
   border-radius: 27px;
   background: #fffdff;
@@ -101,6 +157,11 @@
 .close:hover { background: #f4eefb; }
 .close:focus-visible, .details:focus-visible { outline: 3px solid #a68dc4; outline-offset: 2px; }
 @keyframes reveal { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
+@keyframes gentle-twinkle {
+  0%, 100% { opacity: .4; transform: scale(.96); }
+  50% { opacity: .82; transform: scale(1.03); }
+}
 @media (prefers-reduced-motion: reduce) {
   .composition { animation: none; }
+  .star { animation: none; opacity: .65; transform: none; }
 }
