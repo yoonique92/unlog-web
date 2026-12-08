@@ -8,6 +8,8 @@
   animation: blink 5.2s linear infinite;
 }
 
+.sheep { animation: sheep-blink 10s linear infinite; }
+
 .eye {
   position: absolute;
   border-radius: 50%;
@@ -29,6 +31,13 @@
 @keyframes blink {
   0%, 92%, 98%, 100% { opacity: 0; }
   93%, 96% { opacity: 1; }
+}
+
+/* Blink onsets repeat after 2.3, 2.7, 2.4 and 2.6s. Keep the original
+   52ms close, 156ms closed hold and 104ms reopen timings for both eyes. */
+@keyframes sheep-blink {
+  0%, 20%, 23.12%, 43%, 46.12%, 70%, 73.12%, 94%, 97.12%, 100% { opacity: 0; }
+  20.52%, 22.08%, 43.52%, 45.08%, 70.52%, 72.08%, 94.52%, 96.08% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

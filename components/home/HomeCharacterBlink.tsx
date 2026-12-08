@@ -8,7 +8,7 @@ export default function HomeCharacterBlink({ src }: { src: string }) {
 
   return (
     <span
-      className={styles.layer}
+      className={`${styles.layer} ${/\/(shinmi-outdoor|eulmi-idle)\.png$/.test(src) ? styles.sheep : ""}`}
       aria-hidden="true"
       style={{ maskImage: `url("${src}")` }}
     >
