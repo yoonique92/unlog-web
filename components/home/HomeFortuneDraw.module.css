@@ -14,8 +14,8 @@
   --orb-top: 43.2%;
   --orb-width: 12.5%;
   --orb-height: 7%;
-  --house-label-x: 58.2%;
-  --house-label-y: 26.5%;
+  --house-label-x: 55%;
+  --house-label-y: 24.5%;
   --fortune-label-x: 27.3%;
   --fortune-label-y: 41%;
   --facility-label-height: clamp(34px, 8.5cqw, 40px);
@@ -38,6 +38,18 @@
   width: var(--character-width);
   aspect-ratio: 1;
   translate: -50% -50%;
+}
+
+/* Enlarge sheep within the scene, anchoring the visible feet (alpha bounds).
+   The source image and eye overlay share this same square container. */
+.character[data-day-pillar="신미"] {
+  width: calc(var(--character-width) * 1.1);
+  top: calc(var(--character-center-y) - 4.51cqw * 591 / 1254);
+}
+
+.character[data-day-pillar="을미"] {
+  width: calc(var(--character-width) * 1.1);
+  top: calc(var(--character-center-y) - 4.51cqw * 611 / 1254);
 }
 
 .characterImage {
