@@ -66,40 +66,40 @@
   z-index: 2;
   aspect-ratio: 1;
   fill: currentColor;
-  opacity: .6;
+  opacity: .85;
   pointer-events: none;
   animation: gentle-twinkle var(--twinkle-duration) ease-in-out var(--twinkle-delay) infinite;
 }
 
 .starOne {
-  left: -45%;
-  top: 25%;
-  width: 20%;
-  color: #f8e5af;
+  left: -80%;
+  top: 12%;
+  width: clamp(14px, 36%, 18px);
+  color: #f3d078;
   --twinkle-duration: 2.4s;
   --twinkle-delay: -.4s;
 }
 .starTwo {
-  right: -50%;
-  top: 12%;
-  width: 14%;
-  color: #dcc9f0;
+  right: -85%;
+  top: 5%;
+  width: clamp(7px, 22%, 10px);
+  color: #c3a1e7;
   --twinkle-duration: 2.8s;
   --twinkle-delay: -1.3s;
 }
 .starThree {
-  left: -20%;
-  top: 72%;
-  width: 12%;
-  color: #dcc9f0;
+  left: -50%;
+  top: 65%;
+  width: clamp(7px, 18%, 9px);
+  color: #c3a1e7;
   --twinkle-duration: 3s;
   --twinkle-delay: -.8s;
 }
 .starFour {
-  right: -30%;
-  top: 65%;
-  width: 17%;
-  color: #f8e5af;
+  right: -65%;
+  top: 63%;
+  width: clamp(14px, 30%, 17px);
+  color: #f3d078;
   --twinkle-duration: 2.6s;
   --twinkle-delay: -2s;
 }
@@ -158,10 +158,10 @@
 .close:focus-visible, .details:focus-visible { outline: 3px solid #a68dc4; outline-offset: 2px; }
 @keyframes reveal { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
 @keyframes gentle-twinkle {
-  0%, 100% { opacity: .4; transform: scale(.96); }
-  50% { opacity: .82; transform: scale(1.03); }
+  0%, 100% { opacity: .65; transform: scale(.98); }
+  50% { opacity: 1; transform: scale(1.02); }
 }
 @media (prefers-reduced-motion: reduce) {
   .composition { animation: none; }
-  .star { animation: none; opacity: .65; transform: none; }
+  .star { animation: none; opacity: .9; transform: none; }
 }
