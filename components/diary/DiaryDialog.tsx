@@ -29,6 +29,7 @@ export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onC
   const [error, setError] = useState("");
   const [progress, setProgress] = useState(0);
   const body = useRef<HTMLDivElement>(null);
+  const resizeDialog = useRef<(() => void) | null>(null);
   useEffect(() => {
     const d = dialog.current;
     if (!d) return;
@@ -42,13 +43,22 @@ export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onC
       const v = window.visualViewport;
       const height = v?.height ?? window.innerHeight;
       d.style.setProperty("--log-width", `${Math.min((r?.width ?? window.innerWidth) * .84, 360)}px`);
-      d.style.setProperty("--log-height", `${Math.max(120, height - 24)}px`);
+      // Limit the actual composition, including the protruding artwork, rather than compressing its content.
+      const header = d.querySelector<HTMLElement>("header");
+      const artwork = d.querySelector<HTMLElement>("[data-asset-slot]");
+      const naturalHeight = (header?.offsetHeight ?? 0) + (body.current?.scrollHeight ?? 0)
+        + (artwork?.offsetHeight ?? 0) * .5 + 2;
+      const limit = Math.min(naturalHeight, 780, Math.max(0, height - 24)) * .91;
+      d.style.setProperty("--log-height", `${limit}px`);
       d.style.left = `${r ? r.left + r.width / 2 : window.innerWidth / 2}px`;
       d.style.top = `${(v?.offsetTop ?? 0) + height / 2}px`;
     };
-    resize(); d.showModal();
+    resizeDialog.current = resize;
+    d.showModal(); resize();
     const observer = new ResizeObserver(resize);
     if (frame) observer.observe(frame);
+    const header = d.querySelector("header");
+    if (header) observer.observe(header);
     window.addEventListener("resize", resize);
     window.visualViewport?.addEventListener("resize", resize);
     window.visualViewport?.addEventListener("scroll", resize);
@@ -59,6 +69,7 @@ export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onC
     window.addEventListener("focus", refreshDay);
     document.addEventListener("visibilitychange", refreshDay);
     return () => {
+      resizeDialog.current = null;
       d.close(); observer.disconnect(); document.body.style.overflow = overflow; trigger?.focus();
       window.removeEventListener("resize", resize);
       window.visualViewport?.removeEventListener("resize", resize);
@@ -67,6 +78,7 @@ export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onC
       document.removeEventListener("visibilitychange", refreshDay);
     };
   }, [opener]);
+  useLayoutEffect(() => { resizeDialog.current?.(); });
   useEffect(() => {
     if (!notice) return;
     const timer = window.setTimeout(() => setNotice(""), 4000);
@@ -142,7 +154,7 @@ export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onC
             </div>
             <label className={styles.storyLabel} htmlFor={`${baseId}-story`}>오늘의 이야기 <small>선택 입력</small></label>
             <div className={styles.inputBox}>
-              <textarea id={`${baseId}-story`} rows={4} value={story} placeholder={"오늘은 어떤 일이 있었어?\n사소한 순간도 좋아. 편하게 이야기를 남겨 봐."}
+              <textarea id={`${baseId}-story`} rows={4} value={story} placeholder="오늘은 어떤 하루였어? 특별하지 않은 하루도 좋아. 너만의 이야기를 남겨 봐!"
                 onCompositionStart={() => { composing.current = true; }} onCompositionEnd={e => { composing.current = false; setStory(limitStory(e.currentTarget.value)); }}
                 onChange={e => setStory(composing.current ? e.target.value : limitStory(e.target.value))} aria-describedby={`${baseId}-count`} />
               <span id={`${baseId}-count`}>{characters(story).length}/300</span>
@@ -171,7 +183,7 @@ export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onC
               </div>
               {selectedEntry ? <>
                 {selectedEntry.sample && <small>가상 예시</small>}
-                <h5>이날의 이야기</h5><p className={styles.story}>{selectedEntry.story.trim() ? selectedEntry.story : "감정만 기록해둔 상태야."}</p>
+                <h5>이날의 이야기</h5><p className={styles.story}>{selectedEntry.story.trim() ? selectedEntry.story : "감정만 기록해둔 상태야"}</p>
                 {confirmDelete ? <div className={styles.deleteConfirm}>
                   <p>이 기록을 삭제할까?</p>
                   <button type="button" onClick={() => { onDelete(selected); setConfirmDelete(false); }}>삭제하기</button>
@@ -180,7 +192,7 @@ export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onC
                   <button type="button" onClick={() => { setEditing(selected); setMood(selectedEntry.mood); setStory(selectedEntry.story); setError(""); }}>수정</button>
                   <button type="button" onClick={() => setConfirmDelete(true)}>삭제</button>
                 </div>}
-              </> : <p>이날은 남겨진 기록이 없어.</p>}
+              </> : <p>아직 기록되지 않은 하루야</p>}
             </section>
             {privacy}
             <button type="button" className={styles.textButton} onClick={() => onExamples(examples(today))}>가상 예시 불러오기</button>

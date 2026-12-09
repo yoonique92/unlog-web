@@ -1,12 +1,12 @@
 .modal.modal {
-  --book-width: 110.5px;
+  --book-width: 99.45px;
   --book-height: calc(var(--book-width) * 772 / 1237);
   --book-overhang: calc(var(--book-height) * .5);
   inset: auto;
   margin: 0;
   translate: -50% -50%;
   width: var(--log-width, min(84vw, 360px));
-  max-height: min(var(--log-height, calc(100dvh - 24px)), 780px);
+  max-height: var(--log-height, min(calc((100dvh - 24px) * .91), 709.8px));
   overflow: hidden;
   background: transparent;
   border: 0;
@@ -20,7 +20,7 @@
   padding: var(--book-overhang) 0 0;
   display: flex;
   flex-direction: column;
-  max-height: min(var(--log-height, calc(100dvh - 24px)), 780px);
+  max-height: var(--log-height, min(calc((100dvh - 24px) * .91), 709.8px));
 }
 .panel {
   display: flex;

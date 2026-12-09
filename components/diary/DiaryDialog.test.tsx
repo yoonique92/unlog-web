@@ -30,16 +30,16 @@ it("requires one mood, supports mood-only saving, opens today's history on reope
   expect((screen.getByRole("radio", { name: "행복해" }) as HTMLInputElement).checked).toBe(false);
   await save();
   expect(screen.getByRole("tab", { name: "지난 기록" }).getAttribute("aria-selected")).toBe("true");
-  expect(screen.getByText("감정만 기록해둔 상태야.")).toBeTruthy();
+  expect(screen.getByText("감정만 기록해둔 상태야")).toBeTruthy();
   expect(screen.getByText("이번 달 1개의 소중한 하루를 기록했어!")).toBeTruthy();
   expect(screen.getByRole("button", { name: "다음 달" }).hasAttribute("disabled")).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "기록 팝업 닫기" }));
   fireEvent.click(screen.getByRole("button", { name: "記録を開く" }));
   expect(screen.getByRole("tab", { name: "지난 기록" }).getAttribute("aria-selected")).toBe("true");
   fireEvent.click(screen.getByRole("button", { name: "삭제", exact: true }));
-  expect(screen.getByText("감정만 기록해둔 상태야.")).toBeTruthy();
+  expect(screen.getByText("감정만 기록해둔 상태야")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "삭제하기" }));
-  expect(screen.getByText("이날은 남겨진 기록이 없어.")).toBeTruthy();
+  expect(screen.getByText("아직 기록되지 않은 하루야")).toBeTruthy();
   expect(screen.getByText("이번 달 0개의 소중한 하루를 기록했어!")).toBeTruthy();
   expect(storage).not.toHaveBeenCalled();
 });
@@ -93,17 +93,34 @@ it("treats whitespace-only stories as mood-only and resets scroll only on tab/ed
   fireEvent.change(screen.getByRole("textbox", { name: /오늘의 이야기/ }), { target: { value: "  \n  " } });
   await save();
   const detail = within(screen.getByRole("region", { name: "선택한 날짜의 기록" }));
-  expect(detail.getByText("감정만 기록해둔 상태야.")).toBeTruthy();
+  expect(detail.getByText("감정만 기록해둔 상태야")).toBeTruthy();
   expect(detail.queryByText("이날의 기분")).toBeNull();
   expect(detail.getByText("🙂 평온해")).toBeTruthy();
   const panel = screen.getByRole("tabpanel");
   panel.scrollTop = 120;
   fireEvent.click(screen.getByRole("button", { name: /2026년 12월 8일.*기록 없음/ }));
   expect(panel.scrollTop).toBe(120);
-  expect(screen.getByText("이날은 남겨진 기록이 없어.")).toBeTruthy();
+  expect(screen.getByText("아직 기록되지 않은 하루야")).toBeTruthy();
   fireEvent.click(screen.getByRole("tab", { name: "오늘의 기록" }));
   expect(panel.scrollTop).toBe(0);
   panel.scrollTop = 120;
   fireEvent.click(screen.getByRole("tab", { name: "지난 기록" }));
   expect(panel.scrollTop).toBe(0);
+});
+
+it("uses the exact placeholder and limits both tabs to 91% of the natural/available height", () => {
+  vi.stubGlobal("innerHeight", 1000);
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function(this: HTMLElement) {
+    return this.tagName === "HEADER" ? 150 : this.dataset.assetSlot ? 62 : 0;
+  });
+  vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(600);
+  render(<Harness />);
+  expect(screen.getByPlaceholderText("오늘은 어떤 하루였어? 특별하지 않은 하루도 좋아. 너만의 이야기를 남겨 봐!")).toBeTruthy();
+  const dialog = screen.getByRole("dialog");
+  expect(parseFloat(dialog.style.getPropertyValue("--log-height"))).toBeCloseTo(709.8);
+  fireEvent.click(screen.getByRole("tab", { name: "지난 기록" }));
+  expect(parseFloat(dialog.style.getPropertyValue("--log-height"))).toBeCloseTo(709.8);
+  vi.stubGlobal("innerHeight", 500);
+  fireEvent(window, new Event("resize"));
+  expect(parseFloat(dialog.style.getPropertyValue("--log-height"))).toBeCloseTo((500 - 24) * .91);
 });
