@@ -1029,7 +1029,24 @@ export default function FriendsWorld() {
               style={{ display: "flex", alignItems: "center", gap: 7, border: "1px solid #5A3FE0", padding: "9px 15px", whiteSpace: "nowrap" }}
             >
               <h1>나의 프렌즈</h1>
-              <span role="status" aria-label="친구 수">{displayedFriendCount}</span>
+              <span
+                role="status"
+                aria-label="친구 수"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  minWidth: 18,
+                  height: 18,
+                  padding: "0 4px",
+                  borderRadius: 5,
+                  backgroundColor: "#EEE8FA",
+                  fontWeight: 800,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {displayedFriendCount}
+              </span>
             </div>
 
             <button
