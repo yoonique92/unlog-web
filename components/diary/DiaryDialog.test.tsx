@@ -108,19 +108,23 @@ it("treats whitespace-only stories as mood-only and resets scroll only on tab/ed
   expect(panel.scrollTop).toBe(0);
 });
 
-it("uses the exact placeholder and limits both tabs to 91% of the natural/available height", () => {
+it("keeps the exact placeholder and reduces the previous panel height to two thirds in both tabs", () => {
   vi.stubGlobal("innerHeight", 1000);
   vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function(this: HTMLElement) {
-    return this.tagName === "HEADER" ? 150 : this.dataset.assetSlot ? 62 : 0;
+    return this.tagName === "HEADER" ? 150 : this.dataset.assetSlot ? 56 : 0;
   });
   vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(600);
   render(<Harness />);
   expect(screen.getByPlaceholderText("오늘은 어떤 하루였어? 특별하지 않은 하루도 좋아. 너만의 이야기를 남겨 봐!")).toBeTruthy();
   const dialog = screen.getByRole("dialog");
-  expect(parseFloat(dialog.style.getPropertyValue("--log-height"))).toBeCloseTo(709.8);
+  expect(parseFloat(dialog.style.getPropertyValue("--log-height"))).toBeCloseTo((709.8 - 56 / .9 * .5) * 2 / 3 + 28);
+  expect(parseFloat(dialog.style.getPropertyValue("--log-panel-height"))).toBeCloseTo((709.8 - 56 / .9 * .5) * 2 / 3);
   fireEvent.click(screen.getByRole("tab", { name: "지난 기록" }));
-  expect(parseFloat(dialog.style.getPropertyValue("--log-height"))).toBeCloseTo(709.8);
+  expect(parseFloat(dialog.style.getPropertyValue("--log-height"))).toBeCloseTo((709.8 - 56 / .9 * .5) * 2 / 3 + 28);
   vi.stubGlobal("innerHeight", 500);
   fireEvent(window, new Event("resize"));
-  expect(parseFloat(dialog.style.getPropertyValue("--log-height"))).toBeCloseTo((500 - 24) * .91);
+  expect(parseFloat(dialog.style.getPropertyValue("--log-height"))).toBeCloseTo(((500 - 24) * .91 - 56 / .9 * .5) * 2 / 3 + 28);
+  vi.stubGlobal("innerHeight", 300);
+  fireEvent(window, new Event("resize"));
+  expect(parseFloat(dialog.style.getPropertyValue("--log-panel-height"))).toBe(198);
 });

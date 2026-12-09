@@ -43,13 +43,22 @@ export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onC
       const v = window.visualViewport;
       const height = v?.height ?? window.innerHeight;
       d.style.setProperty("--log-width", `${Math.min((r?.width ?? window.innerWidth) * .84, 360)}px`);
-      // Limit the actual composition, including the protruding artwork, rather than compressing its content.
       const header = d.querySelector<HTMLElement>("header");
       const artwork = d.querySelector<HTMLElement>("[data-asset-slot]");
-      const naturalHeight = (header?.offsetHeight ?? 0) + (body.current?.scrollHeight ?? 0)
-        + (artwork?.offsetHeight ?? 0) * .5 + 2;
-      const limit = Math.min(naturalHeight, 780, Math.max(0, height - 24)) * .91;
-      d.style.setProperty("--log-height", `${limit}px`);
+      const artworkHeight = artwork?.offsetHeight ?? 0;
+      const overhang = artworkHeight * .5;
+      const naturalHeight = (header?.offsetHeight ?? 0) + (body.current?.scrollHeight ?? 0) + overhang + 2;
+      // Reconstruct the previous rendering with the 10% larger book, then reduce only its panel to 2/3.
+      const previousArtworkHeight = artworkHeight / .9;
+      const previousNaturalHeight = naturalHeight + previousArtworkHeight - artworkHeight;
+      const availableHeight = Math.max(0, height - 24);
+      const previousHeight = Math.min(previousNaturalHeight, 780, availableHeight) * .91;
+      const targetPanelHeight = Math.max(0, previousHeight - previousArtworkHeight * .5) * 2 / 3;
+      // Keep a usable scroll window below the fixed header when a keyboard leaves very little space.
+      const minimumPanelHeight = (header?.offsetHeight ?? 0) + 2 + 46;
+      const panelHeight = Math.min(Math.max(targetPanelHeight, minimumPanelHeight), Math.max(0, availableHeight - overhang));
+      d.style.setProperty("--log-panel-height", `${panelHeight}px`);
+      d.style.setProperty("--log-height", `${panelHeight + overhang}px`);
       d.style.left = `${r ? r.left + r.width / 2 : window.innerWidth / 2}px`;
       d.style.top = `${(v?.offsetTop ?? 0) + height / 2}px`;
     };
