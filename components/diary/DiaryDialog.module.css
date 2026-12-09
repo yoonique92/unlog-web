@@ -1,6 +1,6 @@
 .modal.modal {
   --book-width: 89.505px;
-  --panel-height-scale: 1.08;
+  --panel-height-scale: 1.1664;
   --rendered-panel-height: calc(var(--log-panel-height, var(--panel-height-limit)) * var(--panel-height-scale));
   --rendered-composition-height: calc(var(--rendered-panel-height) + var(--book-overhang));
   --previous-book-height: calc(var(--book-height) / .9);
