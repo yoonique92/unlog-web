@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
-import { BookOpen, ChevronLeft, ChevronRight, LockKeyhole, X } from "lucide-react";
+import Image from "next/image";
+import { ChevronLeft, ChevronRight, LockKeyhole, X } from "lucide-react";
 import fortune from "../home/HomeFortuneResult.module.css";
 import styles from "./DiaryDialog.module.css";
 import { calendarDays, characters, dayLabel, examples, kstDay, limitStory, moods, shiftMonth, type Entries, type Entry } from "./model";
@@ -95,9 +96,12 @@ export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onC
       onKeyDownCapture={e => { if (e.key === "Tab") e.currentTarget.dataset.keyboardFocus = "true"; }}
       onPointerDownCapture={e => { e.currentTarget.dataset.keyboardFocus = "false"; }}>
       <div className={`${fortune.composition} ${styles.shell}`}>
+        <div className={styles.artwork} aria-hidden="true" data-asset-slot="diary">
+          <Image src="/image/home/diary-popup.webp" alt="" width={1237} height={772} unoptimized loading="eager" className={styles.diaryImage} />
+        </div>
+        <div className={styles.panel}>
         <header className={styles.header}>
           <button type="button" className={fortune.close} onClick={onClose} aria-label="기록 팝업 닫기" autoFocus><X size={20} strokeWidth={1.8} /></button>
-          <div className={styles.artwork} aria-hidden="true" data-asset-slot="diary"><BookOpen size={46} strokeWidth={1.4} /></div>
           <p className={fortune.eyebrow}>TODAY&apos;S LOG</p>
           <h2 id={title} className={styles.title}>오늘의 기록</h2>
           <div className={styles.tabs} role="tablist" aria-label="기록 메뉴" onKeyDown={e => {
@@ -173,6 +177,7 @@ export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onC
             {privacy}
             <button type="button" className={styles.textButton} onClick={() => onExamples(examples(today))}>가상 예시 불러오기</button>
           </>}
+        </div>
         </div>
       </div>
     </dialog>
