@@ -1,5 +1,5 @@
 1:"$Sreact.fragment"
-2:I[749,["491","static/chunks/491-0165a12f3d535309.js","858","static/chunks/858-acaae01a2e79cbd7.js","361","static/chunks/361-3402fb184a397d68.js","106","static/chunks/106-4f74bd1a6a434dd1.js","872","static/chunks/app/friends/page-2fecbf781a5d5286.js"],"default"]
+2:I[749,["491","static/chunks/491-0165a12f3d535309.js","858","static/chunks/858-acaae01a2e79cbd7.js","361","static/chunks/361-3402fb184a397d68.js","106","static/chunks/106-4f74bd1a6a434dd1.js","872","static/chunks/app/friends/page-39e0d33013e62118.js"],"default"]
 3:I[1872,[],"OutletBoundary"]
 4:"$Sreact.suspense"
 8:I[1872,[],"ViewportBoundary"]
