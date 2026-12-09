@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { calendarDays, characters, kstDay, limitStory, moods, shiftMonth } from "./model";
+import { calendarDays, characters, kstDay, kstQuestion, limitStory, moods, shiftMonth } from "./model";
 it("uses KST at midnight boundaries", () => {
   expect(kstDay(new Date("2026-12-08T14:59:59Z"))).toBe("2026-12-08");
   expect(kstDay(new Date("2026-12-08T15:00:00Z"))).toBe("2026-12-09");
@@ -17,4 +17,13 @@ it("limits 300 visible characters without splitting Hangul or joined emoji", () 
   expect(characters(limitStory(text))).toHaveLength(300);
   expect(limitStory(text).endsWith("👨‍👩‍👧‍👦")).toBe(true);
   expect(moods.map(m => m.label)).toEqual(["행복해", "좋았어", "설레", "평온해", "슬퍼", "지쳤어", "불안해", "화났어"]);
+});
+
+it("uses exact KST question boundaries regardless of the host timezone", () => {
+  for (const [time, expected] of [
+    ["05:59:59", "오늘 하루 어땠어?"], ["06:00:00", "오늘 아침 기분이 어때?"],
+    ["10:59:59", "오늘 아침 기분이 어때?"], ["11:00:00", "오늘 기분이 어때?"],
+    ["16:59:59", "오늘 기분이 어때?"], ["17:00:00", "오늘 하루 어땠어?"],
+    ["00:00:00", "오늘 하루 어땠어?"],
+  ]) expect(kstQuestion(new Date(`2026-12-09T${time}+09:00`))).toBe(expected);
 });

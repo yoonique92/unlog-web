@@ -1,7 +1,7 @@
 .modal.modal {
-  --book-width: 130px;
+  --book-width: 110.5px;
   --book-height: calc(var(--book-width) * 772 / 1237);
-  --book-overhang: calc(var(--book-height) * .45);
+  --book-overhang: calc(var(--book-height) * .5);
   inset: auto;
   margin: 0;
   translate: -50% -50%;
@@ -31,7 +31,7 @@
   border-radius: 27px;
   background: #fffdff;
 }
-.header { position: relative; padding: calc(var(--book-height) * .55 + 8px) 18px 12px; text-align: center; flex-shrink: 0; background: #fffdff; }
+.header { position: relative; padding: calc(var(--book-height) * .5 + 7px) 18px 10px; text-align: center; flex-shrink: 0; background: #fffdff; }
 .artwork {
   position: absolute;
   z-index: 2;
@@ -43,17 +43,16 @@
   pointer-events: none;
 }
 .diaryImage { display: block; width: 100%; height: auto; }
-.title { font-size: 22px; font-weight: 800; color: #7562d3; margin: 6px 0 13px; line-height: 1.35; }
+.title { font-size: 22px; font-weight: 800; color: #7562d3; margin: 4px 0 10px; line-height: 1.35; }
 .tabs { display: flex; border-radius: 999px; padding: 4px; background: #f4eefb; }
 .tabs button { flex: 1; border-radius: 999px; padding: 10px 3px; color: #7562a3; font-size: 13px; font-weight: 700; }
 .tabs [aria-selected="true"] { color: white; background: #7562d3; }
-.body { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; min-height: 0; padding: 0 18px 20px; scrollbar-width: thin; font-size: 14px; }
-.demo { background: #f4eefb; border-radius: 10px; padding: 9px; font-size: 10px; line-height: 1.5; color: #80718c; margin: 2px 0 12px; }
+.body { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; min-height: 0; padding: 0 18px 16px; scrollbar-width: thin; font-size: 14px; }
+.demo { background: #f4eefb; border-radius: 10px; padding: 9px; font-size: 10px; line-height: 1.5; color: #80718c; margin: 2px 0 8px; }
 .notice { color: #7562d3; font-size: 12px; text-align: center; }
 .notice:empty { display: none; }
-.date { color: #94839f; font-size: 12px; text-align: center; margin: 6px 0 12px; }
-.question { text-align: center; color: #65468f; font-size: 18px; font-weight: 700; margin: 6px 0; }
-.hint { text-align: center; font-size: 11px; color: #94839f; margin: 6px 0 12px; }
+.date { color: #94839f; font-size: 12px; text-align: center; margin: 6px 0 8px; }
+.question { text-align: center; color: #65468f; font-size: 18px; font-weight: 700; margin: 6px 0 8px; }
 .moods { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; padding: 3px 2px; scroll-padding: 2px; overscroll-behavior-x: contain; }
 .moods::-webkit-scrollbar { display: none; }
 .mood { position: relative; flex: 0 0 calc((100% - 24px) / 4.4); min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; background: #f8f4fc; border: 1px solid transparent; border-radius: 14px; padding: 12px 1px 10px; font-size: 11px; white-space: nowrap; scroll-snap-align: start; cursor: pointer; }
@@ -65,7 +64,7 @@
 .scrollTools button { min-width: 28px; height: 25px; display: grid; place-items: center; color: #a68dc4; }
 .track { position: relative; display: block; width: 64px; height: 4px; background: #f0e8f8; border-radius: 3px; }
 .track span { position: absolute; top: 0; height: 4px; width: 40%; border-radius: 3px; background: #b9a2d8; }
-.storyLabel { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 8px; font-size: 14px; font-weight: 600; }
+.storyLabel { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 8px; font-size: 14px; font-weight: 600; }
 .storyLabel small { font-size: 10px; font-weight: 400; color: #94839f; }
 .inputBox { background: #f4eefb; border-radius: 15px; padding: 12px; }
 .inputBox textarea { width: 100%; resize: vertical; min-height: 94px; display: block; background: transparent; border: 0; color: #69557d; font: inherit; font-size: 16px; line-height: 1.6; scroll-margin: 15px; }
@@ -73,7 +72,7 @@
 .inputBox > span { display: block; text-align: right; color: #94839f; font-size: 10px; margin-top: 4px; }
 .save.save { position: relative; top: 0; margin-top: 16px; min-height: 46px; }
 .save:disabled { opacity: .4; cursor: default; }
-.privacy { display: flex; justify-content: center; align-items: center; gap: 4px; margin: 12px 0 0; font-size: 10px; color: #94839f; }
+.privacy { display: flex; justify-content: center; align-items: center; gap: 4px; margin: 10px 0 0; font-size: 10px; color: #94839f; }
 .monthBar { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; }
 .monthBar h3 { font-size: 16px; color: #65468f; font-weight: 700; }
 .monthBar button { width: 36px; height: 36px; display: grid; place-items: center; }

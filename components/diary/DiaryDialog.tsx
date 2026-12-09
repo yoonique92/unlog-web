@@ -5,7 +5,7 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight, LockKeyhole, X } from "lucide-react";
 import fortune from "../home/HomeFortuneResult.module.css";
 import styles from "./DiaryDialog.module.css";
-import { calendarDays, characters, dayLabel, examples, kstDay, limitStory, moods, shiftMonth, type Entries, type Entry } from "./model";
+import { calendarDays, characters, dayLabel, examples, kstDay, kstQuestion, limitStory, moods, shiftMonth, type Entries, type Entry } from "./model";
 
 type Props = { entries: Entries; onSave: (date: string, entry: Entry) => void; onDelete: (date: string) => void; onExamples: (entries: Entries) => void; onClose: () => void; opener: RefObject<HTMLButtonElement | null> };
 export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onClose, opener }: Props) {
@@ -16,6 +16,7 @@ export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onC
   const title = useId();
   const baseId = useId();
   const [today, setToday] = useState(kstDay);
+  const [question, setQuestion] = useState(kstQuestion);
   const [tab, setTab] = useState<"write" | "history">(() => entries[kstDay()] ? "history" : "write");
   const [month, setMonth] = useState(() => kstDay().slice(0, 7));
   const [selected, setSelected] = useState(kstDay);
@@ -51,15 +52,19 @@ export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onC
     window.addEventListener("resize", resize);
     window.visualViewport?.addEventListener("resize", resize);
     window.visualViewport?.addEventListener("scroll", resize);
-    const refreshDay = () => setToday(kstDay());
-    const timer = window.setInterval(refreshDay, 30000);
+    const refreshDay = () => { const now = new Date(); setToday(kstDay(now)); setQuestion(kstQuestion(now)); };
+    let timer: number;
+    const tick = () => { refreshDay(); timer = window.setTimeout(tick, 60000 - Date.now() % 60000); };
+    timer = window.setTimeout(tick, 60000 - Date.now() % 60000);
     window.addEventListener("focus", refreshDay);
+    document.addEventListener("visibilitychange", refreshDay);
     return () => {
       d.close(); observer.disconnect(); document.body.style.overflow = overflow; trigger?.focus();
       window.removeEventListener("resize", resize);
       window.visualViewport?.removeEventListener("resize", resize);
       window.visualViewport?.removeEventListener("scroll", resize);
-      window.clearInterval(timer); window.removeEventListener("focus", refreshDay);
+      window.clearTimeout(timer); window.removeEventListener("focus", refreshDay);
+      document.removeEventListener("visibilitychange", refreshDay);
     };
   }, [opener]);
   useEffect(() => {
@@ -83,8 +88,8 @@ export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onC
       if (date > kstDay()) throw new Error("미래 날짜에는 기록할 수 없어.");
       await Promise.resolve(onSave(date, { mood, story: limitStory(story), sample: entries[date]?.sample }));
       setMonth(date.slice(0, 7)); setSelected(date); setTab("history"); setEditing(null); setConfirmDelete(false);
-      setNotice("오늘의 소중한 하루를 담았어!"); body.current?.scrollTo?.({ top: 0 });
-    } catch (e) { setError(e instanceof Error ? e.message : "담지 못했어. 작성한 내용은 그대로야. 다시 시도해 줘."); }
+      setNotice("오늘의 소중한 하루를 기록했어!"); body.current?.scrollTo?.({ top: 0 });
+    } catch (e) { setError(e instanceof Error ? e.message : "기록하지 못했어. 작성한 내용은 그대로야. 다시 시도해 줘."); }
     finally { busy.current = false; setSaving(false); }
   };
   const selectedEntry = entries[selected];
@@ -118,8 +123,7 @@ export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onC
           <p role="status" className={styles.notice}>{notice}</p>
           {writing ? <>
             <p className={styles.date}>{dayLabel(editing ?? today)}</p>
-            <h3 className={styles.question}>{editing ? "이날의 기록 수정" : "오늘 하루는 어땠어?"}</h3>
-            <p className={styles.hint}>오늘의 기분을 선택해 봐.</p>
+            <h3 className={styles.question}>{editing ? "이날의 기록 수정" : question}</h3>
             <div className={styles.moods} ref={strip} role="radiogroup" aria-label="오늘의 기분 (필수)" aria-required="true" onScroll={e => {
               const el = e.currentTarget; setProgress(el.scrollLeft / Math.max(1, el.scrollWidth - el.clientWidth));
             }}>
@@ -133,7 +137,6 @@ export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onC
               <span className={styles.track} aria-hidden="true"><span style={{ left: `${progress * 60}%` }} /></span>
               <button type="button" aria-label="다음 감정 보기" onClick={() => strip.current?.scrollBy({ left: (strip.current?.clientWidth ?? 0) * .75, behavior: "auto" })}><ChevronRight size={16} /></button>
             </div>
-            <p className={styles.hint}>옆으로 밀어서 기분을 골라 봐.</p>
             <label className={styles.storyLabel} htmlFor={`${baseId}-story`}>오늘의 이야기 <small>선택 입력</small></label>
             <div className={styles.inputBox}>
               <textarea id={`${baseId}-story`} rows={4} value={story} placeholder={"오늘은 어떤 일이 있었어?\n사소한 순간도 좋아. 편하게 이야기를 남겨 봐."}
@@ -142,7 +145,7 @@ export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onC
               <span id={`${baseId}-count`}>{characters(story).length}/300</span>
             </div>
             {error && <p role="alert">{error}</p>}
-            <button type="button" className={`${fortune.details} ${styles.save}`} disabled={mood === null || saving} onClick={() => void save()}>{saving ? "담는 중…" : "하루 담기"}</button>
+            <button type="button" className={`${fortune.details} ${styles.save}`} disabled={mood === null || saving} onClick={() => void save()}>{saving ? "기록 중…" : editing ? "수정 저장" : "기록하기"}</button>
             {editing && <button type="button" className={styles.textButton} onClick={() => { setEditing(null); setError(""); }}>수정 취소</button>}
             {privacy}
           </> : <>
@@ -157,7 +160,7 @@ export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onC
                 <span>{Number(date.slice(-2))}</span><span aria-hidden="true">{entries[date] ? moods[entries[date].mood].emoji : ""}</span>
               </button> : <span key={`blank-${i}`} />)}
             </div>
-            <p className={styles.count}>이번 달 {Object.keys(entries).filter(d => d.startsWith(month)).length}개의 소중한 하루를 담았어!</p>
+            <p className={styles.count}>이번 달 {Object.keys(entries).filter(d => d.startsWith(month)).length}개의 소중한 하루를 기록했어!</p>
             <section className={styles.entry} aria-label="선택한 날짜의 기록">
               <h4>{dayLabel(selected)}</h4>
               {selectedEntry ? <>

@@ -19,11 +19,11 @@ beforeEach(() => {
   Object.defineProperty(HTMLDialogElement.prototype, "close", { configurable: true, value: function(this: HTMLDialogElement) { this.removeAttribute("open"); } });
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
-const save = async () => { await act(async () => { fireEvent.click(screen.getByRole("button", { name: "하루 담기" })); }); };
+const save = async () => { await act(async () => { fireEvent.click(screen.getByRole("button", { name: /기록하기|수정 저장/ })); }); };
 it("requires one mood, supports mood-only saving, opens today's history on reopen, and deletes in place", async () => {
   const storage = vi.spyOn(Storage.prototype, "setItem");
   render(<Harness />);
-  expect(screen.getByRole("button", { name: "하루 담기" }).hasAttribute("disabled")).toBe(true);
+  expect(screen.getByRole("button", { name: /기록하기|수정 저장/ }).hasAttribute("disabled")).toBe(true);
   expect(screen.getAllByRole("radio")).toHaveLength(8);
   fireEvent.click(screen.getByRole("radio", { name: "행복해" }));
   fireEvent.click(screen.getByRole("radio", { name: "화났어" }));
@@ -31,7 +31,7 @@ it("requires one mood, supports mood-only saving, opens today's history on reope
   await save();
   expect(screen.getByRole("tab", { name: "지난 기록" }).getAttribute("aria-selected")).toBe("true");
   expect(screen.getByText("기분만 기록한 하루야.")).toBeTruthy();
-  expect(screen.getByText("이번 달 1개의 소중한 하루를 담았어!")).toBeTruthy();
+  expect(screen.getByText("이번 달 1개의 소중한 하루를 기록했어!")).toBeTruthy();
   expect(screen.getByRole("button", { name: "다음 달" }).hasAttribute("disabled")).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "기록 팝업 닫기" }));
   fireEvent.click(screen.getByRole("button", { name: "記録を開く" }));
@@ -40,7 +40,7 @@ it("requires one mood, supports mood-only saving, opens today's history on reope
   expect(screen.getByText("기분만 기록한 하루야.")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "삭제하기" }));
   expect(screen.getByText("이날은 남겨진 기록이 없어.")).toBeTruthy();
-  expect(screen.getByText("이번 달 0개의 소중한 하루를 담았어!")).toBeTruthy();
+  expect(screen.getByText("이번 달 0개의 소중한 하루를 기록했어!")).toBeTruthy();
   expect(storage).not.toHaveBeenCalled();
 });
 it("edits a prior date without changing its date or duplicating entries", async () => {
@@ -55,7 +55,7 @@ it("edits a prior date without changing its date or duplicating entries", async 
   const detail = within(screen.getByRole("region", { name: "선택한 날짜의 기록" }));
   expect(detail.getByText("2026년 12월 8일 화요일")).toBeTruthy();
   expect(detail.getByText(/한글 테스트/)).toBeTruthy();
-  expect(screen.getByText("이번 달 2개의 소중한 하루를 담았어!")).toBeTruthy();
+  expect(screen.getByText("이번 달 2개의 소중한 하루를 기록했어!")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "이전 달" }));
   expect(screen.getByText("2026년 11월")).toBeTruthy();
 });
@@ -70,4 +70,19 @@ it("keeps the draft after failure and respects the 300-character limit including
   await save();
   expect(screen.getByRole("alert").textContent).toBe("テスト保存エラー");
   expect(input.value.length).toBe(300);
+});
+
+it("updates the KST question at a time boundary while open, including midnight", () => {
+  vi.setSystemTime(new Date("2026-12-08T20:59:59Z"));
+  render(<Harness />);
+  expect(screen.getByText("오늘 하루 어땠어?")).toBeTruthy();
+  expect(screen.queryByText("오늘의 기분을 선택해 봐.")).toBeNull();
+  expect(screen.queryByText("옆으로 밀어서 기분을 골라 봐.")).toBeNull();
+  act(() => vi.advanceTimersByTime(1000));
+  expect(screen.getByText("오늘 아침 기분이 어때?")).toBeTruthy();
+  vi.setSystemTime(new Date("2026-12-09T14:59:59Z"));
+  fireEvent.focus(window);
+  expect(screen.getByText("오늘 하루 어땠어?")).toBeTruthy();
+  act(() => vi.advanceTimersByTime(60000));
+  expect(screen.getByText("2026년 12월 10일 목요일")).toBeTruthy();
 });

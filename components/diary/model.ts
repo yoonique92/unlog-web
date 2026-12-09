@@ -26,3 +26,11 @@ export function examples(today: string): Entries {
     return [d.toISOString().slice(0, 10), { mood: i, story: i === 1 ? "" : "[가상 예시] 작은 여유를 즐긴 하루였어.", sample: true }];
   }));
 }
+
+const kstHour = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", hourCycle: "h23" });
+export function kstQuestion(now = new Date()) {
+  const hour = Number(kstHour.format(now));
+  if (hour >= 6 && hour < 11) return "오늘 아침 기분이 어때?";
+  if (hour >= 11 && hour < 17) return "오늘 기분이 어때?";
+  return "오늘 하루 어땠어?";
+}
