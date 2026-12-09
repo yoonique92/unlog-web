@@ -1,5 +1,8 @@
 .modal.modal {
   --book-width: 89.505px;
+  --panel-height-scale: 1.08;
+  --rendered-panel-height: calc(var(--log-panel-height, var(--panel-height-limit)) * var(--panel-height-scale));
+  --rendered-composition-height: calc(var(--rendered-panel-height) + var(--book-overhang));
   --previous-book-height: calc(var(--book-height) / .9);
   --previous-height-limit: min(calc((100dvh - 24px) * .91), 709.8px);
   --panel-height-limit: max(0px, calc((var(--previous-height-limit) - var(--previous-book-height) * .5) * 2 / 3));
@@ -9,7 +12,7 @@
   margin: 0;
   translate: -50% -50%;
   width: var(--log-width, min(84vw, 360px));
-  max-height: var(--log-height, calc(var(--panel-height-limit) + var(--book-overhang)));
+  max-height: var(--rendered-composition-height);
   overflow: hidden;
   background: transparent;
   border: 0;
@@ -23,12 +26,12 @@
   padding: var(--book-overhang) 0 0;
   display: flex;
   flex-direction: column;
-  max-height: var(--log-height, calc(var(--panel-height-limit) + var(--book-overhang)));
+  max-height: var(--rendered-composition-height);
 }
 .panel {
   box-sizing: border-box;
-  height: var(--log-panel-height, var(--panel-height-limit));
-  max-height: var(--log-panel-height, var(--panel-height-limit));
+  height: var(--rendered-panel-height);
+  max-height: var(--rendered-panel-height);
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
