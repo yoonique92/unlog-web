@@ -373,6 +373,8 @@ export default function FriendsWorld() {
     );
   const [actualFriendCount, setActualFriendCount] =
     useState(0);
+  const [hasLoadedMemberFriends, setHasLoadedMemberFriends] = useState(false);
+  const displayedFriendCount = hasLoadedMemberFriends ? actualFriendCount : friends.length;
 
   const [currentListPage, setCurrentListPage] =
     useState(0);
@@ -485,6 +487,7 @@ export default function FriendsWorld() {
       if (developmentMockCount !== null) {
         queueMicrotask(() => {
           setActualFriendCount(0);
+          setHasLoadedMemberFriends(false);
           setFriends(createDevelopmentMockFriends(developmentMockCount));
         });
         return;
@@ -503,6 +506,7 @@ export default function FriendsWorld() {
         // 401을 console.error로 기록하면 Next.js 개발 오류 오버레이가 뜬다.
         if (response.status === 401) {
           setActualFriendCount(0);
+          setHasLoadedMemberFriends(false);
           setFriends(developmentSampleFriends);
           return;
         }
@@ -540,6 +544,7 @@ export default function FriendsWorld() {
             }));
 
         setActualFriendCount(data.friends.length);
+        setHasLoadedMemberFriends(true);
 
         setFriends([
           ...developmentSampleFriends,
@@ -1013,12 +1018,13 @@ export default function FriendsWorld() {
           <div
             className="
               flex
-              items-start
+              items-center
               justify-between
-              gap-4
+              gap-2
             "
+            style={{ flexWrap: "wrap" }}
           >
-            <div>
+            <div style={{ display: "flex", alignItems: "center", gap: 7, whiteSpace: "nowrap" }}>
               <h1
                 className="
                   text-[21px]
@@ -1028,21 +1034,31 @@ export default function FriendsWorld() {
                   text-white
                 "
               >
-                {isPagesPreview ? "로그 프렌즈 미리보기✨" : "나의 로그 프렌즈✨"}
+                나의 프렌즈
               </h1>
 
-              <p
-                className="
-                  mt-1
-                  text-[13px]
-                  font-medium
-                  leading-[1.25]
-                  tracking-[-0.02em]
-                  text-white/90
-                "
+              <span
+                role="status"
+                aria-label="친구 수"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  minWidth: 24,
+                  height: 22,
+                  padding: "0 5px",
+                  border: "1px solid #5A3FE0",
+                  borderRadius: 6,
+                  backgroundColor: "#fff",
+                  color: "#5A3FE0",
+                  fontSize: 12,
+                  fontWeight: 700,
+                  lineHeight: 1,
+                  whiteSpace: "nowrap",
+                }}
               >
-                {isPagesPreview ? "예시 친구들을 눌러 정원을 둘러보세요" : "나와 이어진 인연을 하나씩 기록해보세요"}
-              </p>
+                {displayedFriendCount}
+              </span>
             </div>
 
             <button
@@ -1052,7 +1068,6 @@ export default function FriendsWorld() {
                 creatingInvite
               }
               className="
-                mt-[3px]
                 shrink-0
                 rounded-full
                 bg-white/95
@@ -1064,10 +1079,11 @@ export default function FriendsWorld() {
                 shadow-sm
                 disabled:opacity-60
               "
+              style={{ border: "1px solid #5A3FE0", padding: "9px 15px", whiteSpace: "nowrap" }}
             >
               {creatingInvite
                 ? "링크 만드는 중..."
-                : "+ 친구 추가"}
+                : "+ 친구 초대"}
             </button>
           </div>
         </div>
