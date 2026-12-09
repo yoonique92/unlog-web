@@ -93,6 +93,7 @@ type FriendCharacter = {
   width: number;
   // Preview-only garden sizing: preserve the previous visible height and foot position.
   previewGardenStyle?: CSSProperties;
+  previewGardenBubbleStyle?: CSSProperties;
 };
 
 type ApiFriend = {
@@ -224,7 +225,7 @@ const fiveElementSampleFriends: FriendCharacter[] = [
     dayPillar: "병인",
     image: "/image/friends/preview-v2/haena-horse.png",
     width: 82,
-    previewGardenStyle: {"height":108.75177,"transformOrigin":"top left","transform":"translate(-4.39987px, 1.32238px) scale(1.08482)"},
+    previewGardenStyle: {"height":108.75177,"transformOrigin":"top left","transform":"translate(-5.73836px, -1.59627px) scale(1.11680)"},
   },
   {
     id: "sample-earth",
@@ -232,7 +233,7 @@ const fiveElementSampleFriends: FriendCharacter[] = [
     dayPillar: "무진",
     image: "/image/friends/preview-v2/tori-dog.png",
     width: 82,
-    previewGardenStyle: {"height":103.06944,"transformOrigin":"top left","transform":"translate(-6.5148px, -7.88152px) scale(1.17104)"},
+    previewGardenStyle: {"height":103.06944,"transformOrigin":"top left","transform":"translate(-7.49702px, -10.02500px) scale(1.19525)"},
   },
   {
     id: "sample-metal",
@@ -248,7 +249,8 @@ const fiveElementSampleFriends: FriendCharacter[] = [
     dayPillar: "임해",
     image: "/image/friends/preview-v2/haram-hamster.png",
     width: 82,
-    previewGardenStyle: {"height":74.75783,"transformOrigin":"top left","transform":"translate(4.0344px, 6.17255px) scale(0.91221)"},
+    previewGardenStyle: {"height":74.75783,"transformOrigin":"top left","transform":"translate(-9.11661px, -16.77311px) scale(1.23674)"},
+    previewGardenBubbleStyle: { transform: "translateY(-28px)" },
   },
 ];
 
@@ -1145,6 +1147,7 @@ export default function FriendsWorld() {
                       shadow-[0_2px_7px_rgba(54,38,120,0.18)]
                       backdrop-blur-[2px]
                     "
+                    style={friend.previewGardenBubbleStyle}
                   >
                     <span
                       className="
