@@ -7,6 +7,7 @@ import {
   useState,
   useSyncExternalStore,
   type TouchEvent,
+  type CSSProperties,
 } from "react";
 import { useRouter } from "next/navigation";
 
@@ -90,6 +91,8 @@ type FriendCharacter = {
   pillars?: FourPillars;
   image: string;
   width: number;
+  // Preview-only garden sizing: preserve the previous visible height and foot position.
+  previewGardenStyle?: CSSProperties;
 };
 
 type ApiFriend = {
@@ -211,36 +214,41 @@ const fiveElementSampleFriends: FriendCharacter[] = [
     id: "sample-wood",
     name: "푸름",
     dayPillar: "갑자",
-    image: "/image/friends/mouse_character_men.png",
+    image: "/image/friends/preview-v2/pureum-cow.png",
     width: 82,
+    previewGardenStyle: {"height":109.33333,"transformOrigin":"top left","transform":"translate(-4.87512px, -0.15762px) scale(1.13245)"},
   },
   {
     id: "sample-fire",
     name: "해나",
     dayPillar: "병인",
-    image: "/image/friends/tiger_character_women.png",
+    image: "/image/friends/preview-v2/haena-horse.png",
     width: 82,
+    previewGardenStyle: {"height":108.75177,"transformOrigin":"top left","transform":"translate(-4.39987px, 1.32238px) scale(1.08482)"},
   },
   {
     id: "sample-earth",
     name: "토리",
     dayPillar: "무진",
-    image: "/image/friends/dragon_character_men.png",
+    image: "/image/friends/preview-v2/tori-dog.png",
     width: 82,
+    previewGardenStyle: {"height":103.06944,"transformOrigin":"top left","transform":"translate(-6.5148px, -7.88152px) scale(1.17104)"},
   },
   {
     id: "sample-metal",
     name: "은결",
     dayPillar: "경자",
-    image: "/image/friends/mouse_character_men.png",
+    image: "/image/friends/preview-v2/eungyeol-snake.png",
     width: 82,
+    previewGardenStyle: {"height":109.33333,"transformOrigin":"top left","transform":"translate(-6.06752px, -5.19396px) scale(1.17998)"},
   },
   {
     id: "sample-water",
     name: "하람",
     dayPillar: "임해",
-    image: "/image/friends/pig_character_men.png",
+    image: "/image/friends/preview-v2/haram-hamster.png",
     width: 82,
+    previewGardenStyle: {"height":74.75783,"transformOrigin":"top left","transform":"translate(4.0344px, 6.17255px) scale(0.91221)"},
   },
 ];
 
@@ -1179,6 +1187,7 @@ export default function FriendsWorld() {
                     style={{
                       width:
                         `${friend.width}px`,
+                      ...friend.previewGardenStyle,
                     }}
                   />
                 </button>

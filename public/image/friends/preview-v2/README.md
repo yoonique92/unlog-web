@@ -1,6 +1,6 @@
 # LogsFriends preview assets
 
-Temporary preview-only character PNGs. Keep original resolution and alpha. Do not modify production day-pillar or member character mapping.
+Original, unmodified 1254×1254 RGBA PNGs. Preview-only assets; do not modify member or day-pillar mapping.
 
 | Sample friend | PNG |
 | --- | --- |
@@ -10,4 +10,4 @@ Temporary preview-only character PNGs. Keep original resolution and alpha. Do no
 | 은결 | eungyeol-snake.png |
 | 하람 | haram-hamster.png |
 
-Upload these files before updating image references. Existing preview rendering is unchanged until all five originals are present.
+The fiveElementSampleFriends array in components/friends/FriendsWorld.tsx is the shared reference. When changing an asset, update its path and recalculate previewGardenStyle using the new alpha bounds to preserve the visible height and foot position. Existing member assets are not changed.
