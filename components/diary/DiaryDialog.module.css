@@ -54,8 +54,10 @@
 }
 .diaryImage { display: block; width: 100%; height: auto; }
 .title { font-size: 22px; font-weight: 800; color: #7562d3; margin: 2px 0 6px; line-height: 1.35; }
-.tabs { display: flex; border-radius: 999px; padding: 4px; background: #f4eefb; }
-.tabs button { flex: 1; border-radius: 999px; padding: 10px 3px; color: #7562a3; font-size: 13px; font-weight: 700; }
+.tabs { display: flex; border-radius: 999px; padding: 3.625px 4px; background: #f4eefb; }
+.tabs button { position: relative; flex: 1; border-radius: 999px; padding: 8px 3px; color: #7562a3; font-size: 13px; font-weight: 700; }
+/* Preserve the original 39.5px hit area despite the thinner visual button. */
+.tabs button::after { content: ""; position: absolute; inset: -2px 0; }
 .tabs [aria-selected="true"] { color: white; background: #7562d3; }
 .body { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; min-height: 0; padding: 0 18px 12px; scrollbar-width: thin; font-size: 14px; }
 .demo { background: #f4eefb; border-radius: 10px; padding: 7px 9px; font-size: 10px; line-height: 1.5; color: #80718c; margin: 2px 0 6px; }
