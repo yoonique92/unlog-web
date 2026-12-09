@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, LockKeyhole, X } from "lucide-react";
 import fortune from "../home/HomeFortuneResult.module.css";
@@ -72,12 +72,15 @@ export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onC
     const timer = window.setTimeout(() => setNotice(""), 4000);
     return () => window.clearTimeout(timer);
   }, [notice]);
+  useLayoutEffect(() => {
+    // Reset only after a tab/editor transition has committed, never on date selection.
+    if (body.current) body.current.scrollTop = 0;
+  }, [tab, editing]);
   const changeTab = (next: "write" | "history") => {
     setTab(next); setEditing(null); setConfirmDelete(false); setError("");
     if (next === "write") {
       setEditing(null); setMood(entries[today]?.mood ?? null); setStory(entries[today]?.story ?? "");
     }
-    body.current?.scrollTo?.({ top: 0 });
   };
   const save = async () => {
     if (mood === null || busy.current || composing.current) return;
@@ -88,7 +91,7 @@ export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onC
       if (date > kstDay()) throw new Error("미래 날짜에는 기록할 수 없어.");
       await Promise.resolve(onSave(date, { mood, story: limitStory(story), sample: entries[date]?.sample }));
       setMonth(date.slice(0, 7)); setSelected(date); setTab("history"); setEditing(null); setConfirmDelete(false);
-      setNotice("오늘의 소중한 하루를 기록했어!"); body.current?.scrollTo?.({ top: 0 });
+      setNotice("오늘의 소중한 하루를 기록했어!");
     } catch (e) { setError(e instanceof Error ? e.message : "기록하지 못했어. 작성한 내용은 그대로야. 다시 시도해 줘."); }
     finally { busy.current = false; setSaving(false); }
   };
@@ -162,17 +165,19 @@ export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onC
             </div>
             <p className={styles.count}>이번 달 {Object.keys(entries).filter(d => d.startsWith(month)).length}개의 소중한 하루를 기록했어!</p>
             <section className={styles.entry} aria-label="선택한 날짜의 기록">
-              <h4>{dayLabel(selected)}</h4>
+              <div className={styles.entryHeader}>
+                <h4>{dayLabel(selected)}</h4>
+                {selectedEntry && <span className={styles.entryMood}>{moods[selectedEntry.mood].emoji} {moods[selectedEntry.mood].label}</span>}
+              </div>
               {selectedEntry ? <>
                 {selectedEntry.sample && <small>가상 예시</small>}
-                <p className={styles.entryMood}>이날의 기분 <span>{moods[selectedEntry.mood].emoji} {moods[selectedEntry.mood].label}</span></p>
-                <h5>이날의 이야기</h5><p className={styles.story}>{selectedEntry.story || "기분만 기록한 하루야."}</p>
+                <h5>이날의 이야기</h5><p className={styles.story}>{selectedEntry.story.trim() ? selectedEntry.story : "감정만 기록해둔 상태야."}</p>
                 {confirmDelete ? <div className={styles.deleteConfirm}>
                   <p>이 기록을 삭제할까?</p>
                   <button type="button" onClick={() => { onDelete(selected); setConfirmDelete(false); }}>삭제하기</button>
                   <button type="button" onClick={() => setConfirmDelete(false)}>취소</button>
                 </div> : <div className={styles.entryActions}>
-                  <button type="button" onClick={() => { setEditing(selected); setMood(selectedEntry.mood); setStory(selectedEntry.story); setError(""); body.current?.scrollTo?.({ top: 0 }); }}>수정</button>
+                  <button type="button" onClick={() => { setEditing(selected); setMood(selectedEntry.mood); setStory(selectedEntry.story); setError(""); }}>수정</button>
                   <button type="button" onClick={() => setConfirmDelete(true)}>삭제</button>
                 </div>}
               </> : <p>이날은 남겨진 기록이 없어.</p>}
