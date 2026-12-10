@@ -126,11 +126,8 @@ type FriendSlot = {
    정원 설정
 ======================================== */
 
-const gardenBackgrounds = [
-  "/image/friends/friends_bgr_park.png",
-  "/image/friends/friends_bgr_park_page2.png",
-  "/image/friends/friends_bgr_park_page3.png",
-] as const;
+// Use the same original garden artwork for each existing garden page.
+const gardenBackground = "/image/friends/friends_bgr_garden_v2.webp";
 
 const FRIENDS_LIMIT_NOTICE_STORAGE_KEY =
   "unlog_friends_24_limit_notice_dismissed";
@@ -352,14 +349,14 @@ function getDayPillarCharacterName(
 ======================================== */
 
 const friendSlots: FriendSlot[] = [
-  { left: "19%", top: "31%" },
-  { left: "63%", top: "39%" },
-  { left: "43%", top: "47%" },
-  { left: "76%", top: "52%" },
-  { left: "30%", top: "54%" },
-  { left: "57%", top: "57%" },
-  { left: "77%", top: "61%" },
-  { left: "23%", top: "63%" },
+  { left: "24%", top: "30%" },
+  { left: "76%", top: "30%" },
+  { left: "50%", top: "46%" },
+  { left: "76%", top: "60%" },
+  { left: "24%", top: "65%" },
+  { left: "50%", top: "30%" },
+  { left: "24%", top: "46%" },
+  { left: "76%", top: "46%" },
 ];
 
 const GARDEN_SWIPE_THRESHOLD_PX = 48;
@@ -997,13 +994,14 @@ export default function FriendsWorld() {
         onTouchCancel={handleGardenTouchCancel}
         className="
           relative
-          h-[730px]
           overflow-hidden
           touch-pan-y
         "
         style={{
           backgroundImage:
-            `url('${gardenBackgrounds[currentGardenPage]}')`,
+            `url('${gardenBackground}')`,
+          aspectRatio: "2 / 3",
+          minHeight: 600,
 
           backgroundSize:
             "cover",
