@@ -204,7 +204,7 @@ export default function SajuDashboard({
       <div className="relative mx-auto min-h-full w-full overflow-hidden bg-white pb-6">
 
         <div className="px-5 pb-6">
-          <section className="relative -mx-5 aspect-[11/6] overflow-hidden bg-gradient-to-br from-[#E7E4FF] via-[#EEE8FF] to-[#F7E8F5] px-5 py-5 shadow-[0_12px_30px_rgba(89,70,169,0.10)]">
+          <section className="relative aspect-[11/6] overflow-hidden rounded-[20px] bg-gradient-to-br from-[#E7E4FF] via-[#EEE8FF] to-[#F7E8F5] px-5 py-5 shadow-[0_12px_30px_rgba(89,70,169,0.10)]" style={{ marginTop: 16 }}>
             {bannerImage ? (
               <>
                 <Image
@@ -224,12 +224,12 @@ export default function SajuDashboard({
               </>
             )}
 
-            <div className="absolute inset-y-0 left-7 z-10 flex max-w-[58%] items-center">
+            <div className="absolute inset-y-0 left-7 z-10 flex max-w-[58%] items-center" style={{ left: "clamp(12px, 4vw, 20px)" }}>
               <div>
                 <p className="text-[11px] font-bold tracking-[-0.02em] text-white/75">
                   태어난 날에 담긴 나의 이야기
                 </p>
-                <h1 className="mt-1 break-keep text-[21px] font-extrabold leading-[1.4] tracking-[-0.04em] text-[#28215B]">
+                <h1 className="mt-1 break-keep text-[21px] font-extrabold leading-[1.4] tracking-[-0.04em] text-[#28215B]" style={{ fontSize: "clamp(16px, 5.5vw, 21px)" }}>
                   내 사주에는 어떤
                   <br />
                   이야기가 담겨 있을까요?
