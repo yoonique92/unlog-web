@@ -42,6 +42,7 @@ jobs:
       - name: Run original eight reading tests unchanged
         run: npm run test:run -- lib/sajuReading/sajuReading.test.ts
       - name: Check TypeScript compatibility
+        if: success() || failure()
         run: npm exec -- tsc --noEmit --incremental false
       - name: Verify canonical reading facts and voice on real calculated fixtures
         if: success() || failure()
@@ -103,6 +104,8 @@ jobs:
                 expect(reading.dayMaster.sourceFacts).toEqual(['dayMaster='+canonical.dayMaster.stem+'('+reading.facts.dayMaster.koreanName+')','element='+elKo[canonical.dayMaster.element],'yinYang='+reading.facts.dayMaster.yinYang]);
                 expect(reading.fiveElements.sourceFacts).toEqual(FIVE_ELEMENTS_KO.map(k=>k+'='+elements[k]));
                 const texts=[...reading.dayMaster.paragraphs,...reading.fiveElements.paragraphs,...reading.tenGods.map(c=>c.body)];
+                const combinedDayVoice=validateFortuneVoice(reading.dayMaster.paragraphs.join('\n'),{contentKind:'myeongri_explanation',checkParagraphTone:true,checkAbstractLanguage:true});
+                if(combinedDayVoice.length)issues.push({id:i.id,kind:'day_master_combined_voice',stem:reading.facts.dayMaster.stem,voice:combinedDayVoice.map(v=>({code:v.code,message:v.message}))});
                 const voice=texts.flatMap((t,index)=>validateFortuneVoice(t,{contentKind:'myeongri_explanation',checkParagraphTone:true,checkAbstractLanguage:true}).map(v=>({index,code:v.code,message:v.message})));
                 if(voice.length)issues.push({id:i.id,kind:'voice',voice});
                 const duplicates=findDuplicateFortuneSentences(texts);
@@ -113,7 +116,7 @@ jobs:
               }
               const report={total:cases.length,known:cases.filter(c=>!c.unknown).length,unknown:cases.filter(c=>c.unknown).length,dayMasters:[...stems],selectedTenGods:[...gods],elementShapes:elementShapes.size,issues,cases,samples};
               writeFileSync('evidence/reading-audit.json',JSON.stringify(report,null,2));
-              console.log('READING AUDIT '+JSON.stringify({...report,cases:undefined,samples:undefined}));
+              console.log('READING AUDIT '+JSON.stringify({total:report.total,known:report.known,unknown:report.unknown,dayMasters:report.dayMasters,selectedTenGods:report.selectedTenGods,elementShapes:report.elementShapes,issueCounts:Object.fromEntries([...new Set(issues.map(i=>i.kind))].map(k=>[k,issues.filter(i=>i.kind===k).length])),combinedDayStems:[...new Set(issues.filter(i=>i.kind==='day_master_combined_voice').map(i=>i.stem))]}));
               expect(stems.size).toBe(10);expect(gods.size).toBe(10);
             });
           });
@@ -147,6 +150,7 @@ jobs:
           TS
           npm run test:run -- lib/sajuReading/resume-audit.tmp.test.ts app/dev/saju-reading-preview/resume-preview.tmp.test.tsx
       - name: Verify normal static build and preview exclusion
+        if: success() || failure()
         run: |
           node scripts/build-pages.mjs
           test -f out/.nojekyll
