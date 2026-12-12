@@ -1,17 +1,26 @@
 1:"$Sreact.fragment"
-2:I[235,["568","static/chunks/568-b94ed0c860f13857.js","177","static/chunks/app/layout-12855fa94f81aa5d.js"],"default"]
-3:I[1133,[],""]
-4:I[4297,[],""]
-5:I[6535,["491","static/chunks/491-0165a12f3d535309.js","568","static/chunks/568-b94ed0c860f13857.js","858","static/chunks/858-acaae01a2e79cbd7.js","361","static/chunks/361-3402fb184a397d68.js","974","static/chunks/app/page-bd70d6e40e063310.js"],"default"]
-6:I[1872,[],"OutletBoundary"]
-7:"$Sreact.suspense"
-9:I[1872,[],"ViewportBoundary"]
-b:I[1872,[],"MetadataBoundary"]
-d:I[7567,[],"default",1]
-:HL["/unlog-web/_next/static/css/6816b7de32b9484d.css","style"]
-:HL["/unlog-web/_next/static/css/466c5f80d2c1637f.css","style"]
-0:{"P":null,"c":["",""],"q":"","i":false,"f":[[["",{"children":["__PAGE__",{},"$undefined","$undefined",4608]},"$undefined","$undefined",4624],[["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/unlog-web/_next/static/css/6816b7de32b9484d.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"ko","suppressHydrationWarning":true,"className":"h-full antialiased","children":["$","body",null,{"suppressHydrationWarning":true,"children":["$","$L2",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]}]]}],{"children":[["$","$1","c",{"children":[["$","main",null,{"className":"relative h-full min-h-0 overflow-hidden","children":["$","$L5",null,{}]}],[["$","link","0",{"rel":"stylesheet","href":"/unlog-web/_next/static/css/466c5f80d2c1637f.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","$L6",null,{"children":["$","$7",null,{"name":"Next.MetadataOutlet","children":"$@8"}]}]]}],{},null,false,null]},null,false,null],["$","$1","h",{"children":[null,["$","$L9",null,{"children":"$La"}],["$","div",null,{"hidden":true,"children":["$","$Lb",null,{"children":["$","$7",null,{"name":"Next.Metadata","children":"$Lc"}]}]}],null]}],false]],"m":"$undefined","G":["$d",[]],"S":true,"h":null,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"ZcTcVv5dxSl47e3wMtvjB"}
-a:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
-e:I[2569,[],"IconMark"]
-8:null
-c:[["$","title","0",{"children":"운로그"}],["$","meta","1",{"name":"description","content":"오늘의 운세와 사주, 궁합"}],["$","link","2",{"rel":"icon","href":"/unlog-web/favicon.ico?603d046c9a6fdfbb","type":"image/x-icon","sizes":"16x16"}],["$","$Le","3",{}]]
+2:"static/chunks/568-0fd14678af113c4f.js"
+3:"static/chunks/app/layout-9e6ab8f468f30bc9.js"
+4:I[235,["568","$2","177","$3"],"default"]
+5:I[1133,[],""]
+6:I[4297,[],""]
+8:"static/chunks/491-5a24af643413fdaa.js"
+9:"static/chunks/858-7d91e3d0cf4f6543.js"
+a:"static/chunks/361-497a03f97c0ea65f.js"
+b:"static/chunks/app/page-783335609186f89e.js"
+c:I[6535,["491","$8","568","$2","858","$9","361","$a","974","$b"],"default"]
+d:I[1872,[],"OutletBoundary"]
+e:"$Sreact.suspense"
+10:"ViewportBoundary"
+11:I[1872,[],"$10"]
+13:"MetadataBoundary"
+14:I[1872,[],"$13"]
+16:I[7567,[],"default",1]
+:HL["/unlog-web/_next/static/css/79243624cafb3bef.css","style"]
+:HL["/unlog-web/_next/static/css/e2813147034b6f5e.css","style"]
+7:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","main",null,{"className":"relative h-full min-h-0 overflow-hidden","children":["$","$Lc",null,{}]}],[["$","link","0",{"rel":"stylesheet","href":"/unlog-web/_next/static/css/e2813147034b6f5e.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","$Ld",null,{"children":["$","$e",null,{"name":"Next.MetadataOutlet","children":"$@f"}]}]]}],"p":false,"v":null}}]]
+0:{"P":null,"c":["",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/unlog-web/_next/static/css/79243624cafb3bef.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"ko","suppressHydrationWarning":true,"className":"h-full antialiased","children":["$","body",null,{"suppressHydrationWarning":true,"children":["$","$L4",null,{"children":["$","$L5",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L6",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]}]]}],"p":false,"v":null},"c":"$Q7"},"h":{"r":["$","$1","h",{"children":[null,["$","$L11",null,{"children":"$L12"}],["$","$L14",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$e",null,{"name":"Next.Metadata","children":"$L15"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$16",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"d1KlZay1j-yx49kmNFHbe"}
+12:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+17:I[2569,[],"IconMark"]
+f:null
+15:[["$","title","0",{"children":"운로그"}],["$","meta","1",{"name":"description","content":"오늘의 운세와 사주, 궁합"}],["$","link","2",{"rel":"icon","href":"/unlog-web/favicon.ico?603d046c9a6fdfbb","type":"image/x-icon","sizes":"16x16"}],["$","$L17","3",{}]]
