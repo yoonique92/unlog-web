@@ -1,0 +1,75 @@
+name: Unlog read-only Git history credential scan
+on:
+  push:
+    branches: [verification/2026-12-12-history-security]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan reachable Git objects without logging credential values
+        run: |
+          mkdir -p evidence
+          python3 - <<'PY'
+          import subprocess, re, json, pathlib, base64
+          def git(*args): return subprocess.check_output(['git',*args])
+          refs=git('for-each-ref','--format=%(refname) %(objectname)','refs/remotes/origin','refs/tags').decode().splitlines()
+          objects=git('rev-list','--objects','--all').splitlines()
+          paths={}
+          for line in objects:
+            oid,_,path=line.partition(b' ')
+            paths[oid.decode()]=path.decode('utf-8','replace')
+          meta=subprocess.check_output(['git','cat-file','--batch-check=%(objectname) %(objecttype) %(objectsize)'],input=('\n'.join(paths)+'\n').encode()).decode().splitlines()
+          patterns={
+            'private_key':rb'-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----',
+            'openai_key':rb'\bsk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{20,}',
+            'github_token':rb'\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})\b',
+            'aws_key':rb'\b(?:AKIA|ASIA)[A-Z0-9]{16}\b',
+            'database_url_with_password':rb'postgres(?:ql)?://[^:\s/]+:[^@\s/]+@[^/\s/]+',
+            'supabase_secret':rb'\bsb_secret_[A-Za-z0-9_-]{16,}',
+            'credential_assignment':rb'''(?i)(?:client[_-]?secret|api[_-]?key|access[_-]?token|service[_-]?role[_-]?key|session[_-]?secret|database[_-]?password|database_url)\s*["']?\s*[:=]\s*["']?[A-Za-z0-9_+./=-]{16,}'''
+          }
+          patterns={k:re.compile(v) for k,v in patterns.items()}
+          jwt=re.compile(rb'\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b')
+          findings=[]; counts={'blobs':0,'text':0,'binary':0,'oversize':0,'commits':0,'tags':0}
+          p=subprocess.Popen(['git','cat-file','--batch'],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
+          for row in meta:
+            oid,kind,size=row.split();size=int(size)
+            if kind not in ('blob','commit','tag'):continue
+            if kind=='blob':counts['blobs']+=1
+            else:counts[kind+'s']+=1
+            if size>20_000_000:counts['oversize']+=1;continue
+            p.stdin.write((oid+'\n').encode());p.stdin.flush()
+            header=p.stdout.readline();data=p.stdout.read(size);p.stdout.read(1)
+            if b'\0' in data[:8192]:counts['binary']+=1;continue
+            counts['text']+=1
+            hits={k:len(v.findall(data)) for k,v in patterns.items()}
+            for m in jwt.finditer(data):
+              try:
+                payload=m.group().split(b'.')[1];obj=json.loads(base64.urlsafe_b64decode(payload+b'='*((-len(payload))%4)))
+                role=obj.get('role')
+                key='jwt_service_role' if role=='service_role' else 'jwt_anon_public_candidate' if role=='anon' else 'jwt_other_candidate'
+              except Exception:key='jwt_unclassified_candidate'
+              hits[key]=hits.get(key,0)+1
+            hits={k:v for k,v in hits.items() if v}
+            path=paths.get(oid,'')
+            sensitive_name=bool(re.search(r'(^|/)(\.env(?:\.[^/]+)?|[^/]+\.(?:pem|key|p12|pfx)|credentials\.json|users\.json)$',path,re.I))
+            if hits or sensitive_name:findings.append({'object':oid,'path':path,'type':kind,'sensitive_filename':sensitive_name,'patterns':hits})
+          p.stdin.close();p.wait()
+          result={'refs':refs,'counts':counts,'candidate_findings':findings}
+          pathlib.Path('evidence/history-scan.json').write_text(json.dumps(result,indent=2))
+          print(json.dumps(result))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unlog-history-security-evidence
+          path: evidence/
+          retention-days: 14
