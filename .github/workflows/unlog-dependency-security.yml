@@ -1,93 +1,48 @@
-name: Unlog targeted dependency security and verification
+name: Unlog read-only dependency and release verification
+# 2026-12-12: verified audit 48915665564: production 0; development Low 7,
+# rooted in GHSA-3924-r96c-gp9w (minimatch 11.0.8 via typescript-eslint).
+# Low risk accepted for static release; review compatible upstream patches
+# during maintenance. Never auto-update packages or deploy from this workflow.
 on:
   push:
-    branches: [fix/2026-12-12-dependency-security]
+    branches: [main, fix/2026-12-12-dependency-security]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  patch:
-    if: github.ref == 'refs/heads/fix/2026-12-12-dependency-security'
+  policy:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: write
+    timeout-minutes: 5
     outputs:
-      sha: ${{ steps.commit.outputs.sha }}
+      full: ${{ steps.scope.outputs.full }}
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - name: Resolve only audited packages through npm
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify workflow is read-only and identify validated source
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_REF: ${{ github.ref }}
         run: |
-          node <<'JS'
-          const fs=require('fs');
-          const p=JSON.parse(fs.readFileSync('package.json','utf8'));
-          if(p.dependencies.next==='16.3.1')p.dependencies.next='16.5.1';
-          else if(p.dependencies.next!=='16.5.1')throw Error('Unexpected Next version');
-          p.devDependencies.vitest='4.1.12';
-          p.overrides={...(p.overrides||{}),
-            'cross-spawn':'7.1.1',
-            'brace-expansion@1':'1.1.21',
-            'brace-expansion@5':'5.0.12',
-            'js-yaml':'4.3.2',
-            'undici':'8.12.2',
-            'vite':'8.2.4',
-            'sharp':'0.35.5',
-            'source-map-js':'1.2.2',
-            'zod':'4.6.6',
-            'typescript-eslint':'8.73.0',
-            '@typescript-eslint/typescript-estree@8.73.0':{'minimatch':'11.0.8'}
-          };
-          fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
-          JS
-          npm view typescript-eslint@8.73.0 version peerDependencies --json
-          npm view @typescript-eslint/typescript-estree@8.73.0 dependencies.minimatch --json
-          npm view minimatch@11.0.8 version engines --json
-          node -e "const cp=require('child_process');const r=JSON.parse(cp.execFileSync('npm',['view','@typescript-eslint/typescript-estree@8.73.0','dependencies.minimatch','--json'],{encoding:'utf8'}));if(!/^\\^11\\.0\\.[0-8]$/.test(r))throw Error('Owner dependency does not declare a compatible minimatch 11 range')"
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          node <<'JS'
-          const fs=require('fs'),cp=require('child_process');
-          const old=JSON.parse(cp.execFileSync('git',['show','HEAD:package-lock.json'],{encoding:'utf8'})).packages;
-          const now=JSON.parse(fs.readFileSync('package-lock.json','utf8')).packages;
-          const changes=Object.keys({...old,...now}).filter(k=>old[k]?.version!==now[k]?.version).map(k=>({path:k,before:old[k]?.version||null,after:now[k]?.version||null,dev:now[k]?.dev??old[k]?.dev??false}));
-          fs.mkdirSync('patch-evidence',{recursive:true});
-          fs.writeFileSync('patch-evidence/lock-changes.json',JSON.stringify(changes,null,2));
-          console.log(JSON.stringify({lockChanges:changes}));
-          JS
-          git diff --stat -- package.json package-lock.json
-      - name: Commit generated manifest and lock only on fix branch
-        id: commit
-        run: |
-          test "$GITHUB_REF" = refs/heads/fix/2026-12-12-dependency-security
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          git diff --quiet -- . ':!package.json' ':!package-lock.json'
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- package.json package-lock.json
-          if ! git diff --cached --quiet; then
-            git commit -m "fix: apply targeted dependency security patches"
-            git push origin HEAD:refs/heads/fix/2026-12-12-dependency-security
+          ruby -ryaml -e 'w=YAML.load_file(ARGV[0]); abort "unexpected permission" unless w["permissions"]=={"contents"=>"read"}; w["jobs"].each_value{|j| abort "job permission override" if j.key?("permissions"); j.fetch("steps").each{|s| abort "unsafe checkout" if s["uses"].to_s.start_with?("actions/checkout@") && s.fetch("with",{})["persist-credentials"]!=false}}' .github/workflows/unlog-dependency-security.yml
+          if [ "$EVENT_NAME" = push ] && [ "$EVENT_REF" = refs/heads/fix/2026-12-12-dependency-security ] && git diff --quiet 9ea02f58233f21f20d58c8fa6ff32395ec4cdca2 HEAD -- . ':!.github/workflows/unlog-dependency-security.yml'; then
+            echo "full=false" >> "$GITHUB_OUTPUT"
+            echo "Only workflow changed from previously validated source; reuse run 48915665564."
+          else
+            echo "full=true" >> "$GITHUB_OUTPUT"
           fi
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "Patched source commit: $(git rev-parse HEAD)"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: unlog-security-lock-changes
-          path: patch-evidence/
-          retention-days: 14
   evidence:
-    needs: patch
+    needs: policy
+    if: needs.policy.outputs.full == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ needs.patch.outputs.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -98,7 +53,7 @@ jobs:
           ref: 26639149a44cf6cc97bcb35eee258fd9c4883f8c
           path: .baseline
           persist-credentials: false
-      - name: Install patched locked dependencies
+      - name: Install committed locked dependencies
         run: npm ci
       - name: Audit dependency scope without updating packages
         run: |
@@ -120,6 +75,9 @@ jobs:
           console.log(JSON.stringify(result));
           JS
           done
+      - name: Enforce production and severity audit gate
+        run: |
+          node -e "const fs=require('fs');const a=JSON.parse(fs.readFileSync('evidence/audit-all.json'));const p=JSON.parse(fs.readFileSync('evidence/audit-production.json'));if(p.totals.total||a.totals.critical||a.totals.high||a.totals.moderate)process.exit(1);"
       - name: Check ESLint configuration loads with patched parser
         run: npm exec -- eslint --print-config app/page.tsx > /dev/null
       - name: Run existing regression tests
@@ -289,6 +247,9 @@ jobs:
           fs.writeFileSync('evidence/visual-report.json',JSON.stringify(report,null,2));
           if(report.some(x=>Object.values(x.versions).some(v=>v.failure)))process.exitCode=1;
           JS
+      - name: Verify tracked files unchanged
+        if: always()
+        run: git diff --exit-code HEAD --
       - name: Upload visual and redacted security evidence
         if: always()
         uses: actions/upload-artifact@v4
