@@ -24,17 +24,42 @@ jobs:
       - name: Run existing regression tests
         run: npm run test:run
       - name: Build GitHub Pages from source
+        id: pages
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: node scripts/build-pages.mjs
       - name: Check generated files
+        if: ${{ !cancelled() && steps.pages.outcome == 'success' }}
         run: |
           test -f out/.nojekyll
           for route in house friends friends/relationship saju saju/detail saju/yearly compatibility charge today my; do
             test -s "out/$route/index.html"
           done
           test -s out/index.html
-          grep -F 'rounded-[20px]' out/saju/index.html
-          grep -F 'margin-top:16px' out/saju/index.html
+          grep -qF 'rounded-[20px]' out/saju/index.html
+          grep -qF 'margin-top:16px' out/saju/index.html
           test -s out/image/home/home-outdoor.webp
           test -s out/image/home/loghouse-interior.webp
           test -s out/image/friends/friends_bgr_garden_v2.webp
+          while IFS= read -r -d '' file; do
+            cmp "$file" "out/${file#public/}"
+          done < <(find public/image public/font -type f -print0)
+      - name: Install isolated browser test tools
+        id: browser
+        if: ${{ !cancelled() && steps.pages.outcome == 'success' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/unlog-browser"
+          npm install --prefix "$RUNNER_TEMP/unlog-browser" --no-save --package-lock=false playwright@1.56.1
+          "$RUNNER_TEMP/unlog-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Mobile and desktop Pages smoke tests
+        if: ${{ !cancelled() && steps.pages.outcome == 'success' && steps.browser.outcome == 'success' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/unlog-preview"
+          ln -s "$PWD/out" "$RUNNER_TEMP/unlog-preview/unlog-web"
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$RUNNER_TEMP/unlog-preview" > "$RUNNER_TEMP/unlog-http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:4173/unlog-web/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/verify-pages-browser.mjs
