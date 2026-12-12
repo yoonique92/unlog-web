@@ -96,19 +96,28 @@ export function buildSajuReadingFacts(
 
   // 일간 자체는 십성 개수에서 제외한다. 일지는 포함하고, 시간이 없는 원국은
   // 시주의 십성을 새로 만들지 않는다.
-  const slotValues = [
+  const hourSlots: ReadonlyArray<{
+    position: TenGodOccurrence["position"];
+    target: TenGodOccurrence["target"];
+    value: string;
+  }> = saju.birthTimeUnknown
+    ? []
+    : [
+        { position: "hour", target: "stem", value: saju.tenGods.hour.stem },
+        { position: "hour", target: "branch", value: saju.tenGods.hour.branch },
+      ];
+  const slotValues: ReadonlyArray<{
+    position: TenGodOccurrence["position"];
+    target: TenGodOccurrence["target"];
+    value: string;
+  }> = [
     { position: "day", target: "branch", value: saju.tenGods.day.branch },
     { position: "month", target: "stem", value: saju.tenGods.month.stem },
     { position: "month", target: "branch", value: saju.tenGods.month.branch },
-    ...(saju.birthTimeUnknown
-      ? []
-      : [
-          { position: "hour", target: "stem", value: saju.tenGods.hour.stem },
-          { position: "hour", target: "branch", value: saju.tenGods.hour.branch },
-        ]),
+    ...hourSlots,
     { position: "year", target: "stem", value: saju.tenGods.year.stem },
     { position: "year", target: "branch", value: saju.tenGods.year.branch },
-  ] as const;
+  ];
 
   const occurrences: TenGodOccurrence[] = slotValues.flatMap((slot) =>
     isTenGodName(slot.value)
