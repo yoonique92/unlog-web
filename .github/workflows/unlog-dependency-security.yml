@@ -38,11 +38,12 @@ jobs:
             'vite':'8.2.4',
             'sharp':'0.35.5',
             'source-map-js':'1.2.2',
-            'zod':'4.6.6',
-            'typescript-eslint':'8.72.3'
+            'zod':'4.6.6'
           };
           fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
           JS
+          npm view typescript-eslint dist-tags --json
+          npm view minimatch@10 version --json
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           node <<'JS'
           const fs=require('fs'),cp=require('child_process');
