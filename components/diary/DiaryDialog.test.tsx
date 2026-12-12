@@ -110,8 +110,18 @@ it("treats whitespace-only stories as mood-only and resets scroll only on tab/ed
 
 it("keeps the exact placeholder and reduces the previous panel height to two thirds in both tabs", () => {
   vi.stubGlobal("innerHeight", 1000);
+  // jsdom does not perform layout. The component now measures the header's
+  // computed CSS height (then adds 4.75px and rounds), not its offsetHeight.
+  const realGetComputedStyle = window.getComputedStyle.bind(window);
+  vi.stubGlobal("getComputedStyle", (element: Element, pseudo?: string | null) => {
+    const style = realGetComputedStyle(element, pseudo);
+    if (element.tagName === "HEADER") {
+      Object.defineProperty(style, "height", { configurable: true, value: "145px" });
+    }
+    return style;
+  });
   vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function(this: HTMLElement) {
-    return this.tagName === "HEADER" ? 150 : this.dataset.assetSlot ? 56 : 0;
+    return this.dataset.assetSlot ? 56 : 0;
   });
   vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(600);
   render(<Harness />);
