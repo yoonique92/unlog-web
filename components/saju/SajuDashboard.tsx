@@ -226,20 +226,20 @@ export default function SajuDashboard({
 
             <div className="absolute inset-y-0 left-7 z-10 flex max-w-[58%] items-center" style={{ left: "clamp(12px, 4vw, 20px)" }}>
               <div>
-                <p className="text-[11px] font-bold tracking-[-0.02em] text-white/75">
+                <p className="text-[10.45px] font-bold tracking-[-0.02em] text-white/75">
                   태어난 날에 담긴 나의 이야기
                 </p>
-                <h1 className="mt-1 break-keep text-[21px] font-extrabold leading-[1.4] tracking-[-0.04em] text-[#28215B]" style={{ fontSize: "clamp(16px, 5.5vw, 21px)" }}>
+                <h1 className="mt-1 break-keep text-[18.9px] font-extrabold leading-[1.4] tracking-[-0.04em] text-[#28215B]" style={{ fontSize: "clamp(14.4px, 4.95vw, 18.9px)", lineHeight: "clamp(22.4px, 7.7vw, 29.4px)" }}>
                   내 사주에는 어떤
                   <br />
-                  이야기가 담겨 있을까요?
+                  이야기가 담겨 있을까?
                 </h1>
                 <button
                   type="button"
                   onClick={() => {
                     router.push("/saju/detail");
                   }}
-                  className="mt-3 inline-flex h-9 items-center gap-2 rounded-full border border-white/25 bg-[#8977D2]/80 px-4 text-[12px] font-bold text-white shadow-sm"
+                  className="mt-3 inline-flex h-9 items-center gap-2 rounded-full border border-white/25 bg-[#7562D3] px-4 text-[12px] font-bold text-white shadow-[0_1px_2px_rgba(0,0,0,0.035)]"
                 >
                   내 사주 한눈에 보기
                   <ChevronRight size={15} />
