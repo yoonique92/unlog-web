@@ -38,12 +38,16 @@ jobs:
             'vite':'8.2.4',
             'sharp':'0.35.5',
             'source-map-js':'1.2.2',
-            'zod':'4.6.6'
+            'zod':'4.6.6',
+            'typescript-eslint':'8.73.0',
+            '@typescript-eslint/typescript-estree@8.73.0':{'minimatch':'11.0.8'}
           };
           fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
           JS
-          npm view typescript-eslint dist-tags --json
-          npm view minimatch@10 version --json
+          npm view typescript-eslint@8.73.0 version peerDependencies --json
+          npm view @typescript-eslint/typescript-estree@8.73.0 dependencies.minimatch --json
+          npm view minimatch@11.0.8 version engines --json
+          node -e "const cp=require('child_process');const r=JSON.parse(cp.execFileSync('npm',['view','@typescript-eslint/typescript-estree@8.73.0','dependencies.minimatch','--json'],{encoding:'utf8'}));if(!/^\\^11\\.0\\.[0-8]$/.test(r))throw Error('Owner dependency does not declare a compatible minimatch 11 range')"
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           node <<'JS'
           const fs=require('fs'),cp=require('child_process');
@@ -116,6 +120,8 @@ jobs:
           console.log(JSON.stringify(result));
           JS
           done
+      - name: Check ESLint configuration loads with patched parser
+        run: npm exec -- eslint --print-config app/page.tsx > /dev/null
       - name: Run existing regression tests
         run: npm run test:run
       - name: Build the validated source for visual comparison
