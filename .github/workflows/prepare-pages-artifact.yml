@@ -1,0 +1,92 @@
+name: Unlog prepare Pages artifact (no deployment)
+on:
+  push:
+    branches: [release/2026-12-12-pages-artifact]
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6d26e59a8d0fc25350795ee6c4f1fd0e7169f347
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Verify pinned source and install locked dependencies
+        run: |
+          test "$(git rev-parse HEAD)" = 6d26e59a8d0fc25350795ee6c4f1fd0e7169f347
+          npm ci
+          git diff --exit-code HEAD --
+      - name: Generate static export with official build script
+        run: node scripts/build-pages.mjs
+      - name: Check and package exact export
+        run: |
+          git diff --exit-code HEAD --
+          mkdir -p release-artifact
+          python3 - <<'PY'
+          import pathlib, hashlib, json, re, os, subprocess
+          root=pathlib.Path('out')
+          assert (root/'.nojekyll').is_file()
+          routes=['','house','charge','friends','friends/relationship','compatibility','onboarding/saju','result','saju','saju/detail','today','saju/yearly','my']
+          for route in routes:
+            p=root/route/'index.html'
+            assert p.is_file() and p.stat().st_size>0, str(p)
+            html=p.read_text()
+            assert 'src="/unlog-web/_next/' in html, str(p)
+            for url in re.findall(r'(?:src|href)="(/unlog-web/(?:_next|image|font)/[^"?#]+)',html):
+              assert (root/url.removeprefix('/unlog-web/')).is_file(), url
+          assets=[]
+          for directory in ['image','font']:
+            for p in sorted((pathlib.Path('public')/directory).rglob('*')):
+              if p.is_file():
+                dest=root/p.relative_to('public')
+                assert dest.is_file() and dest.read_bytes()==p.read_bytes(),str(p)
+                assets.append(str(p.relative_to('public')))
+          assert 'rounded-[20px]' in (root/'saju/index.html').read_text()
+          assert 'margin-top:16px' in (root/'saju/index.html').read_text()
+          patterns={
+            'private_key':rb'-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----',
+            'openai_key':rb'\bsk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{20,}',
+            'github_token':rb'\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})\b',
+            'aws_key':rb'\b(?:AKIA|ASIA)[A-Z0-9]{16}\b',
+            'database_url_with_password':rb'postgres(?:ql)?://[^:\s/]+:[^@\s/]+@[^/\s]+',
+            'jwt_literal':rb'\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b',
+            'supabase_secret':rb'\bsb_secret_[A-Za-z0-9_-]{16,}',
+            'credential_assignment':rb'''(?i)(?:client_secret|clientSecret|api_key|apiKey|access_token|service_role_key|session_secret|database_password)\s*["']?\s*[:=]\s*["'][A-Za-z0-9_+./=-]{16,}["']'''
+          }
+          manifest=[]; scanned=0; binary=0; findings=[]
+          for p in sorted(root.rglob('*')):
+            assert not p.is_symlink(),str(p)
+            if not p.is_file(): continue
+            name=p.relative_to(root).as_posix()
+            assert not any(part.startswith('.env') or part=='.git' for part in p.relative_to(root).parts),name
+            assert p.suffix.lower() not in ['.pem','.key','.p12','.pfx'],name
+            data=p.read_bytes()
+            manifest.append({'path':name,'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()})
+            if b'\0' in data[:8192]:
+              binary+=1
+              continue
+            scanned+=1
+            hits={k:len(re.findall(v,data)) for k,v in patterns.items()}
+            hits={k:v for k,v in hits.items() if v}
+            if hits: findings.append({'path':name,'patterns':hits})
+          report={'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'source_tree':subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True).strip(),'workflow_run':os.environ['GITHUB_RUN_ID'],'build_command':'node scripts/build-pages.mjs','node':subprocess.check_output(['node','--version'],text=True).strip(),'npm':subprocess.check_output(['npm','--version'],text=True).strip(),'base_path':'/unlog-web/','routes_checked':routes,'image_font_files_identical':len(assets),'files':len(manifest),'bytes':sum(p['bytes'] for p in manifest),'text_files_scanned':scanned,'binary_files_not_pattern_scanned':binary,'credential_candidates':findings,'files_manifest':manifest}
+          pathlib.Path('release-artifact/manifest.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps({k:v for k,v in report.items() if k!='files_manifest'}))
+          assert not findings,'Credential pattern candidate(s); release blocked'
+          PY
+          tar -czf release-artifact/unlog-pages-out.tar.gz -C out .
+          (cd release-artifact && sha256sum unlog-pages-out.tar.gz manifest.json > SHA256SUMS)
+          tar -tzf release-artifact/unlog-pages-out.tar.gz | grep -Fx './.nojekyll'
+          cat release-artifact/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unlog-pages-6d26e59-release-candidate
+          path: release-artifact/
+          if-no-files-found: error
+          retention-days: 30
