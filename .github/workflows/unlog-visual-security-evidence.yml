@@ -1,0 +1,192 @@
+name: Unlog visual baseline and security evidence
+on:
+  push:
+    branches:
+      - verification/2026-12-12-visual-security
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/checkout@v4
+        with:
+          ref: 26639149a44cf6cc97bcb35eee258fd9c4883f8c
+          path: .baseline
+          persist-credentials: false
+      - name: Install unchanged locked dependencies
+        run: npm ci
+      - name: Audit dependency scope without updating packages
+        run: |
+          mkdir -p evidence
+          for scope in all production; do
+            rc=0
+            if [ "$scope" = all ]; then
+              npm audit --json > "$RUNNER_TEMP/audit-$scope.json" || rc=$?
+            else
+              npm audit --omit=dev --json > "$RUNNER_TEMP/audit-$scope.json" || rc=$?
+            fi
+            node - "$RUNNER_TEMP/audit-$scope.json" "$scope" "$rc" <<'JS'
+          const fs = require('fs');
+          const [file,scope,rc] = process.argv.slice(2);
+          const a = JSON.parse(fs.readFileSync(file,'utf8'));
+          if (!a.vulnerabilities || !a.metadata) throw Error('Audit result unavailable: '+scope);
+          const result = {scope,exitCode:Number(rc),totals:a.metadata.vulnerabilities,packages:Object.entries(a.vulnerabilities).map(([name,v])=>({name,severity:v.severity,direct:v.isDirect,range:v.range,via:v.via.map(x=>typeof x==='string'?x:{name:x.name,severity:x.severity,range:x.range,url:x.url}),fixAvailable:v.fixAvailable}))};
+          fs.writeFileSync('evidence/audit-'+scope+'.json',JSON.stringify(result,null,2));
+          console.log(JSON.stringify(result));
+          JS
+          done
+      - name: Build the validated source for visual comparison
+        run: node scripts/build-pages.mjs
+      - name: Scan tracked source and both static exports for common credential patterns
+        run: |
+          python3 - <<'PY'
+          import re, pathlib, subprocess, json
+          root=pathlib.Path('.')
+          patterns={
+            'private_key':rb'-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----',
+            'openai_key':rb'\bsk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{20,}',
+            'github_token':rb'\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})\b',
+            'aws_key':rb'\b(?:AKIA|ASIA)[A-Z0-9]{16}\b',
+            'database_url_with_password':rb'postgres(?:ql)?://[^:\s/]+:[^@\s/]+@[^/\s]+',
+            'jwt_literal':rb'\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b',
+            'credential_assignment':rb'''(?i)(?:client_secret|clientSecret|api_key|apiKey|access_token|service_role_key|session_secret|database_password)\s*["']?\s*[:=]\s*["'][A-Za-z0-9_+./=-]{16,}["']'''
+          }
+          patterns={k:re.compile(v) for k,v in patterns.items()}
+          tracked=[root/p.decode() for p in subprocess.check_output(['git','ls-files','-z']).split(b'\0') if p]
+          result={}
+          for scope,files in [('source',tracked),('new_export',list(pathlib.Path('out').rglob('*'))),('baseline_export',list(pathlib.Path('.baseline').rglob('*')))]:
+            findings=[]; count=0; skipped=0
+            for p in files:
+              if not p.is_file() or '.git' in p.parts or p.is_symlink(): continue
+              if p.stat().st_size>20_000_000: skipped+=1; continue
+              data=p.read_bytes()
+              if b'\0' in data[:8192]: continue
+              count+=1
+              hits={k:len(v.findall(data)) for k,v in patterns.items()}
+              hits={k:v for k,v in hits.items() if v}
+              if hits: findings.append({'path':str(p),'patterns':hits})
+            result[scope]={'text_files_scanned':count,'oversize_skipped':skipped,'candidate_findings':findings}
+          pathlib.Path('evidence/credential-patterns.json').write_text(json.dumps(result,indent=2))
+          print(json.dumps(result))
+          PY
+      - name: Install isolated browser and screenshot comparator
+        run: |
+          npm install --prefix "$RUNNER_TEMP/unlog-browser" --no-save --package-lock=false playwright@1.56.1 pngjs@7.0.0
+          "$RUNNER_TEMP/unlog-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Capture identical synthetic states and compare both exports
+        run: |
+          mkdir -p "$RUNNER_TEMP/new-preview" "$RUNNER_TEMP/old-preview"
+          ln -s "$PWD/out" "$RUNNER_TEMP/new-preview/unlog-web"
+          ln -s "$PWD/.baseline" "$RUNNER_TEMP/old-preview/unlog-web"
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$RUNNER_TEMP/new-preview" > "$RUNNER_TEMP/new-http.log" 2>&1 &
+          first=$!
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory "$RUNNER_TEMP/old-preview" > "$RUNNER_TEMP/old-http.log" 2>&1 &
+          second=$!
+          trap 'kill "$first" "$second" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:4173/unlog-web/ -o /dev/null && curl -fsS http://127.0.0.1:4174/unlog-web/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          node --input-type=module <<'JS'
+          import {createRequire} from 'node:module';
+          import {join} from 'node:path';
+          import fs from 'node:fs';
+          const require=createRequire(join(process.env.RUNNER_TEMP,'unlog-browser','package.json'));
+          const {chromium}=require('playwright');
+          const {PNG}=require('pngjs');
+          const browser=await chromium.launch();
+          const report=[];
+          const cases=[
+            ['home','',null],
+            ['fortune','',async p=>{await p.getByRole('button',{name:'오늘의 운세',exact:true}).click();await p.getByRole('dialog',{name:'오늘의 운세'}).waitFor();}],
+            ['house','house/',null],
+            ['diary','house/',async p=>{await p.getByRole('button',{name:'오늘의 기록',exact:true}).click();await p.getByRole('dialog').waitFor();}],
+            ['diary-history','house/',async p=>{await p.getByRole('button',{name:'오늘의 기록',exact:true}).click();await p.getByRole('tab',{name:'지난 기록'}).click();}],
+            ['friends','friends/',null],
+            ['friend-list','friends/',async p=>{await p.getByRole('heading',{name:'친구 목록'}).scrollIntoViewIfNeeded();}],
+            ['friend-popup','friends/',async p=>{await p.locator('img[alt="푸름"][src*="preview-v2/"]').first().click();await p.getByRole('button',{name:'오늘의 궁합 확인하기'}).waitFor();}],
+            ['saju','saju/',null],
+            ['compatibility','compatibility/',null],
+            ['shop','charge/',null]
+          ];
+          const contexts=[{width:390,height:844},{width:1440,height:900}];
+          for(const viewport of contexts){
+            for(const [name,path,action] of cases){
+              const item={viewport,name,versions:{}};
+              for(const [version,port] of [['baseline',4174],['rebuilt',4173]]){
+                const context=await browser.newContext({viewport,deviceScaleFactor:1,locale:'ko-KR',timezoneId:'Asia/Seoul',colorScheme:'light'});
+                const origin='http://127.0.0.1:'+port;
+                await context.route('**/*',route=>route.request().url().startsWith(origin+'/')||/^(data:|blob:)/.test(route.request().url())?route.continue():route.abort());
+                const page=await context.newPage();page.setDefaultTimeout(8000);
+                const errors={console:0,runtime:0,assetHttp:0};
+                page.on('console',m=>{if(m.type()==='error')errors.console++;});
+                page.on('pageerror',()=>errors.runtime++);
+                page.on('response',r=>{if(r.status()>=400&&/\/(image|font|_next)\//.test(r.url()))errors.assetHttp++;});
+                const v=item.versions[version]={errors};
+                try{
+                  await page.clock.setFixedTime(new Date('2026-12-12T03:00:00Z'));
+                  const response=await page.goto(origin+'/unlog-web/'+path,{waitUntil:'networkidle'});
+                  if(!response?.ok())throw Error('page HTTP failure');
+                  if(action)await action(page);
+                  await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].filter(x=>x.getBoundingClientRect().width>0&&x.getBoundingClientRect().top<innerHeight).map(x=>x.decode().catch(()=>{})));});
+                  await page.waitForTimeout(500);
+                  const screenshot='evidence/'+viewport.width+'-'+name+'-'+version+'.png';
+                  await page.screenshot({path:screenshot,animations:'disabled',caret:'hide'});
+                  v.screenshot=screenshot;
+                  v.geometry=await page.evaluate(()=>{
+                    const rect=e=>{if(!e)return null;const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(x=>Math.round(x*100)/100);};
+                    const shown=e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0;
+                    const nav=document.querySelector('nav'),head=document.querySelector('.app-shell > header'),scroll=document.querySelector('.app-scroll'),dialog=document.querySelector('dialog[open], [role=dialog]');
+                    return {frame:rect(document.querySelector('.app-frame')),header:rect(head),nav:rect(nav),navLabels:nav?.innerText,dialog:rect(dialog),scroll:scroll?{height:scroll.clientHeight,content:scroll.scrollHeight,top:scroll.scrollTop}:null,images:[...document.images].filter(shown).map(e=>({src:new URL(e.currentSrc||e.src,location.href).pathname,box:rect(e),loaded:e.complete&&e.naturalWidth>0})),buttons:[...document.querySelectorAll('button')].filter(shown).map(e=>({name:e.getAttribute('aria-label')||e.innerText,box:rect(e)}))};
+                  });
+                  if(name==='saju'){
+                    const c=page.locator('section').filter({has:page.getByRole('button',{name:'내 사주 한눈에 보기'})}).first();
+                    v.card=await c.evaluate(e=>({radius:getComputedStyle(e).borderTopLeftRadius,marginTop:getComputedStyle(e).marginTop}));
+                    v.card.banner=await c.boundingBox();v.card.yearly=await page.getByRole('button',{name:'신년운세',exact:true}).boundingBox();
+                  }
+                  if(!action){
+                    v.scrollCheck=await page.locator('.app-scroll').evaluate(e=>{const old=e.scrollTop;const possible=e.scrollHeight>e.clientHeight+1;e.scrollTop=e.scrollHeight;const moved=e.scrollTop>old;e.scrollTop=old;return {possible,moved};}).catch(()=>null);
+                    v.headerVisible=await page.locator('.app-shell > header').isVisible();
+                    v.navVisible=await page.locator('nav').isVisible();
+                    if(v.navVisible){await page.locator('nav').getByRole('link',{name:'궁합보기',exact:true}).click();await page.waitForURL(/\/compatibility\/?$/);v.navigationClick=true;}
+                  }
+                }catch(e){v.failure=e.name+': '+String(e.message).split('\n')[0].slice(0,180);}
+                await context.close();
+              }
+              const a=item.versions.baseline.screenshot,b=item.versions.rebuilt.screenshot;
+              if(a&&b){
+                const x=PNG.sync.read(fs.readFileSync(a)),y=PNG.sync.read(fs.readFileSync(b));
+                let changed=0,strong=0;const diff=new PNG({width:x.width,height:x.height});
+                for(let i=0;i<x.data.length;i+=4){
+                  const d=Math.max(...[0,1,2].map(j=>Math.abs(x.data[i+j]-y.data[i+j])));
+                  if(d)changed++;if(d>16)strong++;
+                  diff.data[i]=d>16?255:Math.round(y.data[i]*.35);diff.data[i+1]=d>16?0:Math.round(y.data[i+1]*.35);diff.data[i+2]=d>16?180:Math.round(y.data[i+2]*.35);diff.data[i+3]=255;
+                }
+                item.pixelDifference={changed,above16:strong,ratio:strong/(x.width*x.height)};
+                fs.writeFileSync('evidence/'+viewport.width+'-'+name+'-diff.png',PNG.sync.write(diff));
+              }
+              report.push(item);
+              console.log(JSON.stringify({viewport:viewport.width,name,baseline:{failure:item.versions.baseline.failure,errors:item.versions.baseline.errors,scroll:item.versions.baseline.scrollCheck},rebuilt:{failure:item.versions.rebuilt.failure,errors:item.versions.rebuilt.errors,scroll:item.versions.rebuilt.scrollCheck},pixelDifference:item.pixelDifference}));
+            }
+          }
+          await browser.close();
+          fs.writeFileSync('evidence/visual-report.json',JSON.stringify(report,null,2));
+          if(report.some(x=>Object.values(x.versions).some(v=>v.failure)))process.exitCode=1;
+          JS
+      - name: Upload visual and redacted security evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unlog-visual-security-evidence
+          path: evidence/
+          retention-days: 14
