@@ -1,0 +1,56 @@
+name: Unlog live Pages post-deployment check
+on:
+  push:
+    branches: [verification/2026-12-12-live-pages]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6d26e59a8d0fc25350795ee6c4f1fd0e7169f347
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 3c38cd7d470069a2a49a9c6899ff36c86d40b97d
+          path: .deployed
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Confirm live HTTPS content matches approved deployment
+        run: |
+          python3 - <<'PY'
+          import urllib.request, pathlib, hashlib, time
+          base='https://yoonique92.github.io/unlog-web/'
+          files=['index.html','house/index.html','friends/index.html','saju/index.html','saju/detail/index.html','compatibility/index.html','charge/index.html','today/index.html','image/home/home-outdoor.webp','image/home/loghouse-interior.webp','image/friends/friends_bgr_garden_v2.webp']
+          files.extend(str(p.relative_to('.deployed')) for p in sorted(pathlib.Path('.deployed/_next/static').rglob('*')) if p.is_file() and p.suffix in ('.js','.css'))
+          for attempt in range(30):
+            try:
+              with urllib.request.urlopen(base+'?verify=3c38cd7',timeout=15) as response:
+                assert response.status==200
+                assert response.read()==pathlib.Path('.deployed/index.html').read_bytes()
+              break
+            except Exception as e:
+              if attempt==29: raise
+              time.sleep(5)
+          for name in files:
+            url=base+(name[:-10] if name.endswith('index.html') else name)
+            with urllib.request.urlopen(url,timeout=30) as response:
+              assert response.status==200,name
+              assert hashlib.sha256(response.read()).digest()==hashlib.sha256((pathlib.Path('.deployed')/name).read_bytes()).digest(),name
+            print('LIVE HTTP 200 SHA256 MATCH '+name)
+          print('Verified live files: '+str(len(files)))
+          PY
+      - name: Install isolated browser test tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/unlog-browser"
+          npm install --prefix "$RUNNER_TEMP/unlog-browser" --no-save --package-lock=false playwright@1.56.1
+          "$RUNNER_TEMP/unlog-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Check actual deployed website on mobile and desktop
+        run: |
+          sed 's#http://127.0.0.1:4173/unlog-web/#https://yoonique92.github.io/unlog-web/#' scripts/verify-pages-browser.mjs > "$RUNNER_TEMP/verify-live-pages.mjs"
+          node "$RUNNER_TEMP/verify-live-pages.mjs"
