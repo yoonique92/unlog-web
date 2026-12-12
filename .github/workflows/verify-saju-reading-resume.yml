@@ -54,7 +54,13 @@ jobs:
           python3 - <<'PY'
           import re,pathlib
           def errors(name):
-            return set(re.findall(r'^(.+?\(\d+,\d+\): error TS\d+:.*)
+            return set(re.findall(r'^(.+?\(\d+,\d+\): error TS\d+:.*)$',pathlib.Path(name).read_text(),re.M))
+          a,b=errors('evidence/tsc-main.txt'),errors('evidence/tsc-resume.txt')
+          print('TYPECHECK BASELINE',len(a),'RESUME',len(b),'NEW',sorted(b-a))
+          assert not b-a
+          assert 'buildSajuReadingFacts.ts' not in pathlib.Path('evidence/tsc-resume.txt').read_text()
+          PY
+          git grep -n -E 'elementDistribution|fiveElements' -- app components lib > evidence/element-consumers.txt || true
       - name: Verify canonical reading facts and voice on real calculated fixtures
         if: success() || failure()
         run: |
@@ -177,135 +183,66 @@ jobs:
           test -f out/.nojekyll
           test ! -e out/dev/saju-reading-preview
           test -f out/saju/detail/index.html
-      - name: Verify tracked source unchanged
-        if: always()
-        run: git diff --exit-code HEAD --
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: saju-reading-resume-audit
-          path: evidence/
-          if-no-files-found: warn
-          retention-days: 14
-,pathlib.Path(name).read_text(),re.M))
-          a,b=errors('evidence/tsc-main.txt'),errors('evidence/tsc-resume.txt')
-          print('TYPECHECK BASELINE',len(a),'RESUME',len(b),'NEW',sorted(b-a))
-          assert not b-a
-          assert 'buildSajuReadingFacts.ts' not in pathlib.Path('evidence/tsc-resume.txt').read_text()
-          PY
-          git grep -n -E 'elementDistribution|fiveElements' -- app components lib > evidence/element-consumers.txt || true
-      - name: Verify canonical reading facts and voice on real calculated fixtures
+      - name: Capture original development preview using isolated fake profiles
         if: success() || failure()
         run: |
           mkdir -p evidence
-          trap 'rm -f lib/sajuReading/resume-audit.tmp.test.ts app/dev/saju-reading-preview/resume-preview.tmp.test.tsx' EXIT
-          cat > lib/sajuReading/resume-audit.tmp.test.ts <<'TS'
-          import { describe, it, expect } from 'vitest';
-          import { writeFileSync } from 'node:fs';
-          import { getSaju } from '../saju';
-          import { calculateSajuWithBoundaryPolicies } from '../saju/policyAdapter';
-          import { buildSajuReading, TEN_GOD_NAMES, FIVE_ELEMENTS_KO } from './index';
-          import { STRENGTH_VALIDATION_CASES } from '../../tests/validation/strengthValidationCases';
-          import { validateFortuneVoice, findDuplicateFortuneSentences } from '../fortuneCopy/voiceValidation';
-          type Input={id:string,date:string,time:string,calendar:'solar'|'lunar',gender:'male'|'female',unknown:boolean};
-          const inputs:Input[]=[
-            ...STRENGTH_VALIDATION_CASES.map(c=>({id:c.id,...c.birth,unknown:false})),
-            ...Array.from({length:60},(_,i)=>({id:'SYNTH-'+(i+1),date:'2000-01-01',time:'12:00',calendar:'solar' as const,gender:i%2?'male' as const:'female' as const,unknown:false})).map((c,i)=>({...c,date:new Date(Date.UTC(2000,0,1+i*31)).toISOString().slice(0,10)})),
-            ...Array.from({length:12},(_,i)=>({id:'UNKNOWN-'+(i+1),date:new Date(Date.UTC(2001,i,15)).toISOString().slice(0,10),time:'12:00',calendar:'solar' as const,gender:i%2?'male' as const:'female' as const,unknown:true})),
-            ...['00:10','00:30','13:29','13:30','23:29','23:30'].map((time,i)=>({id:'BOUNDARY-'+(i+1),date:'2000-02-04',time,calendar:'solar' as const,gender:'female' as const,unknown:false})),
-            {id:'LUNAR-1',date:'2000-01-15',time:'14:00',calendar:'lunar',gender:'male',unknown:false},
-          ];
-          describe('restored reading against canonical calculation',()=>{
-            it('checks real canonical inputs, deterministic facts, voice and coverage',()=>{
-              const cases:any[]=[];const issues:any[]=[];const stems=new Set<string>(),gods=new Set<string>(),elementShapes=new Set<string>();const samples:any[]=[];
-              const elKo={wood:'목',fire:'화',earth:'토',metal:'금',water:'수'} as const;
-              for(const i of inputs){
-                const [h,m]=i.time.split(':');
-                const result=getSaju(i.date,h,m,i.calendar,i.gender,i.unknown);
-                const canonical=calculateSajuWithBoundaryPolicies({birthDate:i.date,birthTime:i.time,calendar:i.calendar,gender:i.gender,birthTimeUnknown:i.unknown}).normalized;
-                const snapshot=JSON.stringify(result);
-                const reading=buildSajuReading(result);
-                expect(buildSajuReading(result)).toEqual(reading);
-                expect(JSON.stringify(result)).toBe(snapshot);
-                expect(reading.facts.dayMaster.stem).toBe(canonical.dayMaster.stem);
-                expect(reading.facts.dayMaster.element).toBe(elKo[canonical.dayMaster.element]);
-                expect(reading.facts.dayMaster.yinYang).toBe(canonical.dayMaster.yinYang==='yin'?'음':'양');
-                expect(reading.facts.birthTimeUnknown).toBe(i.unknown);
-                const elements=Object.fromEntries(Object.entries(canonical.elementDistribution).map(([k,v])=>[elKo[k as keyof typeof elKo],v]));
-                expect(reading.facts.fiveElements).toEqual(elements);
-                const visible=Object.fromEntries(FIVE_ELEMENTS_KO.map(k=>[k,0])) as Record<string,number>;
-                for(const p of Object.values(canonical.pillars)){if(p){visible[elKo[p.stemElement]]++;visible[elKo[p.branchElement]]++;}}
-                if(FIVE_ELEMENTS_KO.some(k=>visible[k]!==reading.facts.fiveElements[k]))issues.push({id:i.id,kind:'visible_element_distribution_mismatch',unknown:i.unknown,visible,returned:reading.facts.fiveElements});
-                const slots=['day:branch','month:stem','month:branch','hour:stem','hour:branch','year:stem','year:branch'];
-                const order=slots.filter(k=>!i.unknown||!k.startsWith('hour:'));
-                const expected=order.map(k=>canonical.tenGods.find(t=>t.pillar+':'+t.target===k)).filter(t=>t&&(TEN_GOD_NAMES as readonly string[]).includes(t.name)).map(t=>({name:t!.name,position:t!.pillar,target:t!.target}));
-                expect(reading.facts.tenGods.occurrences).toEqual(expected);
-                expect(expected.length).toBe(i.unknown?5:7);
-                for(const n of TEN_GOD_NAMES)expect(reading.facts.tenGods.counts[n]).toBe(expected.filter(t=>t.name===n).length);
-                const ranks=[...new Set(expected.map(t=>t.name))].sort((a,b)=>expected.filter(t=>t.name===b).length-expected.filter(t=>t.name===a).length).slice(0,3);
-                expect(reading.tenGods.map(t=>t.name)).toEqual(ranks);
-                expect(reading.facts.tenGods.dominant.map(t=>t.name)).toEqual(ranks);
-                const labels:Record<string,string>={'day:branch':'일지','month:stem':'월간','month:branch':'월지','hour:stem':'시간','hour:branch':'시지','year:stem':'년간','year:branch':'년지'};
-                for(const copy of reading.tenGods){
-                  expect(copy.count).toBe(reading.facts.tenGods.counts[copy.name]);
-                  expect(copy.sourceFacts).toEqual(['tenGod='+copy.name,'count='+copy.count,'locations='+expected.filter(t=>t.name===copy.name).map(t=>labels[t.position+':'+t.target]).join(',')]);
-                  gods.add(copy.name);
-                }
-                expect(reading.dayMaster.sourceFacts).toEqual(['dayMaster='+canonical.dayMaster.stem+'('+reading.facts.dayMaster.koreanName+')','element='+elKo[canonical.dayMaster.element],'yinYang='+reading.facts.dayMaster.yinYang]);
-                expect(reading.fiveElements.sourceFacts).toEqual(FIVE_ELEMENTS_KO.map(k=>k+'='+elements[k]));
-                const texts=[...reading.dayMaster.paragraphs,...reading.fiveElements.paragraphs,...reading.tenGods.map(c=>c.body)];
-                const combinedDayVoice=validateFortuneVoice(reading.dayMaster.paragraphs.join('\n'),{contentKind:'myeongri_explanation',checkParagraphTone:true,checkAbstractLanguage:true});
-                if(combinedDayVoice.length)issues.push({id:i.id,kind:'day_master_combined_voice',stem:reading.facts.dayMaster.stem,voice:combinedDayVoice.map(v=>({code:v.code,message:v.message}))});
-                const voice=texts.flatMap((t,index)=>validateFortuneVoice(t,{contentKind:'myeongri_explanation',checkParagraphTone:true,checkAbstractLanguage:true}).map(v=>({index,code:v.code,message:v.message})));
-                if(voice.length)issues.push({id:i.id,kind:'voice',voice});
-                const duplicates=findDuplicateFortuneSentences(texts);
-                if(duplicates.length)issues.push({id:i.id,kind:'duplicate_sentence',duplicates});
-                stems.add(reading.facts.dayMaster.stem);elementShapes.add(FIVE_ELEMENTS_KO.map(k=>elements[k]).join(','));
-                if(samples.length<10&&!samples.some(s=>s.reading.facts.dayMaster.stem===reading.facts.dayMaster.stem))samples.push({id:i.id,reading});
-                cases.push({id:i.id,unknown:i.unknown,dayMaster:reading.facts.dayMaster.stem,fiveElements:reading.facts.fiveElements,tenGodCount:expected.length,dominant:ranks,voiceCount:voice.length});
-              }
-              const report={total:cases.length,known:cases.filter(c=>!c.unknown).length,unknown:cases.filter(c=>c.unknown).length,dayMasters:[...stems],selectedTenGods:[...gods],elementShapes:elementShapes.size,issues,cases,samples};
-              writeFileSync('evidence/reading-audit.json',JSON.stringify(report,null,2));
-              console.log('READING AUDIT '+JSON.stringify({total:report.total,known:report.known,unknown:report.unknown,dayMasters:report.dayMasters,selectedTenGods:report.selectedTenGods,elementShapes:report.elementShapes,issueCounts:Object.fromEntries([...new Set(issues.map(i=>i.kind))].map(k=>[k,issues.filter(i=>i.kind===k).length])),combinedDayStems:[...new Set(issues.filter(i=>i.kind==='day_master_combined_voice').map(i=>i.stem))]}));
-              expect(stems.size).toBe(10);expect(gods.size).toBe(10);
-            });
-          });
+          stage="$RUNNER_TEMP/reading-preview"
+          git worktree add --detach "$stage" HEAD
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$stage/node_modules"
+          cat > "$stage/lib/auth/session.ts" <<'TS'
+          export async function getSessionUser(){return {id:'fixture-1',name:'검증용 사용자',provider:'kakao'}}
           TS
-          cat > app/dev/saju-reading-preview/resume-preview.tmp.test.tsx <<'TS'
-          import { cleanup, render, screen } from '@testing-library/react';
-          import { afterEach,beforeEach,describe,expect,it,vi } from 'vitest';
-          const mocks=vi.hoisted(()=>({getSessionUser:vi.fn(),findSajuProfileByUserId:vi.fn(),notFound:vi.fn(()=>{throw Error('NEXT_NOT_FOUND')})}));
-          vi.mock('next/navigation',()=>({notFound:mocks.notFound}));
-          vi.mock('../../../lib/auth/session',()=>({getSessionUser:mocks.getSessionUser}));
-          vi.mock('../../../lib/db/repositories/userRepository',()=>({findSajuProfileByUserId:mocks.findSajuProfileByUserId}));
-          import Page from './page';
-          import { getSaju } from '../../../lib/saju';
-          import { buildSajuReading } from '../../../lib/sajuReading';
-          const profile={userId:'fixture-1',name:'검증용 사용자',birthDate:'2000-01-15',birthHour:13,birthMinute:0,birthTimeUnknown:false,calendarType:'solar' as const,gender:'female' as const,updatedAt:null};
-          describe('restored dev preview with mocked profile access only',()=>{
-            beforeEach(()=>{vi.clearAllMocks();vi.stubEnv('NODE_ENV','development');mocks.getSessionUser.mockResolvedValue({id:'fixture-1',name:'검증용 사용자',provider:'kakao'});mocks.findSajuProfileByUserId.mockResolvedValue(profile)});
-            afterEach(()=>{cleanup();vi.unstubAllEnvs()});
-            it('renders exact calculated copy and source facts',async()=>{
-              render(await Page());const r=buildSajuReading(getSaju(profile.birthDate,'13','0','solar','female'));
-              expect(mocks.findSajuProfileByUserId).toHaveBeenCalledWith('fixture-1');
-              expect(screen.getByText(r.dayMaster.headline)).toBeTruthy();
-              expect(screen.getByText(r.fiveElements.headline)).toBeTruthy();
-              for(const c of r.tenGods){expect(screen.getByText(c.headline)).toBeTruthy();expect(screen.getByText(c.body)).toBeTruthy();}
-              expect(screen.getAllByText('근거 보기')).toHaveLength(2+r.tenGods.length);
-            });
-            it('does not read DB for signed out user',async()=>{mocks.getSessionUser.mockResolvedValue(null);render(await Page());expect(screen.getByText(/로그인하면 현재 사용자의 만세력 해설/)).toBeTruthy();expect(mocks.findSajuProfileByUserId).not.toHaveBeenCalled()});
-            it('guides missing canonical profile',async()=>{mocks.findSajuProfileByUserId.mockResolvedValue(null);render(await Page());expect(screen.getByText(/등록된 사주 프로필이 없어/)).toBeTruthy()});
-            it('blocks production access before session or DB',async()=>{vi.stubEnv('NODE_ENV','production');await expect(Page()).rejects.toThrow('NEXT_NOT_FOUND');expect(mocks.getSessionUser).not.toHaveBeenCalled();expect(mocks.findSajuProfileByUserId).not.toHaveBeenCalled()});
-          });
+          cat > "$stage/lib/db/repositories/userRepository.ts" <<'TS'
+          import { cookies } from 'next/headers';
+          export async function findSajuProfileByUserId(userId:string){
+            const unknown=(await cookies()).get('unlog-preview-unknown')?.value==='1';
+            return {userId,name:unknown?'시간 미상 검증용':'출생 시간 확인 검증용',birthDate:unknown?'2001-01-15':'2000-01-15',birthHour:unknown?12:13,birthMinute:0,birthTimeUnknown:unknown,calendarType:'solar' as const,gender:'female' as const,updatedAt:null};
+          }
           TS
-          npm run test:run -- lib/sajuReading/resume-audit.tmp.test.ts app/dev/saju-reading-preview/resume-preview.tmp.test.tsx
-      - name: Verify normal static build and preview exclusion
-        if: success() || failure()
-        run: |
-          node scripts/build-pages.mjs
-          test -f out/.nojekyll
-          test ! -e out/dev/saju-reading-preview
-          test -f out/saju/detail/index.html
+          python3 - "$stage/app/layout.tsx" <<'PY'
+          import pathlib,re,sys
+          p=pathlib.Path(sys.argv[1]);s=p.read_text()
+          s=re.sub(r'^import .*"next/font/google";\n','',s,flags=re.M)
+          s=re.sub(r'const geistSans = [\s\S]*?(?=export const metadata)','',s)
+          s=re.sub(r'className=\{[^\n]+\}','className="h-full antialiased"',s,count=1)
+          p.write_text(s)
+          PY
+          npm install --prefix "$RUNNER_TEMP/unlog-browser" --no-save --package-lock=false playwright@1.56.1
+          "$RUNNER_TEMP/unlog-browser/node_modules/.bin/playwright" install --with-deps chromium
+          (cd "$stage" && env -u DATABASE_URL -u SESSION_SECRET NEXT_TELEMETRY_DISABLED=1 node node_modules/next/dist/bin/next dev --webpack --hostname 127.0.0.1 --port 4175) > evidence/preview-server.txt 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..60}; do if curl -fsS http://127.0.0.1:4175/dev/saju-reading-preview -o /dev/null; then break; fi; sleep 2; done
+          node --input-type=module <<'JS'
+          import {createRequire} from 'node:module';
+          import {join} from 'node:path';
+          import {writeFileSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          const require=createRequire(join(process.env.RUNNER_TEMP,'unlog-browser','package.json'));
+          const {chromium}=require('playwright');
+          const browser=await chromium.launch();
+          try {
+            for(const unknown of [false,true]){
+              const context=await browser.newContext({viewport:{width:390,height:844},locale:'ko-KR',timezoneId:'Asia/Seoul',deviceScaleFactor:1});
+              if(unknown)await context.addCookies([{name:'unlog-preview-unknown',value:'1',url:'http://127.0.0.1:4175'}]);
+              const page=await context.newPage();
+              await page.goto('http://127.0.0.1:4175/dev/saju-reading-preview',{waitUntil:'networkidle'});
+              await page.getByRole('heading',{name:'만세력 해설 v1'}).waitFor();
+              await page.evaluate(()=>document.fonts.ready);
+              await page.locator('details').evaluateAll(ds=>ds.forEach(d=>d.open=true));
+              const key=unknown?'unknown':'known';
+              const main=page.locator('main');
+              const copy=await main.innerText();
+              assert.ok(copy.includes('오행으로 보는 나'));
+              assert.ok(copy.includes('근거 보기'));
+              writeFileSync('evidence/preview-'+key+'.txt',copy);
+              await main.screenshot({path:'evidence/preview-'+key+'.png',animations:'disabled'});
+              await context.close();
+              console.log('PREVIEW CAPTURED '+key);
+            }
+          }finally{await browser.close()}
+          JS
       - name: Verify tracked source unchanged
         if: always()
         run: git diff --exit-code HEAD --
