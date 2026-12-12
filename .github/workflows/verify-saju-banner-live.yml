@@ -1,0 +1,106 @@
+name: Unlog saju banner live release check
+on:
+  push:
+    branches: [verification/2026-12-12-saju-banner-live]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e32cbdbea70d54ad9fe62fdfdca2aa813bac9a8f
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: b30c2e45efd9af56cf816c7d0398ebe593df9802
+          path: .deployed
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Confirm live HTTPS content matches approved deployment
+        run: |
+          python3 - <<'PY'
+          import urllib.request, pathlib, hashlib, time
+          base='https://yoonique92.github.io/unlog-web/'
+          files=['index.html','house/index.html','friends/index.html','saju/index.html','saju/detail/index.html','compatibility/index.html','charge/index.html','today/index.html','image/home/home-outdoor.webp','image/home/loghouse-interior.webp','image/friends/friends_bgr_garden_v2.webp']
+          files.extend(str(p.relative_to('.deployed')) for p in sorted(pathlib.Path('.deployed/_next/static').rglob('*')) if p.is_file() and p.suffix in ('.js','.css'))
+          for attempt in range(30):
+            try:
+              with urllib.request.urlopen(base+'?verify=b30c2e4',timeout=15) as response:
+                assert response.status==200
+                assert response.read()==pathlib.Path('.deployed/index.html').read_bytes()
+              break
+            except Exception as e:
+              if attempt==29: raise
+              time.sleep(5)
+          for name in files:
+            url=base+(name[:-10] if name.endswith('index.html') else name)
+            with urllib.request.urlopen(url,timeout=30) as response:
+              assert response.status==200,name
+              assert hashlib.sha256(response.read()).digest()==hashlib.sha256((pathlib.Path('.deployed')/name).read_bytes()).digest(),name
+            print('LIVE HTTP 200 SHA256 MATCH '+name)
+          print('Verified live files: '+str(len(files)))
+          PY
+      - name: Install isolated browser test tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/unlog-browser"
+          npm install --prefix "$RUNNER_TEMP/unlog-browser" --no-save --package-lock=false playwright@1.56.1
+          "$RUNNER_TEMP/unlog-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Check actual deployed website on mobile and desktop
+        run: |
+          sed 's#http://127.0.0.1:4173/unlog-web/#https://yoonique92.github.io/unlog-web/#' scripts/verify-pages-browser.mjs > "$RUNNER_TEMP/verify-live-pages.mjs"
+          node "$RUNNER_TEMP/verify-live-pages.mjs"
+
+      - name: Verify live banner typography and CTA
+        run: |
+          mkdir -p evidence
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {createRequire} from 'node:module';
+          import {join} from 'node:path';
+          const require=createRequire(join(process.env.RUNNER_TEMP,'unlog-browser','package.json'));
+          const {chromium}=require('playwright');
+          const browser=await chromium.launch();
+          try{
+            for(const width of [320,360,390,1440]){
+              const page=await browser.newPage({viewport:{width,height:width===1440?900:844}});
+              const errors=[];
+              page.on('pageerror',e=>errors.push(e.message));
+              page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+              page.on('response',r=>{if(r.status()>=400&&/\/(image|font|_next)\//.test(r.url()))errors.push(r.status()+' '+r.url())});
+              const base='https://yoonique92.github.io/unlog-web/';
+              await page.goto(base,{waitUntil:'networkidle'});
+              const nick=await page.getByText('TEST 버전',{exact:true}).evaluate(e=>getComputedStyle(e).backgroundColor);
+              await page.goto(base+'saju/',{waitUntil:'networkidle'});
+              await page.evaluate(()=>document.fonts.ready);
+              const card=page.locator('section').filter({has:page.getByRole('button',{name:'내 사주 한눈에 보기',exact:true})}).first();
+              const v=await card.evaluate(e=>{
+                const h=e.querySelector('h1'),p=e.querySelector('p'),b=e.querySelector('button');
+                const lines=[...h.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim()).map(n=>{const r=document.createRange();r.selectNodeContents(n);return {text:n.textContent.trim(),count:[...r.getClientRects()].filter(z=>z.width>.1).length}});
+                return {subtitle:parseFloat(getComputedStyle(p).fontSize),title:parseFloat(getComputedStyle(h).fontSize),lineHeight:parseFloat(getComputedStyle(h).lineHeight),lines,background:getComputedStyle(b).backgroundColor,radius:getComputedStyle(e).borderTopLeftRadius,marginTop:getComputedStyle(e).marginTop,ctaWidth:b.getBoundingClientRect().width,ctaHeight:b.getBoundingClientRect().height};
+              });
+              assert.ok(Math.abs(v.subtitle-10.45)<.05);
+              assert.ok(Math.abs(v.title-Math.max(14.4,Math.min(18.9,width*.0495)))<.05);
+              assert.deepEqual(v.lines,[{text:'내 사주에는 어떤',count:1},{text:'이야기가 담겨 있을까?',count:1}]);
+              assert.equal(v.background,nick);assert.equal(nick,'rgb(117, 98, 211)');
+              assert.equal(v.radius,'20px');assert.equal(v.marginTop,'16px');
+              assert.equal(v.ctaWidth,154);assert.equal(v.ctaHeight,36);
+              await page.screenshot({path:'evidence/live-'+width+'.png',animations:'disabled'});
+              await card.getByRole('button',{name:'내 사주 한눈에 보기',exact:true}).click();
+              await page.waitForURL(/\/saju\/detail\/?$/);
+              assert.deepEqual(errors,[]);
+              console.log('LIVE BANNER PASS '+JSON.stringify({width,...v,errors:errors.length}));
+              await page.close();
+            }
+          }finally{await browser.close()}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unlog-saju-banner-live-screenshots
+          path: evidence/
+          retention-days: 14
