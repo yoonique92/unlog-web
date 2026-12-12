@@ -1,0 +1,144 @@
+name: Unlog targeted saju banner verification
+on:
+  push:
+    branches: [fix/2026-12-12-saju-banner-refinement]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/checkout@v4
+        with:
+          ref: 3c38cd7d470069a2a49a9c6899ff36c86d40b97d
+          path: .baseline
+          persist-credentials: false
+      - name: Install locked dependencies and build Pages
+        run: |
+          npm ci
+          node scripts/build-pages.mjs
+          git diff --exit-code HEAD --
+          test -f out/.nojekyll
+          while IFS= read -r -d '' file; do cmp "$file" "out/$(printf '%s' "$file" | cut -c8-)"; done < <(find public/image public/font -type f -print0)
+      - name: Install existing isolated browser test tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/unlog-browser" --no-save --package-lock=false playwright@1.56.1 pngjs@7.0.0
+          "$RUNNER_TEMP/unlog-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Browser regression checks and focused before-after comparison
+        run: |
+          mkdir -p evidence "$RUNNER_TEMP/new-preview" "$RUNNER_TEMP/old-preview"
+          ln -s "$PWD/out" "$RUNNER_TEMP/new-preview/unlog-web"
+          ln -s "$PWD/.baseline" "$RUNNER_TEMP/old-preview/unlog-web"
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$RUNNER_TEMP/new-preview" > "$RUNNER_TEMP/new-http.log" 2>&1 &
+          first=$!
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory "$RUNNER_TEMP/old-preview" > "$RUNNER_TEMP/old-http.log" 2>&1 &
+          second=$!
+          trap 'kill "$first" "$second" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:4173/unlog-web/ -o /dev/null && curl -fsS http://127.0.0.1:4174/unlog-web/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/verify-pages-browser.mjs
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {createRequire} from 'node:module';
+          import {join} from 'node:path';
+          import fs from 'node:fs';
+          const require=createRequire(join(process.env.RUNNER_TEMP,'unlog-browser','package.json'));
+          const {chromium}=require('playwright');
+          const {PNG}=require('pngjs');
+          const browser=await chromium.launch();
+          const report=[];
+          const near=(a,b,t=.05)=>Math.abs(a-b)<=t;
+          const sameBox=(a,b,t=.1)=>a.every((n,i)=>near(n,b[i],t));
+          const luminance=rgb=>rgb.map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0);
+          try {
+            for(const viewport of [{width:320,height:720},{width:360,height:800},{width:390,height:844},{width:1440,height:900}]){
+              const result={viewport,versions:{}};
+              report.push(result);
+              for(const [version,port] of [['before',4174],['after',4173]]){
+                const context=await browser.newContext({viewport,deviceScaleFactor:1,locale:'ko-KR',timezoneId:'Asia/Seoul',colorScheme:'light'});
+                const origin='http://127.0.0.1:'+port;
+                await context.route('**/*',r=>r.request().url().startsWith(origin+'/')||/^(data:|blob:)/.test(r.request().url())?r.continue():r.abort());
+                const page=await context.newPage();
+                const errors=[];
+                page.on('pageerror',e=>errors.push(e.message));
+                page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+                page.on('response',r=>{if(r.status()>=400&&/\/(image|font|_next)\//.test(r.url()))errors.push(r.status()+' '+r.url());});
+                await page.clock.setFixedTime(new Date('2026-12-12T03:00:00Z'));
+                await page.goto(origin+'/unlog-web/',{waitUntil:'networkidle'});
+                const nick=page.getByText('TEST 버전',{exact:true});
+                await nick.waitFor();
+                const nicknameColor=await nick.evaluate(e=>getComputedStyle(e).backgroundColor);
+                await page.goto(origin+'/unlog-web/saju/',{waitUntil:'networkidle'});
+                await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].filter(x=>x.getBoundingClientRect().width>0&&x.getBoundingClientRect().top<innerHeight).map(x=>x.decode().catch(()=>{})));});
+                const card=page.locator('section').filter({has:page.getByRole('button',{name:'내 사주 한눈에 보기',exact:true})}).first();
+                const data=await card.evaluate(e=>{
+                  const box=x=>{const r=x.getBoundingClientRect();return [r.x,r.y,r.width,r.height]};
+                  const style=x=>{const s=getComputedStyle(x);return {fontSize:parseFloat(s.fontSize),lineHeight:parseFloat(s.lineHeight),fontFamily:s.fontFamily,fontWeight:s.fontWeight,color:s.color,textAlign:s.textAlign,background:s.backgroundColor,radius:s.borderRadius,shadow:s.boxShadow}};
+                  const p=e.querySelector('p'),h=e.querySelector('h1'),b=e.querySelector('button'),img=e.querySelector('img');
+                  const lines=[...h.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim()).map(n=>{const r=document.createRange();r.selectNodeContents(n);return {text:n.textContent.trim(),rects:[...r.getClientRects()].map(z=>[z.x,z.y,z.width,z.height]).filter(z=>z[2]>0.1)}});
+                  return {card:box(e),radius:getComputedStyle(e).borderTopLeftRadius,marginTop:getComputedStyle(e).marginTop,subtitle:{...style(p),box:box(p),text:p.textContent.trim()},title:{...style(h),box:box(h),text:h.innerText,lines},cta:{...style(b),box:box(b),text:b.innerText},image:{box:box(img),src:new URL(img.currentSrc||img.src,location.href).pathname},lower:[...document.querySelectorAll('button')].filter(x=>!e.contains(x)).map(x=>({name:x.getAttribute('aria-label')||x.innerText,box:box(x)}))};
+                });
+                const screenshot='evidence/'+viewport.width+'-'+version+'.png';
+                await page.screenshot({path:screenshot,animations:'disabled',caret:'hide'});
+                await card.screenshot({path:'evidence/'+viewport.width+'-'+version+'-card.png',animations:'disabled'});
+                result.versions[version]={nicknameColor,data,screenshot,errors};
+                await card.getByRole('button',{name:'내 사주 한눈에 보기',exact:true}).click();
+                await page.waitForURL(/\/saju\/detail\/?$/);
+                result.versions[version].navigation=true;
+                await context.close();
+              }
+              const a=result.versions.before,b=result.versions.after,x=a.data,y=b.data;
+              const checks={
+                subtitleRatio:near(y.subtitle.fontSize,x.subtitle.fontSize*.95),
+                titleRatio:near(y.title.fontSize,x.title.fontSize*.9),
+                lineHeight:near(y.title.lineHeight,x.title.lineHeight),
+                titleText:y.title.lines.map(l=>l.text).join('|')==='내 사주에는 어떤|이야기가 담겨 있을까?',
+                twoLines:y.title.lines.length===2&&y.title.lines.every(l=>l.rects.length===1),
+                ctaColor:y.cta.background===b.nicknameColor&&b.nicknameColor===a.nicknameColor&&b.nicknameColor==='rgb(117, 98, 211)',
+                contrast:1.05/(luminance([117,98,211])+.05),
+                fontPreserved:['subtitle','title','cta'].every(k=>['fontFamily','fontWeight','color','textAlign'].every(p=>x[k][p]===y[k][p])),
+                cardGeometry:sameBox(x.card,y.card)&&x.radius===y.radius&&y.radius==='20px'&&x.marginTop===y.marginTop&&y.marginTop==='16px',
+                imagePreserved:sameBox(x.image.box,y.image.box)&&x.image.src===y.image.src,
+                ctaGeometry:near(x.cta.box[2],y.cta.box[2])&&near(x.cta.box[3],y.cta.box[3])&&x.cta.radius===y.cta.radius,
+                lowerPreserved:x.lower.length===y.lower.length&&x.lower.every((v,i)=>v.name===y.lower[i].name&&sameBox(v.box,y.lower[i].box)),
+                textInsideCard:y.title.lines.every(l=>l.rects.every(r=>r[0]>=y.card[0]&&r[0]+r[2]<=y.card[0]+y.card[2]&&r[1]>=y.card[1]&&r[1]+r[3]<=y.card[1]+y.card[3])),
+                noErrors:b.errors.length===0,
+                navigation:b.navigation
+              };
+              const old=PNG.sync.read(fs.readFileSync(a.screenshot)),next=PNG.sync.read(fs.readFileSync(b.screenshot));
+              let outside=0,inside=0;
+              const diff=new PNG({width:old.width,height:old.height});
+              for(let i=0;i<old.data.length;i+=4){
+                const pos=i/4,xx=pos%old.width,yy=Math.floor(pos/old.width);
+                const d=Math.max(...[0,1,2].map(j=>Math.abs(old.data[i+j]-next.data[i+j])));
+                if(d>16){if(xx>=Math.floor(y.card[0])-2&&xx<=Math.ceil(y.card[0]+y.card[2])+2&&yy>=Math.floor(y.card[1])-2&&yy<=Math.ceil(y.card[1]+y.card[3])+2)inside++;else outside++;}
+                diff.data[i]=d>16?255:Math.round(next.data[i]*.35);diff.data[i+1]=d>16?0:Math.round(next.data[i+1]*.35);diff.data[i+2]=d>16?180:Math.round(next.data[i+2]*.35);diff.data[i+3]=255;
+              }
+              fs.writeFileSync('evidence/'+viewport.width+'-diff.png',PNG.sync.write(diff));
+              result.checks=checks;result.pixelDiff={inside,outside};
+              console.log(JSON.stringify(result));
+            }
+            const failures=report.flatMap(r=>Object.entries(r.checks).filter(([k,v])=>k==='contrast'?v<4.5:v!==true).map(([k])=>r.viewport.width+':'+k));
+            assert.deepEqual(failures,[]);
+          }finally{
+            fs.writeFileSync('evidence/report.json',JSON.stringify(report,null,2));
+            await browser.close();
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unlog-saju-banner-refinement-evidence
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
