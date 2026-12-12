@@ -1,0 +1,85 @@
+name: Unlog approved artifact deployment candidate
+on:
+  push:
+    branches: [release/2026-12-12-pages-artifact]
+    paths: [.github/workflows/deploy-approved-pages.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: release/2026-12-12-pages-deploy-candidate
+          fetch-depth: 0
+      - name: Confirm approved source and preserved deployment backup
+        run: |
+          test "$(git rev-parse HEAD)" = 26639149a44cf6cc97bcb35eee258fd9c4883f8c
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = 6d26e59a8d0fc25350795ee6c4f1fd0e7169f347
+          test "$(git ls-remote origin refs/heads/gh-pages | cut -f1)" = "$(git rev-parse HEAD)"
+          test "$(git ls-remote origin refs/heads/backup/2026-12-12-gh-pages | cut -f1)" = "$(git rev-parse HEAD)"
+      - name: Download approved artifact by ID and verify archive digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/yoonique92/unlog-web/actions/artifacts/16591587901 > "$RUNNER_TEMP/artifact-meta.json"
+          jq -e '.id == 16591587901 and .expired == false and .workflow_run.id == 48918858692 and .digest == "sha256:30f4b48f093772a4d5de981720d44aa5ad4bb026e0449a79955fccf8ad58ad09"' "$RUNNER_TEMP/artifact-meta.json"
+          gh api repos/yoonique92/unlog-web/actions/artifacts/16591587901/zip > "$RUNNER_TEMP/approved.zip"
+          echo "30f4b48f093772a4d5de981720d44aa5ad4bb026e0449a79955fccf8ad58ad09  $RUNNER_TEMP/approved.zip" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/approved"
+          unzip -q "$RUNNER_TEMP/approved.zip" -d "$RUNNER_TEMP/approved"
+          cd "$RUNNER_TEMP/approved"
+          sha256sum -c SHA256SUMS
+          echo "d449183022513cedcacd8c5f97f7b80c91311d55d067305654e503910cf5159d  unlog-pages-out.tar.gz" | sha256sum -c -
+          echo "943c79247428eb2f93ebe2d23a35210043e23f74cbe5d7c431bc0004fc7ab768  manifest.json" | sha256sum -c -
+      - name: Verify every file before deployment
+        run: |
+          python3 - <<'PY'
+          import pathlib, os, tarfile, hashlib, json
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'approved'
+          m=json.loads((p/'manifest.json').read_text())
+          assert m['source_commit']=='6d26e59a8d0fc25350795ee6c4f1fd0e7169f347'
+          assert m['workflow_run']=='48918858692'
+          assert not m['credential_candidates']
+          expected={x['path']:x for x in m['files_manifest']}
+          assert len(expected)==255==m['files']
+          dst=p/'out'; dst.mkdir()
+          with tarfile.open(p/'unlog-pages-out.tar.gz') as t:
+            for f in t.getmembers():
+              assert f.isdir() or f.isfile(),f.name
+              assert not pathlib.PurePosixPath(f.name).is_absolute() and '..' not in pathlib.PurePosixPath(f.name).parts,f.name
+              assert '.git' not in pathlib.PurePosixPath(f.name).parts,f.name
+            t.extractall(dst,filter='data')
+          actual={f.relative_to(dst).as_posix():f for f in dst.rglob('*') if f.is_file()}
+          assert set(actual)==set(expected)
+          for name,f in actual.items():
+            data=f.read_bytes()
+            assert len(data)==expected[name]['bytes'] and hashlib.sha256(data).hexdigest()==expected[name]['sha256'],name
+          assert (dst/'.nojekyll').is_file()
+          print('Verified approved source and all 255 artifact files')
+          PY
+      - name: Create non-force deployment candidate commit
+        run: |
+          test "$(git rev-parse HEAD)" = 26639149a44cf6cc97bcb35eee258fd9c4883f8c
+          git rm -r --ignore-unmatch .
+          cp -a "$RUNNER_TEMP/approved/out/." .
+          git add -A -f -- .
+          python3 - <<'PY'
+          import os,pathlib,subprocess,json,hashlib
+          m=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'approved/manifest.json').read_text())
+          expected={x['path']:x['sha256'] for x in m['files_manifest']}
+          tracked=subprocess.check_output(['git','ls-files','-z']).decode().strip('\0').split('\0')
+          assert set(tracked)==set(expected)
+          for path in tracked:
+            b=subprocess.check_output(['git','show',':'+path])
+            assert hashlib.sha256(b).hexdigest()==expected[path],path
+          print('Staged deployment matches all 255 approved files byte for byte')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "deploy: approved main 6d26e59 Pages artifact 16591587901"
+          git push origin HEAD:refs/heads/release/2026-12-12-pages-deploy-candidate
+          echo "Deployment candidate commit: $(git rev-parse HEAD)"
