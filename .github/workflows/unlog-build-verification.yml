@@ -1,0 +1,40 @@
+name: Unlog integration build verification
+on:
+  push:
+    branches:
+      - integration/2026-12-12-build-stability
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install locked dependencies
+        id: deps
+        run: npm ci
+      - name: Run existing regression tests
+        run: npm run test:run
+      - name: Build GitHub Pages from source
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: node scripts/build-pages.mjs
+      - name: Check generated files
+        run: |
+          test -f out/.nojekyll
+          for route in house friends friends/relationship saju saju/detail saju/yearly compatibility charge today my; do
+            test -s "out/$route/index.html"
+          done
+          test -s out/index.html
+          grep -F 'rounded-[20px]' out/saju/index.html
+          grep -F 'margin-top:16px' out/saju/index.html
+          test -s out/image/home/home-outdoor.webp
+          test -s out/image/home/loghouse-interior.webp
+          test -s out/image/friends/friends_bgr_garden_v2.webp
