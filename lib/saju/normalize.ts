@@ -74,6 +74,21 @@ export function normalizeSaju(calculated: CalculatedSaju, input: SajuCalculation
     year: makePillar(raw, "year"), month: makePillar(raw, "month"), day: makePillar(raw, "day"),
     ...(birthTimeUnknown ? {} : { hour: makePillar(raw, "hour") }),
   };
+  // Unknown birth time has no canonical hour pillar. Count only the six
+  // visible stem/branch elements, never the placeholder hour or hidden stems.
+  const elementDistribution: NormalizedSaju["elementDistribution"] = birthTimeUnknown
+    ? { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 }
+    : {
+        wood: raw.fiveElements.목 ?? 0, fire: raw.fiveElements.화 ?? 0,
+        earth: raw.fiveElements.토 ?? 0, metal: raw.fiveElements.금 ?? 0,
+        water: raw.fiveElements.수 ?? 0,
+      };
+  if (birthTimeUnknown) {
+    for (const pillar of [pillars.year, pillars.month, pillars.day]) {
+      elementDistribution[pillar.stemElement] += 1;
+      elementDistribution[pillar.branchElement] += 1;
+    }
+  }
   const hiddenStems: HiddenStemInfo[] = visiblePositions.flatMap((position) =>
     hiddenRoles.flatMap(([sourceRole, role]) => {
       const stem = raw.pillarDetails[position].hiddenStems[sourceRole];
@@ -115,11 +130,7 @@ export function normalizeSaju(calculated: CalculatedSaju, input: SajuCalculation
       { pillar, basis: "bong" as const, stage: raw.stages12.bong[pillar] },
       { pillar, basis: "geo" as const, stage: raw.stages12.geo[pillar] },
     ])),
-    elementDistribution: {
-      wood: raw.fiveElements.목 ?? 0, fire: raw.fiveElements.화 ?? 0,
-      earth: raw.fiveElements.토 ?? 0, metal: raw.fiveElements.금 ?? 0,
-      water: raw.fiveElements.수 ?? 0,
-    },
+    elementDistribution,
     relations: {
       combinations,
       clashes: [...stemCombinations.filter((relation) => relation.kind === "clash"), ...normalizeBranchRelations(raw, "충", "clash")],
