@@ -6,7 +6,83 @@ on:
 permissions:
   contents: read
 jobs:
+  scope:
+    runs-on: ubuntu-24.04
+    outputs:
+      reuse: ${{ steps.compare.outputs.reuse }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: compare
+        name: Check whether validated source and tests are unchanged
+        run: |
+          python3 - <<'PY'
+          import os,subprocess
+          def tree(ref):
+            return {p.split('\t',1)[1]:p.split('\t',1)[0] for p in subprocess.check_output(['git','ls-tree','-r',ref],text=True).splitlines()}
+          a,b=tree('7e2f51c7b7419155964e13c1c29eb16b60ec612f'),tree('HEAD')
+          changed={p for p in a.keys()|b.keys() if a.get(p)!=b.get(p)}
+          reuse=changed <= {'.github/workflows/verify-saju-reading-resume.yml'}
+          print('Changed paths:',sorted(changed),'Reuse run 49053794366:',reuse)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out:
+            print('reuse='+str(reuse).lower(),file=out)
+          PY
+  candidate-d-environment:
+    needs: scope
+    if: needs.scope.outputs.reuse == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      TZ: Asia/Seoul
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install committed dependencies
+        run: npm ci
+      - name: Reproduce original failure on unchanged main
+        run: |
+          mkdir -p evidence
+          git worktree add --detach "$RUNNER_TEMP/main-candidate-d" e32cbdbea70d54ad9fe62fdfdca2aa813bac9a8f
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/main-candidate-d/node_modules"
+          git diff --exit-code e32cbdbea70d54ad9fe62fdfdca2aa813bac9a8f HEAD -- lib/myeongri/strengthCandidateDAdapter.test.ts lib/myeongri/config.ts lib/myeongri/strengthCandidateD.ts lib/myeongri/strengthCandidateDAdapter.ts
+          cd "$RUNNER_TEMP/main-candidate-d"
+          set +e
+          NEXT_PUBLIC_UNLOG_STRENGTH_D_PRODUCTION_V1=true npm run test:run -- lib/myeongri/strengthCandidateDAdapter.test.ts -t 'is opt-in and disabled for every value except the literal true' > "$GITHUB_WORKSPACE/evidence/main-flag-true.txt" 2>&1
+          status=$?
+          set -e
+          cat "$GITHUB_WORKSPACE/evidence/main-flag-true.txt"
+          test "$status" -eq 1
+          grep -F 'expected true to be false' "$GITHUB_WORKSPACE/evidence/main-flag-true.txt"
+          grep -E '1 failed' "$GITHUB_WORKSPACE/evidence/main-flag-true.txt"
+          echo 'EXPECTED BASELINE REPRODUCTION PASS'
+      - name: Verify the same main test with the variable genuinely absent
+        run: |
+          cd "$RUNNER_TEMP/main-candidate-d"
+          env -u NEXT_PUBLIC_UNLOG_STRENGTH_D_PRODUCTION_V1 npm run test:run -- lib/myeongri/strengthCandidateDAdapter.test.ts -t 'is opt-in and disabled for every value except the literal true'
+      - name: Rerun the unchanged failing test on the resume branch
+        run: env -u NEXT_PUBLIC_UNLOG_STRENGTH_D_PRODUCTION_V1 npm run test:run -- lib/myeongri/strengthCandidateDAdapter.test.ts -t 'is opt-in and disabled for every value except the literal true'
+      - name: Independently verify explicitly enabled Candidate D
+        run: |
+          NEXT_PUBLIC_UNLOG_STRENGTH_D_PRODUCTION_V1=true npm run test:run -- lib/myeongri/strengthCandidateDAdapter.test.ts -t 'projects frozen D|changes only advanced.dayStrength'
+      - name: Confirm tracked files remain untouched
+        run: git diff --exit-code HEAD --
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-d-environment-reproduction
+          path: evidence/
+          retention-days: 14
   verify:
+    needs: scope
+    if: needs.scope.outputs.reuse != 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -54,7 +130,7 @@ jobs:
           PY
       - name: Related regression suites
         if: success() || failure()
-        run: npm run test:run -- lib/saju/ lib/myeongri/ lib/yearly/ components/saju/SajuManse.test.tsx lib/stones/yearlyFortuneReadService.test.ts lib/stones/yearlyFortunePreviewService.test.ts tests/validation/
+        run: env -u NEXT_PUBLIC_UNLOG_STRENGTH_D_PRODUCTION_V1 npm run test:run -- lib/saju/ lib/myeongri/ lib/yearly/ components/saju/SajuManse.test.tsx lib/stones/yearlyFortuneReadService.test.ts lib/stones/yearlyFortunePreviewService.test.ts tests/validation/
       - name: Compare original 91 cases in independent before and after worktrees
         if: success() || failure()
         run: |
