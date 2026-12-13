@@ -3,10 +3,13 @@ import { spawnSync } from "node:child_process";
 import { join, resolve } from "node:path";
 
 const root = process.cwd();
+// Explicit, isolated test build; never overwrite the normal production export.
+const yearlyPreview = process.argv.includes("--yearly-preview");
 const stage = await mkdtemp(join(root, ".pages-build-"));
-const basePath = "/unlog-web";
+const basePath = yearlyPreview ? "/unlog-yearly-preview" : "/unlog-web";
 const routes = ["house", "charge", "friends", "friends/relationship", "compatibility", "onboarding/saju", "result", "saju", "saju/detail", "today"];
-const unavailable = {
+if (yearlyPreview) routes.push("saju/yearly");
+const unavailable = yearlyPreview ? {} : {
   "saju/yearly": ["신년운세", "신년운세를 보려면 계정에 내 사주를 연결해야 해요."],
 };
 
@@ -69,6 +72,23 @@ export default function LocalProfilePage() {
       filter: (path) => !/\.test\.[cm]?[jt]sx?$/.test(path),
     });
   }
+  if (yearlyPreview) {
+    // Compile the original page/components unchanged except their request transport.
+    // The fixture sources exist only in this separate build, never in production out/.
+    await cp(join(root, "scripts/yearly-preview/request.ts.txt"), join(stage, "lib/yearlyPreviewRequest.ts"));
+    for (const [path, importPath, expected] of [
+      ["app/saju/yearly/page.tsx", "../../../lib/yearlyPreviewRequest", 1],
+      ["components/saju/YearlyFortunePreview.tsx", "../../lib/yearlyPreviewRequest", 1],
+      ["components/saju/YearlyFortuneUnlock.tsx", "../../lib/yearlyPreviewRequest", 2],
+    ]) {
+      await edit(path, (source) => {
+        if ((source.match(/\bfetch\(/g) ?? []).length !== expected) throw new Error(`Yearly request boundary changed: ${path}`);
+        return source.replace('"use client";', '"use client";\nimport { requestYearly } from "' + importPath + '";').replace(/\bfetch\(/g, "requestYearly(");
+      });
+    }
+    await cp(join(stage, "app/saju/yearly/page.tsx"), join(stage, "app/saju/yearly/OriginalYearlyPage.tsx"));
+    await cp(join(root, "scripts/yearly-preview/page.tsx.txt"), join(stage, "app/saju/yearly/page.tsx"));
+  }
   await edit("app/layout.tsx", (source) => source
     .replace(/^import .*"next\/font\/google";\r?\n/m, "")
     .replace(/const geistSans = [\s\S]*?(?=export const metadata)/, "")
@@ -111,7 +131,7 @@ export default {
     }
   }
   await writeFile(join(exported, ".nojekyll"), "");
-  const output = join(root, "out");
+  const output = join(root, yearlyPreview ? "out-yearly-preview" : "out");
   await rm(output, { recursive: true, force: true });
   await cp(exported, output, { recursive: true });
 } finally {

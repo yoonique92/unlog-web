@@ -1,0 +1,71 @@
+name: Verify isolated yearly screen preview
+on:
+  push:
+    branches: [fix/2026-12-13-yearly-preview-restore]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Verify original UI, engines, APIs and database files are untouched
+        run: |
+          git diff --exit-code e32cbdbea70d54ad9fe62fdfdca2aa813bac9a8f HEAD -- app components lib public package.json package-lock.json
+          git diff --name-only e32cbdbea70d54ad9fe62fdfdca2aa813bac9a8f HEAD
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Existing targeted yearly UI and API tests
+        run: npm run test:run -- app/saju/page.test.tsx app/saju/yearly/page.test.tsx components/saju/YearlyFortunePreview.test.tsx components/saju/YearlyFortuneUnlock.test.tsx components/saju/YearlyFortuneYearPicker.test.tsx components/saju/SajuManse.test.tsx app/api/saju/yearly/route.test.ts app/api/saju/yearly/preview/route.test.ts lib/stones/yearlyFortunePreviewService.test.ts lib/stones/yearlyFortuneReadService.test.ts lib/yearlyReadingContext.test.ts
+      - name: Build isolated test site and confirm normal export isolation
+        run: |
+          node scripts/build-pages.mjs
+          node scripts/build-pages.mjs --yearly-preview
+          test -f out-yearly-preview/saju/yearly/index.html
+          grep -qF '신년운세를 보려면 계정에 내 사주를 연결해야 해요.' out/saju/yearly/index.html
+          if grep -R -l -F 'yearly-preview-fixture' out/_next out/saju; then exit 1; fi
+          cmp public/image/saju/신년운세_배경화면_01.png out-yearly-preview/image/saju/신년운세_배경화면_01.png
+          git diff --exit-code HEAD --
+      - name: Install isolated browser tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/unlog-browser" --no-save --package-lock=false playwright@1.56.1
+          "$RUNNER_TEMP/unlog-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify actual mobile and desktop test site
+        run: |
+          mkdir -p "$RUNNER_TEMP/yearly-web"
+          ln -s "$PWD/out-yearly-preview" "$RUNNER_TEMP/yearly-web/unlog-yearly-preview"
+          ln -s "$PWD/out" "$RUNNER_TEMP/yearly-web/unlog-web"
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$RUNNER_TEMP/yearly-web" > "$RUNNER_TEMP/yearly-http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:4173/unlog-yearly-preview/saju/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/yearly-preview/verify-browser.mjs
+      - name: Package isolated site for local review
+        run: |
+          mkdir -p preview-package
+          mv out-yearly-preview preview-package/unlog-yearly-preview
+          cp scripts/yearly-preview/README.md preview-package/README.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unlog-yearly-test-site
+          path: preview-package/
+          include-hidden-files: true
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unlog-yearly-preview-evidence
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14

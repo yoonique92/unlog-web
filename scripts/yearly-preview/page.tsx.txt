@@ -1,0 +1,26 @@
+"use client";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
+import OriginalYearlyPage from "./OriginalYearlyPage";
+import { getRecommendedYear } from "../../../components/saju/YearlyFortuneYearPicker";
+
+function PreviewNotice() {
+  const params = useSearchParams();
+  const raw = params.get("year");
+  const year = raw && /^\d{4}$/.test(raw) ? Number(raw) : getRecommendedYear(new Date());
+  return (
+    <aside aria-label="신년운세 테스트 환경" className="bg-[#FFF4D7] px-4 py-3 text-[12px] leading-5 text-[#65521C]">
+      <p className="font-bold">TEST · 신년운세 화면 검수 전용</p>
+      <p>가상 프로필 · 가상 운석 5개로 시작해요. 실제 로그인·결제·DB 연결 없음. 새로고침하면 가상 해금 상태가 초기화돼요.</p>
+      <div className="mt-1 flex flex-wrap gap-3">
+        <Link href="/saju" className="underline">사주보기</Link>
+        <Link href="/saju/yearly" className="underline">상황 선택 화면</Link>
+        <Link href={`/saju/yearly?year=${year}`} className="underline">기존 해금 화면 (테스트)</Link>
+      </div>
+    </aside>
+  );
+}
+export default function YearlyPreviewPage() {
+  return <><Suspense fallback={null}><PreviewNotice /></Suspense><OriginalYearlyPage /></>;
+}

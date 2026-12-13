@@ -1,0 +1,75 @@
+// This file is compiled only by build-pages.mjs --yearly-preview.
+// No real identity, credentials, wallet, entitlement, persistence or network access.
+import { getSaju } from "./saju";
+import { getYearlyInterpretation } from "./yearlyInterpretation";
+import { parseYearlyReadingContext } from "./yearlyReadingContext";
+
+const profile = {
+  birthDate: "2000-01-15", birthHour: 13, birthMinute: 0,
+  birthTimeUnknown: false, calendarType: "solar" as const, gender: "female" as const,
+};
+const demoUser = { id: "yearly-preview-fixture", name: "테스트 프로필", provider: "google", sajuProfile: profile };
+let wallet = 5;
+const unlocked = new Map<number, string>();
+const requests = new Map<string, { year: number; unlockId: string }>();
+const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+const error = (status: number, code: string) => reply({ success: false, code, error: "테스트 요청 조건을 확인해 주세요." }, status);
+function reading(year: number) {
+  const saju = getSaju(profile.birthDate, String(profile.birthHour), String(profile.birthMinute), profile.calendarType, profile.gender, profile.birthTimeUnknown);
+  const flow = saju.normalizedSaju.seyun.find(period => period.year === year);
+  if (!flow) return null;
+  const daeun = saju.normalizedSaju.currentDaeun;
+  return getYearlyInterpretation({
+    dayStem: saju.dayStem, yearGanzhi: flow.ganzhi, yearStemTenGod: flow.stemTenGod,
+    yearBranchTenGod: flow.branchTenGod, currentDaeunGanzhi: daeun?.ganzhi ?? "",
+    currentDaeunStemTenGod: daeun?.stemTenGod ?? "", currentDaeunBranchTenGod: daeun?.branchTenGod ?? "",
+  });
+}
+function validYear(year: number) {
+  const now = new Date().getFullYear();
+  return Number.isInteger(year) && year >= now - 30 && year <= now + 30;
+}
+export async function requestYearly(input: string, init?: RequestInit): Promise<Response> {
+  if (init?.signal?.aborted) throw new DOMException("Aborted", "AbortError");
+  const url = new URL(input, "https://yearly-fixture.invalid");
+  if (url.origin !== "https://yearly-fixture.invalid") return error(400, "INVALID_FIXTURE_URL");
+  const method = init?.method ?? "GET";
+  if (method === "GET" && url.pathname === "/api/auth/me") return reply({ success: true, user: demoUser });
+  if (method === "GET" && url.pathname === "/api/saju/yearly/preview") {
+    const now = new Date().getFullYear();
+    const context = parseYearlyReadingContext(url.searchParams, now - 30, now + 30);
+    if (!context) return error(400, "INVALID_CONTENT");
+    const interpretation = reading(context.year);
+    if (!interpretation) return reply({ success: true, profileReady: false });
+    return reply({ success: true, profileReady: true, preview: { year: context.year, text: `${interpretation.headline}예요. ${interpretation.summary}` } });
+  }
+  if (method === "GET" && url.pathname === "/api/saju/yearly") {
+    const year = Number(url.searchParams.get("year"));
+    if (!validYear(year)) return error(400, "INVALID_CONTENT");
+    const interpretation = reading(year);
+    if (!interpretation) return reply({ success: true, profileReady: false });
+    const unlockId = unlocked.get(year) ?? null;
+    return reply({ success: true, profileReady: true, walletBalance: wallet, unlocked: Boolean(unlockId), unlockId, interpretation: unlockId ? interpretation : null });
+  }
+  if (method === "POST" && url.pathname === "/api/stones/unlock") {
+    try {
+      const { requestId, content } = JSON.parse(String(init?.body));
+      if (typeof requestId !== "string" || !requestId || content?.kind !== "yearlyFortune" || !validYear(content.year) || !reading(content.year)) return error(400, "INVALID_CONTENT");
+      const year = content.year as number;
+      const previous = requests.get(requestId);
+      if (previous && previous.year !== year) return error(409, "REQUEST_CONFLICT");
+      let unlockId = unlocked.get(year);
+      const isNew = !unlockId;
+      if (!unlockId) {
+        if (wallet < 1) return error(409, "INSUFFICIENT_STONES");
+        unlockId = "demo-year-" + year;
+        wallet -= 1;
+        unlocked.set(year, unlockId);
+      }
+      requests.set(requestId, { year, unlockId });
+      return reply({ success: true, isNew, walletBalance: wallet, unlockId });
+    } catch { return error(400, "INVALID_CONTENT"); }
+  }
+  // Never forward a request to a real service.
+  return error(404, "FIXTURE_ENDPOINT_NOT_FOUND");
+}
