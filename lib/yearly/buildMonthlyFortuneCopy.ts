@@ -38,31 +38,31 @@ const CORE_DESCRIPTION_BY_MONTH_THEME: Partial<Record<string, string>> = {
 };
 
 const HEADLINE_BY_CORE_PAIR: Record<string, string> = {
-  "output|self_direction": "숨겨둔 결과물, 이제 진짜 꺼내놓을까?",
-  "practical_management|structure": "쓸 돈은 늘고 일정까지 왜 이렇게 빡빡해?",
-  "external_opportunity|pressure": "반가운 연락은 오는데 다 만나긴 벅찰 때",
-  "structure|competing_priorities": "계획 세워놨는데 왜 자꾸 다른 일이 끼어들지?",
-  "pressure|learning_support": "쉬려고 했는데 또 새로운 게 눈에 들어와요",
-  "learning_support|exploration": "익숙한 것보다 새로 배우는 게 재밌어질 때",
-  "exploration|self_direction": "밖에선 신나는데 집에 오면 아무도 보기 싫을지도",
-  "competing_priorities|expression": "참고 넘긴 말, 이번엔 그냥 못 넘길지도",
-  "self_direction|output": "거의 다 끝냈는데 왜 작은 게 자꾸 거슬리지?",
-  "expression|competing_priorities": "한마디 하고 싶은데 괜히 입이 안 떨어져요",
-  "output|practical_management": "사람을 만날수록 혼자 쓸 시간이 더 아쉬워져요",
-  "practical_management|external_opportunity": "갖고 싶은데 통장은 왜 자꾸 보게 되지?",
+  "output|self_direction": "다듬어온 결과물을 공개할 준비",
+  "practical_management|structure": "지출과 일정, 동시에 챙겨야 할 것",
+  "external_opportunity|pressure": "반가운 연락에도 만남의 여유는 필요해요",
+  "structure|competing_priorities": "계획에 끼어든 변수부터 조정하기",
+  "pressure|learning_support": "휴식 중에 생긴 새로운 관심사",
+  "learning_support|exploration": "익숙한 방식 옆에 더해보는 배움",
+  "exploration|self_direction": "새 경험을 즐기되 혼자만의 시간도",
+  "competing_priorities|expression": "참고 넘겼던 말, 차분히 꺼내보세요",
+  "self_direction|output": "마지막 손질에 마음이 가는 이유",
+  "expression|competing_priorities": "전하고 싶은 말과 상대의 반응 사이",
+  "output|practical_management": "사람들과의 약속에 내 시간도 남겨두기",
+  "practical_management|external_opportunity": "마음에 드는 선택, 지갑부터 확인",
 };
 
 const HEADLINE_ACTION: Record<string, string> = {
-  self_direction: "내 속도로 가고 싶은데 주변은 자꾸 빨라지고",
-  competing_priorities: "하나를 고르면 다른 하나가 마음에 걸리고",
-  output: "보여주고 싶은데 아직 덜 된 것 같고",
-  expression: "말하고 싶은데 어디부터 꺼내야 할까",
-  external_opportunity: "낯선 게 끌리는데 선뜻 고르기는 어렵고",
-  practical_management: "챙길 건 많은데 하나씩 놓치기 시작하고",
-  pressure: "쉬고 싶은데 지킬 약속은 아직 남아 있고",
-  structure: "계획대로 가고 싶은데 변수가 생기고",
-  exploration: "왜 요즘 자꾸 새로운 게 궁금하지?",
-  learning_support: "배우고 싶은데 어디서부터 시작할까",
+  self_direction: "내 속도와 주변의 속도 사이",
+  competing_priorities: "마음에 걸리는 두 가지 선택",
+  output: "완성도를 살피며 결과물을 보여줄 준비",
+  expression: "어디서부터 말을 꺼내면 좋을까?",
+  external_opportunity: "낯선 제안은 한 걸음씩 확인",
+  practical_management: "챙겨야 할 일이 많을수록 순서부터",
+  pressure: "약속을 지키면서도 쉬어갈 여유",
+  structure: "변수에 맞춰 계획을 다시 정리",
+  exploration: "새로운 관심사를 살펴보세요",
+  learning_support: "지금 궁금한 것부터 배워보기",
 };
 
 const MONTH_LEADS: Record<CalendarMonth, string> = {
@@ -327,25 +327,33 @@ function multiLayerSentence(signal: MonthlyCompositeSignal | undefined) {
   return "따로 생각했던 사람과 일정이 한자리에서 얽히면, 무엇을 먼저 챙겨야 할지도 오히려 분명해질 수 있어요";
 }
 
-function buildHeadline(selected: MonthlyCompositeSignal[]) {
+const HEADLINE_FOCUS: Record<string, string> = {
+  self_direction: "내 기준", competing_priorities: "선택의 우선순위", output: "결과물의 완성도",
+  expression: "의사 표현", external_opportunity: "새로운 제안", practical_management: "현실적인 관리",
+  pressure: "부담의 크기", structure: "계획과 약속", exploration: "관심 분야", learning_support: "배움의 기회",
+};
+
+function buildHeadline(selected: MonthlyCompositeSignal[], used: Set<string>) {
   const core = selected.filter(({ source }) => source === "monthly_core");
   const pairKey = `${core[0]?.theme ?? ""}|${core[1]?.theme ?? ""}`;
   const paired = HEADLINE_BY_CORE_PAIR[pairKey];
-  if (paired) return paired;
-
-  const action = HEADLINE_ACTION[core[0]?.theme] ?? "마음은 앞서는데 어디서부터 시작해야 할까";
+  const action = HEADLINE_ACTION[core[0]?.theme] ?? "어디서부터 시작할지 정리하기";
+  const focus = HEADLINE_FOCUS[core[0]?.theme] ?? "지금 필요한 일";
+  const secondary = HEADLINE_FOCUS[core[1]?.theme] ?? "당장의 선택";
   const annual = selected.find(({ source }) => source === "annual_monthly");
   const daeun = selected.find(({ source }) => source === "daeun_monthly");
+  let candidates = [action, `${focus}부터 살피고 ${secondary}도 챙기기`, `${focus}와 ${secondary} 사이에서 찾는 방향`];
   if (annual?.kind === "tension" || annual?.kind === "adjustment") {
-    return "계획대로 가고 싶은데 자꾸 다른 일이 끼어들고";
+    candidates = [`계획이 달라질 때 놓치지 말아야 할 ${focus}`, `변화 속에서 ${focus} 다시 점검하기`, `예정과 달라진 일, ${secondary}도 확인하세요`];
+  } else if (daeun?.kind === "tension" || daeun?.kind === "friction") {
+    candidates = [`부담이 겹칠수록 살펴야 할 ${focus}`, `혼자 감당하기 전에 ${secondary} 점검`, `무리하지 않는 범위에서 ${focus} 챙기기`];
+  } else if (annual?.kind === "connection" || daeun?.kind === "connection") {
+    candidates = [`${focus}, 함께할 방법도 찾아보세요`, `도움을 나누며 ${focus} 살피기`, `함께하는 선택에 필요한 ${secondary}`];
   }
-  if (daeun?.kind === "tension" || daeun?.kind === "friction") {
-    return "혼자 해내고 싶은데 부담은 자꾸 늘고";
-  }
-  if (annual?.kind === "connection" || daeun?.kind === "connection") {
-    return "괜히 누군가와 같이 해보고 싶은 날들";
-  }
-  return action;
+  if (paired) candidates.unshift(paired);
+  const chosen = candidates.find(title => !used.has(title)) ?? candidates[0];
+  used.add(chosen);
+  return chosen;
 }
 
 function withPeriod(sentence: string) {
@@ -355,6 +363,7 @@ function withPeriod(sentence: string) {
 export function buildMonthlyFortuneCopies(
   composite: MonthlyCompositeSignals,
 ): MonthlyFortuneCopy[] {
+  const usedHeadlines = new Set<string>();
   return composite.months.map(({ displayMonth, signals }) => {
     const selected = chooseSignals(signals);
     const core = selected.filter(({ source }) => source === "monthly_core");
@@ -385,7 +394,7 @@ export function buildMonthlyFortuneCopies(
     return {
       version: MONTHLY_COPY_VERSION,
       displayMonth,
-      headline: buildHeadline(selected),
+      headline: buildHeadline(selected, usedHeadlines),
       body: `${firstParagraph}\n\n${secondParagraphSentences.map(withPeriod).join(" ")}`,
       tip: MONTH_TIPS[displayMonth],
       sourceSignalIds: [...new Set(selected.map(({ id }) => id))],

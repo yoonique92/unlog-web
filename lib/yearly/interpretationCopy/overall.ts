@@ -18,55 +18,55 @@ export const OVERALL_COMBINATION_RULES: readonly CombinationRule[] = [
   {
     id: "stability-resetting",
     matches: (kinds, phase) => kinds.has("stability") && phase === "resetting",
-    headline: "익숙한 기반을 지키며 새로운 길을 시험하는 해",
+    headline: "지금의 기반 위에 펼쳐보는 다음 가능성",
     core: "올해는 이미 해오던 방식을 안정적으로 이어가려는 마음과, 눈앞에 들어오는 새로운 기회를 확인하고 싶은 마음이 동시에 커질 수 있어요.",
   },
   {
     id: "change-stability",
     matches: (kinds) => kinds.has("change") && kinds.has("stability"),
-    headline: "지킬 것과 바꿀 것을 함께 고르는 해",
+    headline: "무엇을 지키고 무엇을 바꿀까?",
     core: "올해는 익숙한 기반을 지키면서도 달라진 상황에 맞춰 선택을 바꿔야 하는 일이 함께 생길 수 있습니다.",
   },
   {
     id: "momentum-expanding",
     matches: (kinds, phase) => kinds.has("momentum") && phase === "expanding",
-    headline: "새로운 선택지를 직접 확인해 보는 해",
+    headline: "머릿속 선택지를 실제 경험으로",
     core: "올해는 관심 있던 분야나 미뤄왔던 일을 직접 시도하면서, 내게 맞는 선택지를 확인해보기 좋은 시기예요.",
   },
   {
     id: "momentum-peaking",
     matches: (kinds, phase) => kinds.has("momentum") && phase === "peaking",
-    headline: "잘해 온 일에서 분명한 결과를 만드는 해",
+    headline: "잘해 온 일, 이번에는 뚜렷한 결과로",
     core: "올해는 이미 경험을 쌓아온 일에 시간과 집중을 모을수록, 내가 잘하는 부분을 결과로 보여주기 좋습니다.",
   },
   {
     id: "change-caution",
     matches: (kinds) => kinds.has("change") && kinds.has("caution"),
-    headline: "서두르지 않고 다음 방향을 확인하는 해",
+    headline: "다음 방향은 직접 확인한 뒤에",
     core: "변화를 주고 싶은 마음이 커져도 바로 결론을 내리기보다는, 실제 조건과 감당할 몫을 먼저 확인해야 하는 시기예요.",
   },
   {
     id: "stability",
     matches: (kinds) => kinds.has("stability"),
-    headline: "지금 가진 것을 내 것으로 다지는 해",
+    headline: "이미 가진 것부터 단단하게",
     core: "새 일을 계속 더하기보다, 이미 시작한 일과 생활 기반을 꾸준히 이어갈 때 안정감을 만들 수 있습니다.",
   },
   {
     id: "momentum",
     matches: (kinds) => kinds.has("momentum"),
-    headline: "생각해 온 일을 직접 시험해 보는 해",
+    headline: "생각에 머물던 계획을 작은 실험으로",
     core: "머릿속에서 오래 고민하기보다 작은 시도를 시작해보면, 무엇이 내게 맞는지 더 빨리 확인할 수 있는 해예요.",
   },
   {
     id: "change",
     matches: (kinds) => kinds.has("change"),
-    headline: "익숙한 방식에서 한 걸음 벗어나 보는 해",
+    headline: "익숙한 방법 밖에서 찾는 실마리",
     core: "늘 해오던 방식에 작은 변화를 주면서, 지금의 나에게 더 잘 맞는 선택을 찾아볼 수 있는 시기예요.",
   },
   {
     id: "caution",
     matches: (kinds) => kinds.has("caution"),
-    headline: "할 일을 줄이고 중요한 것에 집중하는 해",
+    headline: "덜어낼수록 선명해지는 우선순위",
     core: "신경 쓸 일이 늘어날수록 모두 붙잡기보다, 지금 꼭 해야 하는 일부터 골라야 부담을 덜 수 있습니다.",
   },
 ];
@@ -100,7 +100,7 @@ const TWELVE_SAL_THEME_COPY: Readonly<Record<string, string>> = {
 };
 
 const DEFAULT_SELECTION: CopySelection = {
-  headline: "서두르지 않고 내 속도를 확인하는 해",
+  headline: "남의 속도보다 내 속도",
   core: "올해는 한 가지 답을 빨리 고르기보다, 실제 상황을 겪어보며 내게 맞는 속도를 확인하는 편이 좋습니다.",
 };
 

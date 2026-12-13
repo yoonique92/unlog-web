@@ -18,55 +18,55 @@ export const MONEY_COMBINATION_RULES: readonly MoneyCombinationRule[] = [
   {
     id: "stability-resetting",
     matches: (kinds, phase) => kinds.has("stability") && phase === "resetting",
-    headline: "지킬 돈과 기회에 쓸 돈을 구분하는 해",
+    headline: "지킬 돈과 써볼 돈, 기준은 다르게",
     core: "올해는 생활비와 저축을 안정적으로 지키려는 마음과, 경험이나 새로운 기회에는 과감히 돈을 써보고 싶은 마음이 동시에 커질 수 있어요.",
   },
   {
     id: "stability-change",
     matches: (kinds) => kinds.has("stability") && kinds.has("change"),
-    headline: "새로운 지출은 따져보고 생활비는 지키는 해",
+    headline: "생활비를 지키며 새 지출을 따져보세요",
     core: "기존 생활비와 저축은 지키되, 새 기회에 돈을 쓸 때는 예상 비용과 회수 기간을 함께 따져봐야 합니다.",
   },
   {
     id: "momentum-expanding",
     matches: (kinds, phase) => kinds.has("momentum") && phase === "expanding",
-    headline: "내가 만든 결과를 수입 기회로 연결해 보는 해",
+    headline: "결과물이 수입으로 연결될 가능성",
     core: "해온 일이나 만든 결과를 실제 수입과 연결할 방법을 찾기 좋은 때지만, 제안별 조건과 필요한 비용은 따로 확인해야 해요.",
   },
   {
     id: "momentum-peaking",
     matches: (kinds, phase) => kinds.has("momentum") && phase === "peaking",
-    headline: "돈과 시간을 가장 중요한 곳에 모으는 해",
+    headline: "돈과 시간을 한곳에 모아야 할 이유",
     core: "여러 곳에 조금씩 쓰기보다 효과가 분명한 한두 항목에 돈과 시간을 모을 때 만족도가 높아질 수 있습니다.",
   },
   {
     id: "change-caution",
     matches: (kinds) => kinds.has("change") && kinds.has("caution"),
-    headline: "새로운 돈 쓸 일의 조건을 꼼꼼히 따지는 해",
+    headline: "새로운 지출에는 조건 확인부터",
     core: "매력적인 제안이 보여도 바로 결제하거나 투자하기보다, 총비용과 유지 부담을 먼저 계산해야 하는 시기예요.",
   },
   {
     id: "stability",
     matches: (kinds) => kinds.has("stability"),
-    headline: "생활비와 저축 습관을 단단히 만드는 해",
+    headline: "매일의 관리가 만드는 저축 기반",
     core: "큰 수익을 좇기보다 매달 반복할 수 있는 저축과 지출 습관을 만드는 일이 실제 여유로 이어질 수 있습니다.",
   },
   {
     id: "momentum",
     matches: (kinds) => kinds.has("momentum"),
-    headline: "아이디어를 실제 수입 방식으로 시험해 보는 해",
+    headline: "아이디어를 수입으로 바꾸는 작은 실험",
     core: "아이디어나 결과물을 누가, 어떤 조건에서 필요로 하는지 확인하면 수입으로 연결할 방법이 구체적으로 보일 거예요.",
   },
   {
     id: "change",
     matches: (kinds) => kinds.has("change"),
-    headline: "돈 쓰는 방식을 바꾸기 전에 조건을 비교하는 해",
+    headline: "소비 방식을 바꾸기 전 비교할 것들",
     core: "새 상품이나 관리 방식을 선택할 때는 편리함만 보지 말고 수수료, 기간, 중도 변경 조건까지 비교하는 편이 좋습니다.",
   },
   {
     id: "caution",
     matches: (kinds) => kinds.has("caution"),
-    headline: "새는 돈을 줄이고 필요한 지출부터 챙기는 해",
+    headline: "새는 돈부터 잡고 필요한 곳에 쓰기",
     core: "돈이 여러 곳으로 나가기 쉬울수록 고정비와 꼭 필요한 지출을 먼저 확보해야 부담을 줄일 수 있어요.",
   },
 ];
@@ -90,7 +90,7 @@ const MONEY_PHASE_DETAIL_COPY: Record<YearlyActivityPhase, string> = {
 };
 
 const FALLBACK_SELECTION: MoneyCopySelection = {
-  headline: "내 돈이 어디에 쓰이는지 확인하는 해",
+  headline: "내 돈이 향하는 곳을 들여다보세요",
   core: "올해는 수입의 많고 적음을 예측하기보다, 돈과 시간을 어디에 쓰고 있는지 실제 기록으로 확인하는 일이 중요합니다.",
 };
 

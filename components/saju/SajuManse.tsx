@@ -139,7 +139,7 @@ export default function SajuManse({
           >
             {user.name}
           </h2>
-          <p className="mt-[2px] whitespace-nowrap text-[11px] font-medium tracking-[-0.035em] text-[#817A92]">
+          <p className={`mt-[2px] font-medium tracking-[-0.035em] text-[#817A92] ${isYearly ? "break-keep text-[15px] leading-[1.5]" : "whitespace-nowrap text-[11px]"}`}>
             {birthSummary}
           </p>
         </>
@@ -167,12 +167,12 @@ export default function SajuManse({
               .filter(Boolean)
               .join(" ")}
           >
-            <p className="text-[10px] font-semibold text-[#9A94A8]">
+            <p className={`${isYearly ? "text-[14px] leading-5" : "text-[10px]"} font-semibold text-[#9A94A8]`}>
               {pillar.label}
             </p>
             {isYearly ? (
               <>
-                <p className="mt-2 truncate text-[10px] font-bold text-[#514A70]">
+                <p className="mt-2 break-keep text-[14px] font-bold leading-5 text-[#514A70]">
                   {pillar.stemTenGod}
                 </p>
                 <PillarCharacter
@@ -189,7 +189,7 @@ export default function SajuManse({
                   className="mt-1.5"
                   compact
                 />
-                <p className="mt-2 truncate text-[10px] font-bold text-[#514A70]">
+                <p className="mt-2 break-keep text-[14px] font-bold leading-5 text-[#514A70]">
                   {pillar.branchTenGod}
                 </p>
               </>
@@ -217,9 +217,9 @@ export default function SajuManse({
           </div>
         ))}
       </div>
-      <ManseInfoRow rowId="twelve-stages" values={twelveStages} />
-      <ManseInfoRow rowId="twelve-sals" values={twelveSals} />
-      <ManseInfoRow rowId="other-sals" values={otherSals} />
+      <ManseInfoRow yearly={isYearly} rowId="twelve-stages" values={twelveStages} />
+      <ManseInfoRow yearly={isYearly} rowId="twelve-sals" values={twelveSals} />
+      <ManseInfoRow yearly={isYearly} rowId="other-sals" values={otherSals} />
       {isYearly && yearlyContext && (
         <div className="mt-4 border-t border-[#E9E5F2]/80 pt-4">
           <p className="text-[12px] font-bold text-[#5E4AA9]">
@@ -250,9 +250,11 @@ export default function SajuManse({
 function ManseInfoRow({
   rowId,
   values,
+  yearly = false,
 }: {
   rowId: string;
   values: string[][];
+  yearly?: boolean;
 }) {
   return (
     <div
@@ -270,7 +272,7 @@ function ManseInfoRow({
             {items.map((item) => (
               <p
                 key={item}
-                className="break-keep text-[10px] font-medium leading-4 text-[#625B78]"
+                className={`font-medium text-[#625B78] ${yearly ? "break-words text-[13px] leading-[1.5]" : "break-keep text-[10px] leading-4"}`}
               >
                 {item}
               </p>
@@ -319,7 +321,7 @@ function PillarCharacter({
       <p
         className={
           compact
-            ? "mt-0.5 text-[9px] font-semibold text-[#797286]"
+            ? "mt-0.5 text-[13px] font-semibold leading-[1.4] text-[#797286]"
             : "mt-1 text-[10px] font-semibold text-[#797286]"
         }
       >

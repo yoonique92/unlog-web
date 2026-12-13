@@ -18,61 +18,61 @@ export const CONDITION_COMBINATION_RULES: readonly ConditionCombinationRule[] = 
   {
     id: "stability-resetting",
     matches: (kinds, phase) => kinds.has("stability") && phase === "resetting",
-    headline: "몰입하는 시기와 쉬어갈 때를 구분하는 해",
+    headline: "몰입과 휴식 사이에 필요한 경계",
     core: "올해는 평소 생활 리듬을 지키고 싶지만, 밖에서 들어오는 요구에도 빠르게 대응해야 하는 상황이 함께 생길 수 있어요.",
   },
   {
     id: "momentum-expanding",
     matches: (kinds, phase) => kinds.has("momentum") && phase === "expanding",
-    headline: "새로운 활동을 생활 안에 무리 없이 더하는 해",
+    headline: "새 활동을 더해도 생활 리듬은 그대로",
     core: "외부 일정이나 관심사가 늘어나기 쉬우므로, 새 활동을 시작할 때 기존 생활에서 줄일 시간도 함께 정해야 해요.",
   },
   {
     id: "momentum-peaking",
     matches: (kinds, phase) => kinds.has("momentum") && phase === "peaking",
-    headline: "가장 중요한 일에 시간과 집중을 모으는 해",
+    headline: "가장 중요한 일에 집중력을 남겨두기",
     core: "활동량이 많아질수록 모든 일에 같은 힘을 쓰기보다, 꼭 끝내야 할 일에 집중 시간을 먼저 배정하는 편이 좋습니다.",
   },
   {
     id: "stability-stabilizing",
     matches: (kinds, phase) => kinds.has("stability") && phase === "stabilizing",
-    headline: "무리 없이 반복할 생활 습관을 만드는 해",
+    headline: "매일 무리 없이 이어갈 수 있는 습관",
     core: "눈에 띄는 변화보다 일정한 수면과 식사, 집중 시간을 반복하는 일이 생활을 안정시키는 데 도움이 됩니다.",
   },
   {
     id: "change-contracting",
     matches: (kinds, phase) => kinds.has("change") && phase === "contracting",
-    headline: "일정을 줄이고 꼭 필요한 일에 집중하는 해",
+    headline: "일정을 덜어내면 생기는 여유",
     core: "새로 들어오는 요구를 모두 받아들이기보다, 지금 해야 할 일과 미뤄도 될 약속을 나누어야 여유를 지킬 수 있어요.",
   },
   {
     id: "stability-change",
     matches: (kinds) => kinds.has("stability") && kinds.has("change"),
-    headline: "평소 생활을 지키면서 새 일정에 적응하는 해",
+    headline: "새 일정에도 흔들리지 않는 일상",
     core: "기존 생활 습관을 전부 바꾸지 말고, 새 일정이 들어오는 날에만 시간 배치를 조절하는 방식이 잘 맞습니다.",
   },
   {
     id: "momentum",
     matches: (kinds) => kinds.has("momentum"),
-    headline: "할 일을 미루지 않고 하나씩 끝내는 해",
+    headline: "쌓인 일은 한 번에 하나씩",
     core: "해야 할 일을 작은 단위로 나누어 바로 시작하면, 일정이 밀리는 부담을 줄이고 꾸준함을 유지할 수 있어요.",
   },
   {
     id: "stability",
     matches: (kinds) => kinds.has("stability"),
-    headline: "매일 지킬 수 있는 생활 습관을 만드는 해",
+    headline: "반복할 수 있어야 오래가는 생활 습관",
     core: "무리한 계획보다 매일 같은 시간에 반복할 수 있는 작은 습관을 만드는 편이 생활을 안정시키기 좋습니다.",
   },
   {
     id: "change",
     matches: (kinds) => kinds.has("change"),
-    headline: "달라진 일정에 맞는 생활 방식을 찾는 해",
+    headline: "달라진 일정에 맞춰 일상 재정비",
     core: "일정이 달라질 때마다 무리해서 예전 속도를 유지하기보다, 집중할 시간과 쉴 시간을 새로 배치해보세요.",
   },
   {
     id: "caution",
     matches: (kinds) => kinds.has("caution"),
-    headline: "바쁜 날과 쉬는 날을 분명히 나누는 해",
+    headline: "바쁜 날과 쉬는 날을 구분하세요",
     core: "신경 쓸 일이 겹칠수록 빈 시간까지 약속으로 채우지 말고, 회복을 위한 시간을 일정에 먼저 넣는 편이 좋습니다.",
   },
 ];
@@ -96,7 +96,7 @@ const CONDITION_PHASE_DETAIL_COPY: Record<YearlyActivityPhase, string> = {
 };
 
 const FALLBACK_SELECTION: ConditionCopySelection = {
-  headline: "무리하지 않고 생활 속도를 확인하는 해",
+  headline: "내 생활 속도에 맞는 페이스",
   core: "한꺼번에 생활 전체를 바꾸기보다, 일주일 일정을 돌아보며 오래 유지할 수 있는 속도를 찾아보세요.",
 };
 
