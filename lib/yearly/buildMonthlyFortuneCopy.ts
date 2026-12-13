@@ -327,30 +327,62 @@ function multiLayerSentence(signal: MonthlyCompositeSignal | undefined) {
   return "따로 생각했던 사람과 일정이 한자리에서 얽히면, 무엇을 먼저 챙겨야 할지도 오히려 분명해질 수 있어요";
 }
 
-const HEADLINE_FOCUS: Record<string, string> = {
-  self_direction: "내 기준", competing_priorities: "선택의 우선순위", output: "결과물의 완성도",
-  expression: "의사 표현", external_opportunity: "새로운 제안", practical_management: "현실적인 관리",
-  pressure: "부담의 크기", structure: "계획과 약속", exploration: "관심 분야", learning_support: "배움의 기회",
+// Each title describes the selected core theme in the context of the same
+// existing relationship signal. The alternatives are presentation choices only.
+const HEADLINE_CONNECTION: Record<string, string[]> = {
+  self_direction: ["내 기준을 지키며 힘을 보태는 관계", "함께하더라도 내 속도는 존중받아야 해요"],
+  competing_priorities: ["우선순위가 다른 사람과 조율하는 선택", "여러 선택지, 함께 따져볼 조건"],
+  output: ["함께 다듬고 나누는 결과물", "결과를 보여주고 의견을 구하기"],
+  expression: ["서로의 생각을 주고받는 대화", "표현을 나누면 보이는 다른 관점"],
+  external_opportunity: ["새로운 제안은 함께 검토해도 좋아요", "낯선 기회에 의견을 더하는 과정"],
+  practical_management: ["현실적인 조건부터 함께 맞추기", "시간과 비용에 관한 공동의 기준"],
+  pressure: ["부담은 나누고 쉴 여유는 남기기", "혼자 떠안지 않아도 될 몫"],
+  structure: ["서로 맞춰가는 일정과 약속", "각자의 계획을 한자리에 놓고"],
+  exploration: ["관심사를 함께 탐색하는 즐거움", "새로운 경험에 다른 시선 더하기"],
+  learning_support: ["서로 배우고 나누는 즐거움", "함께 익히며 넓혀가는 배움"],
+};
+const HEADLINE_ANNUAL_TENSION: Record<string, string[]> = {
+  self_direction: ["주변의 변화 속에서 내 기준을 지켜요", "흔들리는 일정에도 내 속도는 중요해요"],
+  competing_priorities: ["겹치는 선택, 무엇부터 챙길까?", "예정과 달라진 일의 우선순위"],
+  output: ["계획이 바뀌어도 결과물의 완성도는 중요해요", "예상 밖의 변수와 마무리의 기준"],
+  expression: ["달라진 상황에 맞춰 표현을 고르기", "계획이 어긋날 때 필요한 대화"],
+  external_opportunity: ["새 제안과 기존 일정 사이에서", "예정에 없던 기회의 조건부터"],
+  practical_management: ["변수가 생길수록 시간과 비용부터", "달라진 조건에 맞는 현실적인 관리"],
+  pressure: ["예상 밖의 부담, 무리하지 않는 선택", "추가된 일정에는 여유를 확보하세요"],
+  structure: ["계획과 약속을 새로 맞춰야 할 때", "예정이 바뀌면 순서도 다시 정리"],
+  exploration: ["새 관심사에 흔들리는 기존 계획", "관심은 넓히되 일정은 조정하기"],
+  learning_support: ["배움과 기존 일정의 균형", "새로 배우고 싶은 것의 우선순위"],
+};
+const HEADLINE_DAEUN_TENSION: Record<string, string[]> = {
+  self_direction: ["내 방식과 늘어나는 부담 사이", "혼자 감당할 수 있는 범위부터"],
+  competing_priorities: ["두 가지 책임을 모두 떠안지 않기", "겹친 선택에 필요한 부담 조절"],
+  output: ["완성도를 높이되 무리하지 않는 마무리", "결과에 대한 부담을 덜어보세요"],
+  expression: ["부담이 쌓일수록 솔직한 표현이 필요해요", "말하지 못한 마음과 책임의 무게"],
+  external_opportunity: ["새 제안의 부담까지 함께 따져보기", "기회를 고를 때 감당할 몫도 살피기"],
+  practical_management: ["관리할 일이 쌓이면 비용과 시간부터", "부담이 커지기 전 현실적인 범위 설정"],
+  pressure: ["책임의 무게를 덜어낼 여유", "무리해서 모든 약속을 지킬 필요는 없어요"],
+  structure: ["늘어난 책임에 맞춰 약속 재조정", "지킬 계획과 덜어낼 일 나누기"],
+  exploration: ["관심사를 넓히되 부담은 줄이기", "새 경험을 감당할 여유가 있는지"],
+  learning_support: ["배움에 욕심내기보다 꾸준할 분량", "익힐 것과 쉴 시간을 함께 챙기세요"],
 };
 
 function buildHeadline(selected: MonthlyCompositeSignal[], used: Set<string>) {
   const core = selected.filter(({ source }) => source === "monthly_core");
-  const pairKey = `${core[0]?.theme ?? ""}|${core[1]?.theme ?? ""}`;
-  const paired = HEADLINE_BY_CORE_PAIR[pairKey];
-  const action = HEADLINE_ACTION[core[0]?.theme] ?? "어디서부터 시작할지 정리하기";
-  const focus = HEADLINE_FOCUS[core[0]?.theme] ?? "지금 필요한 일";
-  const secondary = HEADLINE_FOCUS[core[1]?.theme] ?? "당장의 선택";
+  const theme = core[0]?.theme ?? "";
+  const second = core[1]?.theme ?? "";
+  const paired = HEADLINE_BY_CORE_PAIR[`${theme}|${second}`];
+  const action = HEADLINE_ACTION[theme] ?? "어디서부터 시작할지 정리하기";
   const annual = selected.find(({ source }) => source === "annual_monthly");
   const daeun = selected.find(({ source }) => source === "daeun_monthly");
-  let candidates = [action, `${focus}부터 살피고 ${secondary}도 챙기기`, `${focus}와 ${secondary} 사이에서 찾는 방향`];
-  if (annual?.kind === "tension" || annual?.kind === "adjustment") {
-    candidates = [`계획이 달라질 때 놓치지 말아야 할 ${focus}`, `변화 속에서 ${focus} 다시 점검하기`, `예정과 달라진 일, ${secondary}도 확인하세요`];
-  } else if (daeun?.kind === "tension" || daeun?.kind === "friction") {
-    candidates = [`부담이 겹칠수록 살펴야 할 ${focus}`, `혼자 감당하기 전에 ${secondary} 점검`, `무리하지 않는 범위에서 ${focus} 챙기기`];
-  } else if (annual?.kind === "connection" || daeun?.kind === "connection") {
-    candidates = [`${focus}, 함께할 방법도 찾아보세요`, `도움을 나누며 ${focus} 살피기`, `함께하는 선택에 필요한 ${secondary}`];
-  }
-  if (paired) candidates.unshift(paired);
+  const relationCopy =
+    annual?.kind === "tension" || annual?.kind === "adjustment"
+      ? HEADLINE_ANNUAL_TENSION[theme]
+      : daeun?.kind === "tension" || daeun?.kind === "friction"
+        ? HEADLINE_DAEUN_TENSION[theme]
+        : annual?.kind === "connection" || daeun?.kind === "connection"
+          ? HEADLINE_CONNECTION[theme]
+          : undefined;
+  const candidates = [paired, ...(relationCopy ?? []), action, ...(HEADLINE_CONNECTION[theme] ?? []).filter(() => Boolean(annual?.kind === "connection" || daeun?.kind === "connection"))].filter((title): title is string => Boolean(title));
   const chosen = candidates.find(title => !used.has(title)) ?? candidates[0];
   used.add(chosen);
   return chosen;

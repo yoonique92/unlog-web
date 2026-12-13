@@ -16,6 +16,9 @@ describe("yearly headline presentation", () => {
       expect(titles).toHaveLength(17);
       expect(new Set(titles).size).toBe(titles.length);
       expect(titles.filter(t=>/ 해$/.test(t)).length).toBeLessThan(3);
+      const endings = new Map<string, number>();
+      for (const title of titles) { const ending=title.replace(/[?!.,]+$/,"").split(/\s+/).slice(-2).join(" "); endings.set(ending,(endings.get(ending)??0)+1); }
+      expect(Math.max(...endings.values())).toBeLessThanOrEqual(2);
       expect(paid.sections.slice(4).every(s=>s.copy===null)).toBe(true);
       console.log("TITLE REVIEW",JSON.stringify({targetYear,birthTimeUnknown,titles}));
     }
