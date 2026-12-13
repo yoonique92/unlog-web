@@ -124,7 +124,7 @@ export default function SajuManse({
       <p
         className={
           isYearly
-            ? "text-[13px] font-extrabold text-[#5E4AA9]"
+            ? "text-[16px] font-extrabold text-[#5E4AA9]"
             : "text-[12px] font-bold text-[#7057D8]"
         }
       >
@@ -139,7 +139,7 @@ export default function SajuManse({
           >
             {user.name}
           </h2>
-          <p className={`mt-[2px] font-medium tracking-[-0.035em] text-[#817A92] ${isYearly ? "break-keep text-[15px] leading-[1.5]" : "whitespace-nowrap text-[11px]"}`}>
+          <p className={`mt-[2px] font-medium text-[#817A92] ${isYearly ? "break-keep text-[14px] leading-[22.5px] tracking-[-0.525px]" : "whitespace-nowrap text-[11px] tracking-[-0.035em]"}`}>
             {birthSummary}
           </p>
         </>
@@ -308,7 +308,7 @@ function PillarCharacter({
       <p
         className={
           compact
-            ? "text-[24px] font-bold leading-none text-[#30286D]"
+            ? "text-[25px] font-bold leading-[24px] text-[#30286D]"
             : "text-[27px] font-bold leading-none text-[#30286D]"
         }
         style={{
