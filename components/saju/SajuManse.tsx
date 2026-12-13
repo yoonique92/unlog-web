@@ -124,7 +124,7 @@ export default function SajuManse({
       <p
         className={
           isYearly
-            ? "text-[13px] font-extrabold text-[#5E4AA9]"
+            ? "text-[16px] font-extrabold text-[#5E4AA9]"
             : "text-[12px] font-bold text-[#7057D8]"
         }
       >
@@ -139,7 +139,7 @@ export default function SajuManse({
           >
             {user.name}
           </h2>
-          <p className={`mt-[2px] font-medium tracking-[-0.035em] text-[#817A92] ${isYearly ? "break-keep text-[15px] leading-[1.5]" : "whitespace-nowrap text-[11px]"}`}>
+          <p className={`mt-[2px] font-medium tracking-[-0.035em] text-[#817A92] ${isYearly ? "break-keep text-[14px] leading-[22.5px]" : "whitespace-nowrap text-[11px]"}`}>
             {birthSummary}
           </p>
         </>
@@ -222,19 +222,19 @@ export default function SajuManse({
       <ManseInfoRow yearly={isYearly} rowId="other-sals" values={otherSals} />
       {isYearly && yearlyContext && (
         <div className="mt-4 border-t border-[#E9E5F2]/80 pt-4">
-          <p className="text-[12px] font-bold text-[#5E4AA9]">
+          <p className="text-[13px] font-bold text-[#5E4AA9]">
             이번 운세에서 선택한 상황
           </p>
           <dl className="mt-3 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <dt className="text-[12px] font-bold text-[#30286D]">💖 연애</dt>
+              <dt className="text-[13px] font-bold text-[#30286D]"><span className="text-[12px]">💖</span> 연애</dt>
               <dd className="max-w-full rounded-full border border-[#6656C9] bg-[#EEE9FF] px-3 py-1.5 text-[12px] font-bold text-[#4A3FAA]">
                 {yearlyContext.loveLabel}
               </dd>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <dt className="text-[12px] font-bold text-[#30286D]">
-                ✨ 일·진로
+              <dt className="text-[13px] font-bold text-[#30286D]">
+                <span className="text-[12px]">✨</span> 일·진로
               </dt>
               <dd className="max-w-full rounded-full border border-[#6656C9] bg-[#EEE9FF] px-3 py-1.5 text-[12px] font-bold text-[#4A3FAA]">
                 {yearlyContext.careerLabel}
@@ -272,7 +272,7 @@ function ManseInfoRow({
             {items.map((item) => (
               <p
                 key={item}
-                className={`font-medium text-[#625B78] ${yearly ? "break-words text-[13px] leading-[1.5]" : "break-keep text-[10px] leading-4"}`}
+                className={`font-medium text-[#625B78] ${yearly ? "break-words text-[12px] leading-[19.5px]" : "break-keep text-[10px] leading-4"}`}
               >
                 {item}
               </p>
