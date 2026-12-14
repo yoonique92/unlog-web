@@ -139,7 +139,7 @@ export default function SajuManse({
           >
             {user.name}
           </h2>
-          <p className={`mt-[2px] font-medium text-[#817A92] ${isYearly ? "break-keep text-[14px] leading-[22.5px] tracking-[-0.525px]" : "whitespace-nowrap text-[11px] tracking-[-0.035em]"}`}>
+          <p className={`mt-[2px] font-medium text-[#817A92] ${isYearly ? "break-keep text-[13px] leading-[22.5px] tracking-[-0.525px]" : "whitespace-nowrap text-[11px] tracking-[-0.035em]"}`}>
             {birthSummary}
           </p>
         </>
@@ -300,7 +300,7 @@ function PillarCharacter({
   return (
     <div
       className={[
-        compact ? "mx-1 rounded-[10px] py-1.5" : "mx-2 rounded-[12px] py-2",
+        compact ? "mx-1 rounded-[10px] py-[8.25px]" : "mx-2 rounded-[12px] py-2",
         className,
       ].join(" ")}
       style={{ backgroundColor: fiveElementBackgrounds[element] ?? "#F7F6FA" }}
