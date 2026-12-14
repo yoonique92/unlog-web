@@ -18,11 +18,11 @@ const THEMES: Record<string, { focus: string; opening: string; caution: string; 
 };
 const PHASES: Record<YearlyActivityPhase, { ending: string; sentence: string }> = {
   emerging: { ending: "새로운 가능성을 찾아볼 때예요", sentence: "처음 접하는 경험에서 앞으로의 방향을 발견할 여지가 있어요." },
-  expanding: { ending: "선택의 폭을 넓혀갈 수 있어요", sentence: "활동 범위가 넓어지면서 생각에 머물던 계획을 실제로 확인하기 좋은 흐름이에요." },
+  expanding: { ending: "선택의 폭을 넓혀갈 수 있어요", sentence: "활동 범위가 넓어지며 생각에 머물던 계획을 시험해볼 여지가 있어요." },
   peaking: { ending: "중요한 일에 힘을 모으는 시기예요", sentence: "경험을 쌓아온 일에서 집중력과 역량을 드러낼 여지가 커질 수 있어요." },
   stabilizing: { ending: "오래 이어갈 기반을 다지는 시기예요", sentence: "이미 자리 잡은 일이나 관계를 꾸준히 이어가는 데 의미가 있어요." },
   contracting: { ending: "감당할 수 있는 몫을 돌아볼 때예요", sentence: "새 일을 더하기보다 지금의 역할과 부담을 살펴볼 필요가 있는 흐름이에요." },
-  resetting: { ending: "앞으로 가져갈 방향을 새롭게 고르는 시간이에요", sentence: "지금까지의 방식 중 무엇을 남기고 바꿀지 생각이 깊어질 수 있어요." },
+  resetting: { ending: "앞으로의 방향을 새롭게 고를 때예요", sentence: "지금까지의 방식 중 무엇을 남기고 바꿀지 생각이 깊어질 수 있어요." },
 };
 const NATAL_FOCUS: Record<string, string> = { peer: "내 기준과 주변 사람", output: "표현과 결과물", wealth: "현실적인 조건과 생활 기반", officer: "책임과 역할", resource: "배움과 준비" };
 const LOVE: Record<LoveSituationKey,string> = {
@@ -32,7 +32,7 @@ const LOVE: Record<LoveSituationKey,string> = {
   dating: "연애 중에는 서로의 시간과 기대를",
   engaged: "결혼을 준비한다면 함께 그리는 생활의 방향을",
   married: "결혼 생활에서는 함께 지킬 일상의 균형을",
-  fresh_start: "새출발을 하는 관계에서는 마음이 편안해지는 속도를",
+  fresh_start: "이별 후 새출발에서는 마음을 정리할 시간을",
 };
 const CAREER: Record<CareerSituationKey,string> = {
   student: "공부에서는 관심 있는 분야와 배움의 방향을",
@@ -79,12 +79,13 @@ export function buildYearlyFreePreviewCopy(
     : `올해는 ${first.focus}에 마음이 모이면서 기존에 중요하게 여겼던 기준을 다시 돌아볼 수 있어요.`;
   const natal = `평소 성향에서도 ${natalFocus}에 무게를 두는 면이 엿보여요.`;
   const situation = `${CAREER[career]}, ${LOVE[love]} 살펴볼 때예요.`;
-  const cautionTheme = annualCaution?.theme && THEMES[annualCaution.theme] ? themeFor(annualCaution) : themeFor(daeun ?? stem ?? branch);
-  const caution = annualCaution && !THEMES[annualCaution.theme]
-    ? "새로운 흐름 속에서도 부담이 커지는 부분은 가볍게 넘기지 않는 편이 좋아요."
+  const cautionSignal = annualCaution && THEMES[annualCaution.theme] ? annualCaution : daeun?.kind === "caution" ? daeun : annualCaution ?? daeun ?? stem ?? branch;
+  const cautionTheme = themeFor(cautionSignal);
+  const caution = cautionSignal?.kind === "caution" && !THEMES[cautionSignal.theme]
+    ? "새 흐름 속에서도 부담이 커지는 부분은 가볍게 넘기지 않는 편이 좋아요."
     : cautionTheme.caution;
   const headline = `${first.opening} ${phase.ending}`;
   const body = `${main} ${natal} ${phase.sentence}\n\n${situation} ${caution}`;
-  const sourceSignalIds = [...new Set([stem?.id,branch?.id,stage?.id,annualCaution?.id,daeun?.id].filter((id): id is string => Boolean(id)))];
+  const sourceSignalIds = [...new Set([stem?.id,branch?.id,stage?.id,cautionSignal?.id].filter((id): id is string => Boolean(id)))];
   return { headline, body, sourceSignalIds };
 }
