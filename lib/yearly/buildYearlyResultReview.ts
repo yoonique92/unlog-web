@@ -3,7 +3,7 @@
 import { buildYearlyCalculationSnapshot } from "./buildYearlyCalculationSnapshot";
 import { buildYearlyInterpretationFacts } from "./buildYearlyInterpretationFacts";
 import { buildYearlyInterpretationSignals } from "./buildYearlyInterpretationSignals";
-import { buildYearlyOverallCopy } from "./buildYearlyOverallCopy";
+import { buildYearlyFreePreviewCopy } from "./buildYearlyFreePreviewCopy";
 import { buildYearlyLoveCopy } from "./buildYearlyLoveCopy";
 import { buildYearlyCareerCopy } from "./buildYearlyCareerCopy";
 import { buildYearlyMoneyCopy } from "./buildYearlyMoneyCopy";
@@ -28,7 +28,9 @@ function annualSignals(profile: YearlyCalculationProfile, targetYear: number) {
 }
 
 export function buildYearlyResultReviewFree(input: YearlyResultReviewInput) {
-  const copy = buildYearlyOverallCopy(annualSignals(input.profile, input.targetYear).overall);
+  const snapshot = buildYearlyCalculationSnapshot({ profile: input.profile, targetYear: input.targetYear });
+  const signals = buildYearlyInterpretationSignals(buildYearlyInterpretationFacts({ snapshot }));
+  const copy = buildYearlyFreePreviewCopy(snapshot, signals.overall, input.love, input.career, input.profile.birthTimeUnknown);
   return { year: input.targetYear, headline: copy.headline, body: copy.body, sourceSignalIds: copy.sourceSignalIds };
 }
 
