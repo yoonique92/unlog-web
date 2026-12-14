@@ -35,7 +35,7 @@ describe("existing yearly result review adapter", () => {
     expect(b.year).toBe(2028);
     expect(b.monthly).not.toEqual(a.monthly);
     expect(unknown.monthly).toHaveLength(12);
-    expect(unknown.sections.filter(s=>s.copy)).toHaveLength(4);
+    expect(unknown.sections.filter(s=>s.copy)).toHaveLength(6);
   });
   it("reports real generated lengths without padding", () => {
     const free=buildYearlyResultReviewFree(input);

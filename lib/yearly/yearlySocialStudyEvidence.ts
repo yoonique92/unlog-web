@@ -10,7 +10,7 @@ const friction=(kind:string)=>kind!=="combination";
 export function selectSocialStudyEvidence(e:PreviewEvidence,snapshot:YearlyCalculationSnapshot,months:MonthlyCompositeFacts[],signals:MonthlyCompositeSignals){
  const annual=e.annualFamilies, long=e.daeunFamilies;
  const has=(f:Family)=>annual.includes(f);
- const supported=(f:Family)=>e.counts[f]>0||e.monthFamily===f||e.activeHidden.some(h=>h.family===f)||long.includes(f);
+ const supported=(f:Family)=>e.counts[f]>0||e.monthFamily===f||e.activeHidden.some(h=>h.family===f);
  const relevant=e.transits.filter(ties);
  const socialTension=relevant.some(t=>friction(t.kind));
  const socialContact=relevant.some(t=>t.kind==="combination");
@@ -24,7 +24,7 @@ export function selectSocialStudyEvidence(e:PreviewEvidence,snapshot:YearlyCalcu
  const noblePositions=(["year","month","day","hour"] as const).filter(p=>e.pillars.some(x=>x.position===p)&&snapshot.natal.sals[p].sals.some(s=>s.id==="cheon_eul_gwiin"));
  const mentorContact=relevant.some(t=>t.kind==="combination"&&noblePositions.some(p=>t.memberKeys.includes("natal."+p)));
  const social:SocialMode=socialTension&&(has("peer")||has("officer")||existingSocialTension)||capacity&&has("officer")?"boundaries":has("peer")&&has("wealth")||has("wealth")&&supported("peer")?"exchange":resource&&(has("resource")||mentorContact)&&supported("resource")?"mentors":(has("peer")||has("output")||socialContact)&&expanding?"network":"continuity";
- const study:StudyMode=capacity&&slow?"pace":resource&&practice?"practice":has("officer")&&(resource||supported("resource"))?"structure":resource&&(slow||supported("resource")&&!expanding)?"depth":practice?"practice":resource||expanding&&has("peer")?"explore":capacity?"pace":"structure";
+ const study:StudyMode=capacity&&slow?"pace":resource&&practice?"practice":has("officer")&&(resource||supported("resource"))?"structure":resource&&(slow||supported("resource")&&!expanding)?"depth":practice?"practice":resource||expanding&&has("peer")?"explore":has("officer")?"structure":"pace";
  const socialFamilies:Record<SocialMode,Family[]>={network:["peer","output"],boundaries:["officer","peer"],exchange:["wealth","peer"],mentors:["resource","officer"],continuity:["peer","resource"]};
  const studyFamilies:Record<StudyMode,Family[]>={practice:["output","resource"],depth:["resource"],structure:["officer","resource"],explore:["resource","output"],pace:["resource","officer"]};
  function window(mode:"social"|"study",focus:Family[]){

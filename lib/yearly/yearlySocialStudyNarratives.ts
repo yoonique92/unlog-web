@@ -40,9 +40,9 @@ export function renderSocialStudy(e:SocialStudyEvidence,career:CareerSituationKe
  const sm=e.socialWindow,tm=e.studyWindow;
  const socialTiming=sm?sm.kind==="connection"?`${sm.month}월 절기 이후에는 올해 관계 주제와 연결되는 신호가 겹쳐, 함께하는 활동이나 정보 교류를 돌아볼 만해요.`:`${sm.month}월 절기 이후에는 관계의 기대나 역할을 맞추는 문제가 두드러질 수 있어, 함께 정한 약속을 확인하는 데 주목해 보세요.`:"특정 달에 만남이나 갈등을 예고할 근거는 충분하지 않아, 올해의 관계 주제를 중심으로 살펴보는 편이 적절해요.";
  const studyTiming=tm?tm.kind==="connection"?`${tm.month}월 절기 이후에는 올해의 학습 주제와 맞닿는 흐름이 겹쳐, 배운 내용을 정리하거나 적용해 보는 데 주목할 만해요.`:`${tm.month}월 절기 이후에는 올해의 학습 주제와 함께 조정이 필요한 흐름도 보여, 진도와 복습의 균형을 확인할 만해요.`:"특정 달의 성과를 단정할 만한 근거는 부족하므로, 올해의 배움 방식에 초점을 맞추는 편이 좋아요.";
- const mentor=e.mentorContact&&e.resource?"기존 원국에서 도움을 상징하는 요소와 올해의 관계 신호도 함께 확인돼, 경험을 나누는 조력 관계를 눈여겨볼 만해요. 다만 누군가 반드시 나타난다는 뜻은 아닙니다. ":"";
- const capacity=e.capacity&&e.social!=="boundaries"?"여러 요청이 겹친다면 관계를 넓히는 속도보다 지금 맡을 수 있는 범위를 먼저 생각해 볼 필요가 있어요. ":"";
- const studyCapacity=e.capacity&&e.study!=="pace"?"다른 일정에서 요구되는 에너지까지 고려하면 학습 범위를 한 번에 넓히기보다 실제로 이해한 부분을 확인하는 과정이 더 의미 있을 수 있어요. ":"";
+ const mentor=e.mentorContact&&e.resource&&e.social==="mentors"?"올해는 기존 관계에서 조언을 주고받는 접점도 눈여겨볼 만해요. ":"";
+ const capacity=e.capacity&&e.social!=="boundaries"?"요청이 겹칠 때는 감당할 수 있는 범위도 중요해요. ":"";
+ const studyCapacity=e.capacity&&e.study!=="pace"?"다른 일정과 공부가 겹치면 학습량보다 이해도를 우선해 보세요. ":"";
  const make=(section:"social"|"study",s:Story,body:string,ids:string[])=>({version:"yearly-social-study-copy-v1" as const,section,headline:s.headline,body,tip:s.tip,context:career,sourceSignalIds:[...new Set([...e.sourceSignalIds,...ids])]});
  return {
  social:make("social",social,[social.opening,social.opportunity+" "+socialScene,mentor+social.care,socialTiming+" "+capacity+social.close].join("\n\n"),sm?.sourceSignalIds??[]),
