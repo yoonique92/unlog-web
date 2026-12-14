@@ -27,7 +27,7 @@ export function YearlyReviewPaidCards({ data }: { data: YearlyResultReviewPaid }
   return <div data-testid="yearly-review-paid" className="mt-6 space-y-5">
     <section aria-labelledby="yearly-review-detail-title">
       <h2 id="yearly-review-detail-title" className="text-[21px] font-extrabold text-[#30286D]">{data.year}년 운세</h2>
-      <p className="mt-2 break-keep text-[12px] leading-5 text-[#817A92]">TEST · 기존 해석 엔진의 4개 분야와 월별 운세를 검수하는 화면이에요. 대인운·독립 학업운은 아직 미구현이에요.</p>
+      <p className="mt-2 break-keep text-[12px] leading-5 text-[#817A92]">TEST · 6개 분야와 월별 운세의 규칙 기반 해석을 검수하는 화면이에요. 대인운·학업운의 신규 해석도 포함돼요.</p>
       <div className="mt-4 space-y-4">
         {data.sections.map(({ key, label, copy }) => <article key={key} data-testid={`yearly-review-section-${key}`} className="rounded-[22px] border border-white/80 bg-white/80 px-5 py-5 shadow-[0_8px_24px_rgba(76,119,163,0.08)]">
           <h3 className="text-[16px] leading-[27px] font-bold text-[#6656C9]">{label}</h3>

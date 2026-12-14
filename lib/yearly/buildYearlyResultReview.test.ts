@@ -10,12 +10,12 @@ describe("existing yearly result review adapter", () => {
     expect(result.body.split("\n\n")).toHaveLength(2);
     expect(result.sourceSignalIds.length).toBeGreaterThan(0);
   });
-  it("keeps six ordered slots but never invents missing sections", () => {
+  it("keeps six ordered independent sections", () => {
     const result = buildYearlyResultReviewPaid(input);
     expect(result.sections.map(s => s.label)).toEqual(["애정운","금전운","직업운","건강운","대인운","학업운"]);
-    expect(result.sections.filter(s => s.copy).length).toBe(4);
-    expect(result.sections.slice(4).every(s => s.copy === null)).toBe(true);
-    expect(result.sections.slice(0,4).every(s => (s.copy?.sourceSignalIds.length ?? 0) > 0)).toBe(true);
+    expect(result.sections.filter(s => s.copy).length).toBe(6);
+    expect(result.sections.slice(4).every(s => s.copy !== null)).toBe(true);
+    expect(result.sections.every(s => (s.copy?.sourceSignalIds.length ?? 0) > 0)).toBe(true);
     expect(result.monthly.map(m => m.displayMonth)).toEqual(Array.from({length:12},(_,i)=>i+1));
     expect(result.calendar[0]).toEqual({displayMonth:1,seasonalYear:2026,seasonalOrdinal:12});
     expect(result.calendar[1]).toEqual({displayMonth:2,seasonalYear:2027,seasonalOrdinal:1});

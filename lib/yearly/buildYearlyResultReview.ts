@@ -4,6 +4,7 @@ import { buildYearlyCalculationSnapshot } from "./buildYearlyCalculationSnapshot
 import { buildYearlyInterpretationFacts } from "./buildYearlyInterpretationFacts";
 import { buildYearlyInterpretationSignals } from "./buildYearlyInterpretationSignals";
 import { refineYearlyReviewHeadline } from "./yearlyReviewHeadlines";
+import { buildYearlySocialStudyCopies } from "./buildYearlySocialStudyCopies";
 import { buildYearlyFreePreviewCopy } from "./buildYearlyFreePreviewCopy";
 import { buildYearlyLoveCopy } from "./buildYearlyLoveCopy";
 import { buildYearlyCareerCopy } from "./buildYearlyCareerCopy";
@@ -22,12 +23,6 @@ export type YearlyResultReviewInput = {
   career: CareerSituationKey;
 };
 
-function annualSignals(profile: YearlyCalculationProfile, targetYear: number) {
-  return buildYearlyInterpretationSignals(buildYearlyInterpretationFacts({
-    snapshot: buildYearlyCalculationSnapshot({ profile, targetYear }),
-  }));
-}
-
 export function buildYearlyResultReviewFree(input: YearlyResultReviewInput) {
   const snapshot = buildYearlyCalculationSnapshot({ profile: input.profile, targetYear: input.targetYear });
   const signals = buildYearlyInterpretationSignals(buildYearlyInterpretationFacts({ snapshot }));
@@ -36,13 +31,15 @@ export function buildYearlyResultReviewFree(input: YearlyResultReviewInput) {
 }
 
 // Only call for a verified entitlement in production, or after the isolated mock unlock.
-// No new claims are synthesized here; two independent sections are explicitly unavailable.
+// Independent social and study modules reuse the same canonical calculation data.
 export function buildYearlyResultReviewPaid(input: YearlyResultReviewInput) {
   const { profile, targetYear, love, career } = input;
-  const s = annualSignals(profile, targetYear);
+  const snapshot = buildYearlyCalculationSnapshot({ profile, targetYear });
+  const s = buildYearlyInterpretationSignals(buildYearlyInterpretationFacts({ snapshot }));
   const monthlyFacts = buildMonthlyCompositeFacts(profile, targetYear);
   const monthlySignals = buildMonthlyCompositeSignals(monthlyFacts);
   const monthly = buildMonthlyFortuneCopies(monthlySignals);
+  const extra = buildYearlySocialStudyCopies({ profile, snapshot, annualSignals: s.overall, monthlyFacts, monthlySignals, career });
   return {
     year: targetYear,
     sections: [
@@ -50,8 +47,8 @@ export function buildYearlyResultReviewPaid(input: YearlyResultReviewInput) {
       { key: "money", label: "금전운", copy: refineYearlyReviewHeadline(buildYearlyMoneyCopy(s.money)) },
       { key: "career", label: "직업운", copy: refineYearlyReviewHeadline(buildYearlyCareerCopy({ signals: s.career, career })) },
       { key: "condition", label: "건강운", copy: refineYearlyReviewHeadline(buildYearlyConditionCopy(s.condition)) },
-      { key: "social", label: "대인운", copy: null },
-      { key: "study", label: "학업운", copy: null },
+      { key: "social", label: "대인운", copy: extra.social },
+      { key: "study", label: "학업운", copy: extra.study },
     ],
     monthly,
     calendar: monthlyFacts.map(({ calendar }) => ({ displayMonth: calendar.displayMonth, seasonalYear: calendar.seasonalYear, seasonalOrdinal: calendar.seasonalOrdinal })),

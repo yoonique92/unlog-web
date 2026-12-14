@@ -32,7 +32,7 @@ describe("review-only field title changes",()=>{
  const actual=buildYearlyResultReviewPaid({profile,targetYear,love,career});
  expect(actual.sections.map(s=>s.label)).toEqual(["애정운","금전운","직업운","건강운","대인운","학업운"]);
  for(let j=0;j<4;j++){const next=actual.sections[j].copy!;expect({...next,headline:originals[j].headline}).toEqual(originals[j]);expect(next.headline).not.toBe(originals[j].headline);variants[j].add(next.headline);}
- expect(actual.sections.slice(4).every(s=>s.copy===null)).toBe(true);expect(actual.monthly).toHaveLength(12);count++;
+ expect(actual.sections.slice(4).every(s=>s.copy!==null)).toBe(true);expect(actual.monthly).toHaveLength(12);count++;
  }
  }
  expect(variants.every(x=>x.size>1)).toBe(true);
