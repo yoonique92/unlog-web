@@ -30,7 +30,7 @@ function annualSignals(profile: YearlyCalculationProfile, targetYear: number) {
 export function buildYearlyResultReviewFree(input: YearlyResultReviewInput) {
   const snapshot = buildYearlyCalculationSnapshot({ profile: input.profile, targetYear: input.targetYear });
   const signals = buildYearlyInterpretationSignals(buildYearlyInterpretationFacts({ snapshot }));
-  const copy = buildYearlyFreePreviewCopy(snapshot, signals.overall, input.love, input.career, input.profile.birthTimeUnknown);
+  const copy = buildYearlyFreePreviewCopy(snapshot, signals.overall, input.love, input.career, input.profile);
   return { year: input.targetYear, headline: copy.headline, body: copy.body, sourceSignalIds: copy.sourceSignalIds };
 }
 
