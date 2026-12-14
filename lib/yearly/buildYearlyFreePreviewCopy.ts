@@ -73,18 +73,26 @@ export function buildYearlyFreePreviewCopy(
     if (family) counts.set(family, (counts.get(family) ?? 0) + 1);
   }
   const ranked = [...counts].sort((a,b) => b[1]-a[1] || Number(b[0]===first.family)-Number(a[0]===first.family) || a[0].localeCompare(b[0]));
-  const natalFocus = NATAL_FOCUS[ranked[0]?.[0]] ?? "나에게 맞는 생활 방식";
+  const natalFocus = NATAL_FOCUS[ranked[0]?.[0] ?? ""] ?? "나에게 맞는 생활 방식";
   const main = branch && first.focus !== second.focus
     ? `올해는 ${first.focus}에 눈길이 가고, ${second.focus}도 중요한 주제가 될 수 있어요.`
     : `올해는 ${first.focus}에 마음이 모이면서 기존에 중요하게 여겼던 기준을 다시 돌아볼 수 있어요.`;
   const natal = `평소 성향에서도 ${natalFocus}에 무게를 두는 면이 엿보여요.`;
-  const situation = `${CAREER[career]}, ${LOVE[love]} 살펴볼 때예요.`;
+  const situation = `${CAREER[career]}, ${LOVE[love]} 눈여겨볼 만해요.`;
   const cautionSignal = annualCaution && THEMES[annualCaution.theme] ? annualCaution : daeun?.kind === "caution" ? daeun : annualCaution ?? daeun ?? stem ?? branch;
   const cautionTheme = themeFor(cautionSignal);
   const caution = cautionSignal?.kind === "caution" && !THEMES[cautionSignal.theme]
     ? "새 흐름 속에서도 부담이 커지는 부분은 가볍게 넘기지 않는 편이 좋아요."
     : cautionTheme.caution;
-  const headline = `${first.opening} ${phase.ending}`;
+  const transitionOpenings: Record<string,string> = {
+    stewardship: "쌓아온 경험으로 다음 일을 살피며",
+    opportunity: "새로운 일의 기회를 살피며",
+    creation: "쌓아온 능력을 다음 일에 연결하며",
+    exploration: "다음 일에 필요한 배움을 찾으며",
+  };
+  const relevantTransition = career === "career_transition" && (stage?.activityPhase === "expanding" || stage?.activityPhase === "resetting" || stage?.activityPhase === "emerging");
+  const opening = relevantTransition ? transitionOpenings[(stem ?? branch)?.theme ?? ""] ?? first.opening : first.opening;
+  const headline = `${opening} ${phase.ending}`;
   const body = `${main} ${natal} ${phase.sentence}\n\n${situation} ${caution}`;
   const sourceSignalIds = [...new Set([stem?.id,branch?.id,stage?.id,cautionSignal?.id].filter((id): id is string => Boolean(id)))];
   return { headline, body, sourceSignalIds };

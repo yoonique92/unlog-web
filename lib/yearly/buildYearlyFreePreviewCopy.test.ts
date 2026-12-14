@@ -19,7 +19,7 @@ describe("free-only preview summary",()=>{
   console.log("FREE COPY COMPARISON",JSON.stringify({before:{headline:before.headline,body:before.body,length:before.body.length},after:{...after,length:after.body.length}}));
  });
  it("varies across profiles, years and all choices; stays within the requested copy range",()=>{
-  const profiles=[input.profile,{...input.profile,birthDate:"1992-01-14"},{...input.profile,birthDate:"1994-03-15",gender:"male" as const},{...input.profile,birthDate:"2001-01-15",birthTimeUnknown:true,birthHour:12},{...input.profile,birthDate:"1985-07-06",calendarType:"lunar" as const}];
+  const profiles=[input.profile,{...input.profile,birthDate:"1991-06-22"},{...input.profile,birthDate:"1995-09-18",gender:"male" as const},{...input.profile,birthDate:"2001-01-15",birthTimeUnknown:true,birthHour:12},{...input.profile,birthDate:"1985-07-06",calendarType:"lunar" as const}];
   const headlines=new Set<string>(),bodies=new Set<string>();let count=0,min=Infinity,max=0,titleMin=Infinity,titleMax=0;
   for(const profile of profiles)for(const targetYear of [2025,2026,2027,2028,2029,2030]){
     for(let i=0;i<7;i++){
