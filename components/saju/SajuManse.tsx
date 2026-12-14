@@ -222,19 +222,19 @@ export default function SajuManse({
       <ManseInfoRow yearly={isYearly} rowId="other-sals" values={otherSals} />
       {isYearly && yearlyContext && (
         <div className="mt-4 border-t border-[#E9E5F2]/80 pt-4">
-          <p className="text-[13px] leading-[18px] font-bold text-[#5E4AA9]">
+          <p className="text-[14px] leading-[18px] font-bold text-[#5E4AA9]">
             이번 운세에서 선택한 상황
           </p>
           <dl className="mt-3 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <dt className="text-[13px] leading-[18px] font-bold text-[#30286D]"><span className="text-[12px] leading-[18px]">💖</span> 연애</dt>
+              <dt className="text-[14px] leading-[18px] font-bold text-[#30286D]"><span className="text-[13px] leading-[18px]">💖</span> 연애</dt>
               <dd className="max-w-full rounded-full border border-[#6656C9] bg-[#EEE9FF] px-3 py-1.5 text-[12px] font-bold text-[#4A3FAA]">
                 {yearlyContext.loveLabel}
               </dd>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <dt className="text-[13px] leading-[18px] font-bold text-[#30286D]">
-                <span className="text-[12px] leading-[18px]">✨</span> 일·진로
+              <dt className="text-[14px] leading-[18px] font-bold text-[#30286D]">
+                <span className="text-[13px] leading-[18px]">✨</span> 일·진로
               </dt>
               <dd className="max-w-full rounded-full border border-[#6656C9] bg-[#EEE9FF] px-3 py-1.5 text-[12px] font-bold text-[#4A3FAA]">
                 {yearlyContext.careerLabel}
