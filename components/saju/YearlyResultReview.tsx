@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { YearlyResultReviewFree, YearlyResultReviewPaid } from "../../lib/yearly/buildYearlyResultReview";
 
 function Paragraphs({ body }: { body: string }) {
-  return <div className="space-y-3 break-keep text-[17px] font-medium leading-[31.5px] text-[#30286D]">
+  return <div className="space-y-3 break-keep text-[16px] font-medium leading-[31.5px] text-[#30286D]">
     {body.split(/\n\s*\n/).filter(Boolean).map((text, index) => <p key={index}>{text}</p>)}
   </div>;
 }
