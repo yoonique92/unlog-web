@@ -35,15 +35,15 @@ const STORIES:Record<string,Story>={
  pressure:"맡은 몫과 스스로 선택할 몫을 구분하는 일이 올해 나만의 자리를 만드는 중요한 기준이 될 거예요.",
  career:{employed:"정해진 업무 안에서도 자신의 방법을 적용할 수 있는 범위가 어디까지인지 확인하는 일이 중요해질 수 있어요.",career_transition:"현재 맡은 역할보다 직접 결정할 수 있는 범위가 넓은 일에 관심이 옮겨갈 수 있어요.",freelance_self_employed:"의뢰인이 원하는 방식과 자신의 작업 방식이 만나는 지점에서 새로운 작업 기준을 찾을 수 있어요."}},
  resources:{
- headline:"새롭게 들어오는 제안 속에서 오래 이어갈 일의 조건이 선명해져요",
- intro:"올해는 어떤 활동이 실제로 시간과 비용을 들일 만한지 구체적으로 드러나는 흐름이에요. 눈앞의 제안뿐 아니라 이미 해오던 일의 쓰임을 다시 확인하면서, 오래 가져갈 활동과 잠시 시도할 활동을 구분하게 될 수 있답니다.",
+ headline:"새로운 제안 속에서 시간과 비용을 들일 만한 일을 가려내요",
+ intro:"올해는 시간이나 비용을 들여 시작한 활동에서 실제로 얻는 것이 무엇인지 돌아보게 될 수 있어요. 눈앞의 제안뿐 아니라 이미 해오던 일의 쓰임을 다시 확인하면서, 오래 가져갈 활동과 잠시 시도할 활동을 구분하게 될 수 있답니다.",
  scene:"활동을 늘리는 과정에서 시간이나 비용을 배분하는 방식에도 변화가 생길 수 있어요.",
  close:"올해 발견한 기회 중 실제로 시간과 비용을 들여 지속할 수 있는 것을 남기는 데 의미가 있어요.",
  pressure:"활동의 규모보다 감당할 수 있는 조건이 분명할 때, 새 제안도 오래 이어갈 경험이 될 수 있어요.",
  career:{freelance_self_employed:"새로운 의뢰나 작업 형태를 고려할 때 실제 투입하는 시간과 작업 조건이 이전보다 중요하게 느껴질 수 있어요.",career_transition:"새 분야의 매력뿐 아니라 기존 기술을 어느 정도 활용할 수 있는지도 새로운 일의 조건으로 떠오를 수 있어요.",homemaker:"가정에서 해오던 활동 외에도 시간을 내어 시험해 볼 만한 관심사가 생길 수 있어요."}},
  obligations:{
  headline:"맡아 온 역할이 달라지며 자신의 책임과 권한을 다시 정할 수 있어요",
- intro:"올해는 해야 할 일이 무엇인지, 어디까지 내가 맡을 일인지가 한층 뚜렷해지는 흐름이에요. 이전과 같은 방식으로 책임을 이어가기보다 맡은 역할을 정리하거나 다른 기준으로 일하게 되는 변화에 주목할 만하답니다.",
+ intro:"올해는 함께 맡는 일에서 자신의 책임과 다른 사람의 책임을 구분해야 할 일이 생길 수 있어요. 이전과 같은 방식으로 책임을 이어가기보다 맡은 역할을 정리하거나 다른 기준으로 일하게 되는 변화에 주목할 만하답니다.",
  scene:"함께하는 일에서 책임의 범위와 결정권이 서로 어긋나는 부분이 드러날 수 있어요.",
  close:"올해는 일의 양을 늘리기보다 책임과 결정권이 함께 주어지는 역할을 찾는 데 의미가 있어요.",
  pressure:"책임의 무게와 실제로 쓸 수 있는 힘을 함께 고려할 때, 앞으로의 역할도 한결 명확해질 거예요.",
@@ -70,7 +70,7 @@ const STORIES:Record<string,Story>={
  pressure:"의견을 내는 일과 그 결과를 감당하는 일이 균형을 이룰 때, 올해의 경험도 더 단단해질 거예요."},
  research:{
  headline:"익숙한 지식과 새로운 관심사가 만나 배움의 방향이 달라질 수 있어요",
- intro:"올해는 이전에 알던 내용을 다른 관점으로 바라보게 되는 흐름이에요. 관심사가 늘어나는 것 자체보다 새로운 정보가 지금까지의 경험과 연결되면서, 더 깊이 알아보고 싶은 주제가 구체적으로 드러나는 데 의미가 있답니다.",
+ intro:"올해는 이전에 배웠던 내용을 새로운 정보와 비교하며 더 깊게 이해하고 싶은 주제를 발견할 수 있어요. 관심사가 늘어나는 것 자체보다 새로운 정보가 지금까지의 경험과 연결되면서, 더 깊이 알아보고 싶은 주제가 구체적으로 드러나는 데 의미가 있답니다.",
  scene:"낯선 분야를 접하는 과정에서 지금까지 익힌 지식을 다른 방식으로 활용할 단서가 생길 수 있어요.",
  close:"새로운 것을 얼마나 많이 배우느냐보다 오래 탐구하고 싶은 주제를 발견하는 것이 올해의 의미예요.",
  pressure:"배울 것을 무작정 늘리기보다 지금까지의 경험과 연결할 때 새 관심사도 오래 남을 거예요."},
@@ -145,7 +145,7 @@ export function choosePreviewStory(e:PreviewEvidence,love:LoveSituationKey,caree
  let headline=s.headline,variant="base";
  const alternative=alternatives[id];
  if(id==="responsibility"&&e.monthTension&&e.phase==="expanding"){
-  headline="익숙한 역할에서 벗어나 쌓아온 경험을 새롭게 활용할 기회가 열려요";variant="annual-month-tension";
+  headline="쌓아온 경험을 다른 업무에 펼치며 일의 방향을 다시 찾는 한 해";variant="annual-month-tension";
  }else if(alternative&&(e.monthTension||e.phase==="resetting"||e.phase==="contracting"||!recurrence)){
   headline=alternative.headline;intro=alternative.intro;variant=e.monthTension?"annual-month-contact":!recurrence?"new-theme":"annual-phase";
  }

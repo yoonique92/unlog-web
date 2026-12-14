@@ -399,6 +399,18 @@ const MONTH_THEME_PAIR: Record<CalendarMonth,string> = {
  9:"self_direction|output",10:"expression|competing_priorities",
  11:"output|practical_management",12:"practical_management|external_opportunity"
 };
+const THEME_LEADS: Record<string,string> = {
+ self_direction:"이번 달에는 주변에서 원하는 방식과 스스로 편하게 해낼 수 있는 방식이 다를 수 있어요. 직접 선택할 수 있는 일부터 살펴볼 만합니다",
+ competing_priorities:"여러 사람의 요청과 원래 하려던 일이 같은 시간에 겹치기 쉬운 달이에요. 선택의 순서를 정해야 할 때 무엇을 먼저 끝낼지 생각해 볼 필요가 있습니다",
+ output:"생각만 해두었던 내용을 글이나 작업물로 표현하고 싶어질 수 있어요. 그동안 준비한 것을 어디까지 보여줄 수 있는지 살펴볼 만합니다",
+ expression:"이번 달에는 이전에 말하지 않았던 의견을 표현하고 싶어질 수 있어요. 전하려는 내용과 실제 상대가 받아들이는 방식의 차이에 주목해 보세요",
+ external_opportunity:"익숙한 일정 밖에 관심을 둘 만한 활동이나 제안이 눈에 들어올 수 있어요. 새로운 경험을 기존 생활에 더할 수 있는지 알아가는 달입니다",
+ practical_management:"이번 달에는 생활비와 일정처럼 미뤄둔 현실적인 일이 눈에 들어올 수 있어요. 시간이나 돈을 쓰기 전에 이미 예정된 몫도 함께 살펴야 합니다",
+ pressure:"지켜야 할 약속이나 맡은 일이 한꺼번에 늘어난다면 여유 시간이 줄어들 수 있어요. 무엇을 끝내야 하고 어디까지 감당할 수 있는지가 중요합니다",
+ structure:"이번 달에는 일을 처리하는 순서나 약속의 기준을 구체적으로 정할 필요가 생길 수 있어요. 계획과 실제 필요한 준비가 맞는지 살펴볼 만합니다",
+ exploration:"평소에는 관심만 두었던 주제를 직접 알아보고 싶은 마음이 커질 수 있어요. 익숙한 방식과 새로 접하는 방법의 차이를 경험해 볼 만합니다",
+ learning_support:"배우고 싶었던 내용이나 다른 사람의 설명에서 막혔던 부분을 이해할 단서를 얻을 수 있어요. 어떤 배움이 실제 생활에 도움이 되는지 알아가는 달입니다"
+};
 const THEME_END: Record<string,{close:string;tip:string}> = {
  self_direction:{close:"주변에서 원하는 속도에 모두 맞추기보다 스스로 결정할 수 있는 부분을 찾는 것이 이달의 의미예요",tip:"함께 정한 약속과 자신이 직접 결정할 수 있는 일을 구분해 보세요."},
  competing_priorities:{close:"모든 일을 한꺼번에 해결하기보다 지금 선택할 수 있는 일과 기다려야 할 일을 구별하면 부담을 덜 수 있습니다",tip:"겹치는 요청마다 필요한 시간과 결정할 날짜를 확인해 보세요."},
@@ -455,6 +467,7 @@ export function buildMonthlyFortuneCopies(
       `${secondCoreBridge} ${secondCore}`,
       backgroundSentence(annual, "annual", displayMonth),
     ] : [
+      THEME_LEADS[theme] ?? THEME_LEADS.structure,
       firstCore,
       `동시에 ${secondCore}`,
       generalBackground(annual, "annual"),
