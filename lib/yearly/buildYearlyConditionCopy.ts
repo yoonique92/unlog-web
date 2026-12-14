@@ -26,7 +26,7 @@ export function buildYearlyConditionCopy(
   const firstParagraph = [combination.core, phase?.text]
     .filter((text): text is string => Boolean(text))
     .join(" ");
-  const secondParagraph = [phase?.detail, caution?.text]
+  const secondParagraph = [caution?.text, phase?.detail]
     .filter((text): text is string => Boolean(text))
     .join(" ");
   const body = [firstParagraph, secondParagraph].filter(Boolean).join("\n\n");

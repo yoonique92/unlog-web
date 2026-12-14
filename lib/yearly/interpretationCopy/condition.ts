@@ -19,19 +19,19 @@ export const CONDITION_COMBINATION_RULES: readonly ConditionCombinationRule[] = 
     id: "stability-resetting",
     matches: (kinds, phase) => kinds.has("stability") && phase === "resetting",
     headline: "몰입과 휴식 사이에 필요한 경계",
-    core: "올해는 평소 생활 리듬을 지키고 싶지만, 밖에서 들어오는 요구에도 빠르게 대응해야 하는 상황이 함께 생길 수 있어요.",
+    core: "올해는 평소 쉬던 시간에 새 일정이나 부탁이 들어오면서 집중할 시간과 휴식 시간이 달라질 수 있어요.",
   },
   {
     id: "momentum-expanding",
     matches: (kinds, phase) => kinds.has("momentum") && phase === "expanding",
     headline: "새 활동을 더해도 생활 리듬은 그대로",
-    core: "외부 일정이나 관심사가 늘어나기 쉬우므로, 새 활동을 시작할 때 기존 생활에서 줄일 시간도 함께 정해야 해요.",
+    core: "올해는 외출이나 새로운 활동이 늘어날 때 평소의 수면과 식사 시간이 밀리기 쉬워요. 활동을 더하는 만큼 비워둘 시간도 함께 살펴야 합니다.",
   },
   {
     id: "momentum-peaking",
     matches: (kinds, phase) => kinds.has("momentum") && phase === "peaking",
     headline: "가장 중요한 일에 집중력을 남겨두기",
-    core: "활동량이 많아질수록 모든 일에 같은 힘을 쓰기보다, 꼭 끝내야 할 일에 집중 시간을 먼저 배정하는 편이 좋습니다.",
+    core: "해야 할 일이 한꺼번에 늘어날수록 중요한 일에 집중할 시간과 쉬는 시간을 구분하는 것이 올해의 생활 관리에 중요해요.",
   },
   {
     id: "stability-stabilizing",

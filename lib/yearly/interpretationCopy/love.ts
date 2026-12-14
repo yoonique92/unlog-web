@@ -126,12 +126,12 @@ export const LOVE_CONTEXT_COPY_REGISTRY = {
 } as const satisfies Record<LoveSituationKey, LoveContextCopyMetadata>;
 
 const LOVE_PHASE_COPY: Record<YearlyActivityPhase, string> = {
-  emerging: "관계를 바로 정의하려 하지 말고, 부담 없는 연락이나 짧은 대화부터 시작하는 편이 좋습니다.",
-  expanding: "평소와 다른 데이트나 대화 주제를 시도하면 서로를 새롭게 이해하는 계기가 될 수 있어요.",
-  peaking: "여러 사람의 반응을 모두 신경 쓰기보다, 지금 소중한 관계에 시간과 표현을 집중하는 편이 낫습니다.",
-  stabilizing: "약속을 지키고 꾸준히 안부를 묻는 작은 행동이 말보다 신뢰를 잘 보여줄 거예요.",
-  contracting: "관계 때문에 지친다면 연락을 억지로 이어가기보다, 혼자 쉬고 생각할 시간을 충분히 가져도 좋습니다.",
-  resetting: "이럴 때는 누가 맞는지 가리기보다 각자 중요하게 여기는 부분과 맡을 몫을 구체적으로 말하는 쪽이 대화를 풀어가기 좋습니다.",
+  emerging: "올해는 관계에서 먼저 다가가거나 대화를 시작하는 작은 시도가 의미를 갖습니다.",
+  expanding: "올해는 평소와 다른 활동이나 대화에서 상대를 새롭게 알아갈 기회가 늘어날 수 있어요.",
+  peaking: "올해는 사람에게 마음을 쓰는 일이 늘어날 수 있지만, 모든 반응에 같은 관심을 기울일 필요는 없습니다.",
+  stabilizing: "올해는 연락이나 약속을 꾸준히 이어갈 때 서로를 얼마나 편하게 느끼는지 알아가기 좋아요.",
+  contracting: "올해는 만남의 횟수보다 함께 시간을 보낸 뒤 어떤 마음이 남는지가 중요해질 수 있습니다.",
+  resetting: "올해는 이전에 편했던 관계의 거리나 표현 방식도 다시 맞춰야 할 상황이 생길 수 있어요.",
 };
 
 export function selectLoveHeadline(
@@ -165,11 +165,11 @@ export function selectLoveBody(
     ? "감정이나 책임을 혼자 떠안지 말고, 상대가 맡을 부분과 내가 원하는 부분을 구체적인 말로 나누는 편이 좋습니다."
     : null;
 
-  const firstParagraph = [first, phase].filter((item): item is string => Boolean(item)).join(" ");
+  const firstParagraph = [phase, first].filter((item): item is string => Boolean(item)).join(" ");
   const detailBody = phaseSignal?.activityPhase === "expanding"
     ? metadata.expandingDetailBody ?? metadata.detailBody
     : metadata.detailBody;
-  const secondParagraph = [detailBody, caution]
+  const secondParagraph = [caution, detailBody]
     .filter((item): item is string => Boolean(item))
     .join(" ");
 

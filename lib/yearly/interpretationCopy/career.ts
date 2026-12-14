@@ -134,12 +134,12 @@ export const CAREER_CONTEXT_COPY_REGISTRY = {
 } as const satisfies Record<CareerSituationKey, CareerContextCopyMetadata>;
 
 const CAREER_PHASE_COPY: Record<YearlyActivityPhase, string> = {
-  emerging: "처음부터 완성된 답을 내기보다 작은 과제나 단기 경험으로 적성을 확인하는 편이 좋습니다.",
-  expanding: "평소 맡지 않던 업무를 해보거나 다른 팀과 함께 일하면 내가 잘할 수 있는 역할의 폭이 넓어질 거예요.",
-  peaking: "성과를 내야 할 과제가 겹친다면 가장 중요한 한두 가지부터 끝내는 쪽이 유리합니다.",
-  stabilizing: "누가 보아도 반복 가능한 업무 방식과 책임 범위를 만들어두면 신뢰를 쌓기 좋아요.",
-  contracting: "효과가 낮은 일은 덜어내고, 지금 성과를 내야 하는 역할에 시간을 집중하는 편이 낫습니다.",
-  resetting: "기존 방식을 그대로 밀어가기보다, 계속 맡을 일과 새로 도전할 일을 구체적으로 나눠보세요.",
+  emerging: "올해는 처음부터 진로를 확정하기보다 작은 과제나 경험을 통해 맡고 싶은 일을 구체화하는 시기예요.",
+  expanding: "올해는 익숙한 활동 밖에서 자신의 능력을 시험할 기회가 늘어날 수 있습니다. 다른 방식의 과제를 직접 경험하면 지금까지 몰랐던 강점도 발견할 수 있어요.",
+  peaking: "올해는 결과를 내고 싶은 일이 겹칠 수 있어요. 여러 목표에 시간을 똑같이 나누기보다 중요한 과제에서 자신의 능력을 보여주는 것이 의미 있습니다.",
+  stabilizing: "올해는 새로운 목표를 늘리기보다 이미 익힌 방법으로 꾸준히 결과를 내면서 자신의 강점을 확인하는 데 의미가 있어요.",
+  contracting: "올해는 시간에 비해 얻는 것이 적었던 활동이 눈에 들어올 수 있습니다. 앞으로 가져갈 경험과 그만해도 될 일을 구분하는 시기예요.",
+  resetting: "올해는 익숙한 활동 방식과 새롭게 맡을 일이 맞지 않는 부분을 발견할 수 있습니다.",
 };
 
 export function selectCareerHeadline(
@@ -168,18 +168,18 @@ export function selectCareerBody(
     : metadata.baseBody;
   const phase = phaseSignal?.activityPhase
     ? phaseSignal.activityPhase === "resetting"
-      ? metadata.resettingGuidance
+      ? `${CAREER_PHASE_COPY.resetting} ${metadata.resettingGuidance}`
       : CAREER_PHASE_COPY[phaseSignal.activityPhase]
     : null;
   const caution = cautionSignal && phaseSignal?.activityPhase !== "resetting"
     ? "업무나 준비가 겹칠 때는 속도를 올리기보다, 함께 일하는 사람과 마감 순서와 기대 결과를 먼저 합의하는 게 낫습니다."
     : null;
 
-  const firstParagraph = [first, phase].filter((item): item is string => Boolean(item)).join(" ");
+  const firstParagraph = [phase, first].filter((item): item is string => Boolean(item)).join(" ");
   const detailBody = phaseSignal?.activityPhase === "expanding"
     ? metadata.expandingDetailBody ?? metadata.detailBody
     : metadata.detailBody;
-  const secondParagraph = [detailBody, caution]
+  const secondParagraph = [caution, detailBody]
     .filter((item): item is string => Boolean(item))
     .join(" ");
 
