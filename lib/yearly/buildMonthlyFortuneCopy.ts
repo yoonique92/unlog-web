@@ -45,7 +45,7 @@ const HEADLINE_BY_CORE_PAIR: Record<string, string> = {
   "pressure|learning_support": "휴식 중에 생긴 새로운 관심사",
   "learning_support|exploration": "익숙한 방식 옆에 더해보는 배움",
   "exploration|self_direction": "새 경험을 즐기되 혼자만의 시간도",
-  "competing_priorities|expression": "참고 넘겼던 말, 차분히 꺼내보세요",
+  "competing_priorities|expression": "참고 넘겼던 말을 나눌 기회",
   "self_direction|output": "마지막 손질에 마음이 가는 이유",
   "expression|competing_priorities": "전하고 싶은 말과 상대의 반응 사이",
   "output|practical_management": "사람들과의 약속에 내 시간도 남겨두기",
@@ -61,7 +61,7 @@ const HEADLINE_ACTION: Record<string, string> = {
   practical_management: "챙겨야 할 일이 많을수록 순서부터",
   pressure: "약속을 지키면서도 쉬어갈 여유",
   structure: "변수에 맞춰 계획을 다시 정리",
-  exploration: "새로운 관심사를 살펴보세요",
+  exploration: "새로운 관심사에 눈길이 가는 때",
   learning_support: "지금 궁금한 것부터 배워보기",
 };
 
@@ -334,7 +334,7 @@ const HEADLINE_CONNECTION: Record<string, string[]> = {
   competing_priorities: ["우선순위가 다른 사람과 조율하는 선택", "여러 선택지, 함께 따져볼 조건"],
   output: ["함께 다듬고 나누는 결과물", "결과를 보여주고 의견을 구하기"],
   expression: ["서로의 생각을 주고받는 대화", "표현을 나누면 보이는 다른 관점"],
-  external_opportunity: ["새로운 제안은 함께 검토해도 좋아요", "낯선 기회에 의견을 더하는 과정"],
+  external_opportunity: ["새 제안을 함께 검토하는 과정", "낯선 기회에 의견을 더하는 과정"],
   practical_management: ["현실적인 조건부터 함께 맞추기", "시간과 비용에 관한 공동의 기준"],
   pressure: ["부담은 나누고 쉴 여유는 남기기", "혼자 떠안지 않아도 될 몫"],
   structure: ["서로 맞춰가는 일정과 약속", "각자의 계획을 한자리에 놓고"],
@@ -348,7 +348,7 @@ const HEADLINE_ANNUAL_TENSION: Record<string, string[]> = {
   expression: ["달라진 상황에 맞춰 표현을 고르기", "계획이 어긋날 때 필요한 대화"],
   external_opportunity: ["새 제안과 기존 일정 사이에서", "예정에 없던 기회의 조건부터"],
   practical_management: ["변수가 생길수록 시간과 비용부터", "달라진 조건에 맞는 현실적인 관리"],
-  pressure: ["예상 밖의 부담, 무리하지 않는 선택", "추가된 일정에는 여유를 확보하세요"],
+  pressure: ["예상 밖의 부담, 무리하지 않는 선택", "추가 일정과 휴식 사이의 선택"],
   structure: ["계획과 약속을 새로 맞춰야 할 때", "예정이 바뀌면 순서도 다시 정리"],
   exploration: ["새 관심사에 흔들리는 기존 계획", "관심은 넓히되 일정은 조정하기"],
   learning_support: ["배움과 기존 일정의 균형", "새로 배우고 싶은 것의 우선순위"],
@@ -356,14 +356,14 @@ const HEADLINE_ANNUAL_TENSION: Record<string, string[]> = {
 const HEADLINE_DAEUN_TENSION: Record<string, string[]> = {
   self_direction: ["내 방식과 늘어나는 부담 사이", "혼자 감당할 수 있는 범위부터"],
   competing_priorities: ["두 가지 책임을 모두 떠안지 않기", "겹친 선택에 필요한 부담 조절"],
-  output: ["완성도를 높이되 무리하지 않는 마무리", "결과에 대한 부담을 덜어보세요"],
+  output: ["완성도를 높이되 무리하지 않는 마무리", "결과에 대한 부담과 마무리"],
   expression: ["부담이 쌓일수록 솔직한 표현이 필요해요", "말하지 못한 마음과 책임의 무게"],
   external_opportunity: ["새 제안의 부담까지 함께 따져보기", "기회를 고를 때 감당할 몫도 살피기"],
   practical_management: ["관리할 일이 쌓이면 비용과 시간부터", "부담이 커지기 전 현실적인 범위 설정"],
   pressure: ["책임의 무게를 덜어낼 여유", "무리해서 모든 약속을 지킬 필요는 없어요"],
   structure: ["늘어난 책임에 맞춰 약속 재조정", "지킬 계획과 덜어낼 일 나누기"],
   exploration: ["관심사를 넓히되 부담은 줄이기", "새 경험을 감당할 여유가 있는지"],
-  learning_support: ["배움에 욕심내기보다 꾸준할 분량", "익힐 것과 쉴 시간을 함께 챙기세요"],
+  learning_support: ["배움에 욕심내기보다 꾸준할 분량", "배움 사이에 남겨둘 휴식 시간"],
 };
 
 function buildHeadline(selected: MonthlyCompositeSignal[], used: Set<string>) {
@@ -388,6 +388,41 @@ function buildHeadline(selected: MonthlyCompositeSignal[], used: Set<string>) {
   return chosen;
 }
 
+
+// Reading Policy V1: a calendar number is not evidence of a life event.
+// Retain the previously authored month scenes when both selected themes match.
+const MONTH_THEME_PAIR: Record<CalendarMonth,string> = {
+ 1:"output|self_direction",2:"practical_management|structure",
+ 3:"external_opportunity|pressure",4:"structure|competing_priorities",
+ 5:"pressure|learning_support",6:"learning_support|exploration",
+ 7:"exploration|self_direction",8:"competing_priorities|expression",
+ 9:"self_direction|output",10:"expression|competing_priorities",
+ 11:"output|practical_management",12:"practical_management|external_opportunity"
+};
+const THEME_END: Record<string,{close:string;tip:string}> = {
+ self_direction:{close:"주변에서 원하는 속도에 모두 맞추기보다 스스로 결정할 수 있는 부분을 찾는 것이 이달의 의미예요",tip:"함께 정한 약속과 자신이 직접 결정할 수 있는 일을 구분해 보세요."},
+ competing_priorities:{close:"모든 일을 한꺼번에 해결하기보다 지금 선택할 수 있는 일과 기다려야 할 일을 구별하면 부담을 덜 수 있습니다",tip:"겹치는 요청마다 필요한 시간과 결정할 날짜를 확인해 보세요."},
+ output:{close:"완벽한 결과만 기다리기보다 이미 완성한 부분을 확인하고 다음에 손볼 부분을 찾는 데 의미가 있어요",tip:"지금 보여줄 수 있는 부분과 더 다듬을 부분을 나누어 보세요."},
+ expression:{close:"말을 많이 하는 것보다 전하고 싶은 내용을 상대가 이해할 수 있게 설명하는 과정이 중요합니다",tip:"의견을 전할 때 구체적인 상황과 바라는 점을 함께 설명해 보세요."},
+ external_opportunity:{close:"낯선 경험을 모두 이어갈 필요는 없지만 실제로 경험해 본 뒤에도 관심이 남는다면 다음 선택에 참고할 수 있어요",tip:"새 활동을 고려한다면 직접 경험할 수 있는 작은 범위부터 살펴보세요."},
+ practical_management:{close:"필요한 돈과 시간을 구체적으로 확인하면 기존 생활을 지키면서 새로운 선택을 검토할 수 있습니다",tip:"새로 지출할 비용은 이미 예정된 생활비와 함께 비교해 보세요."},
+ pressure:{close:"맡은 일을 지키는 것과 쉴 시간을 남기는 일이 서로 충돌하지 않도록 계획하는 것이 중요해요",tip:"새 부탁을 받으면 기존 일정과 준비 시간까지 확인한 뒤 답하세요."},
+ structure:{close:"정해 둔 순서에 얽매이기보다 실제로 지킬 수 있는 일정으로 바꾸는 경험이 이후에도 도움이 됩니다",tip:"바뀐 일정은 필요한 준비와 마감 순서까지 함께 확인해 보세요."},
+ exploration:{close:"새로운 관심을 모두 오래 이어갈 필요는 없어요. 직접 경험한 뒤에도 더 알고 싶은 주제가 무엇인지 발견하는 데 의미가 있습니다",tip:"관심 있는 활동 한 가지를 짧게 경험한 뒤 더 알아보고 싶은 점을 기록하세요."},
+ learning_support:{close:"배운 내용을 다시 설명하거나 다른 상황에서도 써볼 수 있다면 이달에 얻은 경험을 오래 활용할 수 있어요",tip:"새로 익힌 방법을 다른 작은 예제에 적용해 보세요."}
+};
+function generalRelation(signal:MonthlyCompositeSignal|undefined){
+ if(!signal)return "익숙한 관계나 생활에서 실제로 달라진 부분이 있는지 살펴보면 좋습니다";
+ return signal.kind==="connection"?"함께하는 사람에게서 다른 방법을 듣거나 이미 알고 있던 방식을 다시 활용할 기회가 생길 수 있어요":signal.kind==="tension"?"평소 지켜온 약속과 새롭게 필요한 일이 맞지 않는다면 어느 쪽을 먼저 챙길지 의논할 필요가 있습니다":signal.kind==="adjustment"?"이미 정한 일정이나 역할도 실제 상황에 맞춰 다시 조정해야 할 수 있어요":"같은 불편이 반복된다면 상대의 의도를 단정하기보다 어떤 부분에서 기대가 달랐는지 확인해 보세요";
+}
+function generalBackground(signal:MonthlyCompositeSignal|undefined,layer:"annual"|"daeun"){
+ if(!signal)return layer==="annual"?"한 달의 경험만으로 올해의 계획 전체를 바꿀 필요는 없습니다":"당장 필요한 선택과 앞으로도 지속할 선택을 구분해 보세요";
+ const desc=layer==="annual"?ANNUAL_DESCRIPTION:DAEUN_DESCRIPTION;
+ if(desc[signal.theme]&&!signal.evidence.some(e=>e.source==="canonical_relation"))return desc[signal.theme];
+ const subject=layer==="annual"?"올해 이어온 활동과 이번 달의 선택이":"오래 지켜온 생활 방식과 이번 달의 일정이";
+ return signal.kind==="connection"?subject+" 서로 잘 맞는 부분에서는 전에 익힌 방법도 활용할 수 있습니다":signal.kind==="tension"?subject+" 서로 다른 요구를 할 때는 어느 쪽에 시간을 쓸지 구분해야 할 수 있어요":signal.kind==="adjustment"?subject+" 처음 생각한 순서와 다르게 이어질 수 있으니 실제 조건부터 확인해 보세요":subject+" 겹치면서 불편이 반복된다면 같은 부담을 계속 감당할 수 있는지 돌아볼 필요가 있습니다";
+}
+
 function withPeriod(sentence: string) {
   return /[.!?]$/.test(sentence) ? sentence : `${sentence}.`;
 }
@@ -410,17 +445,25 @@ export function buildMonthlyFortuneCopies(
       ?? CORE_DESCRIPTION[core[1]?.theme]
       ?? "동시에 주변 상황과 약속을 함께 고려해야 할 수 있습니다";
     const [firstCoreBridge, secondCoreBridge] = MONTH_CORE_BRIDGES[displayMonth];
-    const firstParagraph = [
+    const theme = core[0]?.theme ?? "structure";
+    const pair = `${theme}|${core[1]?.theme ?? ""}`;
+    const monthScene = pair === MONTH_THEME_PAIR[displayMonth];
+    const ending = THEME_END[theme] ?? THEME_END.structure;
+    const firstParagraph = (monthScene ? [
       MONTH_LEADS[displayMonth],
       `${firstCoreBridge} ${firstCore}`,
       `${secondCoreBridge} ${secondCore}`,
       backgroundSentence(annual, "annual", displayMonth),
-    ].map(withPeriod).join(" ");
+    ] : [
+      firstCore,
+      `동시에 ${secondCore}`,
+      generalBackground(annual, "annual"),
+    ]).map(withPeriod).join(" ");
     const secondParagraphSentences = [
-      relationSentence(natal, displayMonth),
-      backgroundSentence(daeun, "daeun", displayMonth),
+      monthScene ? relationSentence(natal, displayMonth) : generalRelation(natal),
+      monthScene ? backgroundSentence(daeun, "daeun", displayMonth) : generalBackground(daeun, "daeun"),
       multiLayerSentence(multi),
-      MONTH_CLOSINGS[displayMonth],
+      monthScene ? MONTH_CLOSINGS[displayMonth] : ending.close,
     ].filter((sentence): sentence is string => Boolean(sentence));
 
     return {
@@ -428,7 +471,7 @@ export function buildMonthlyFortuneCopies(
       displayMonth,
       headline: buildHeadline(selected, usedHeadlines),
       body: `${firstParagraph}\n\n${secondParagraphSentences.map(withPeriod).join(" ")}`,
-      tip: MONTH_TIPS[displayMonth],
+      tip: monthScene ? MONTH_TIPS[displayMonth] : ending.tip,
       sourceSignalIds: [...new Set(selected.map(({ id }) => id))],
     };
   });
