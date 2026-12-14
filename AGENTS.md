@@ -72,3 +72,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 특정 기기에서 보고된 문제는 운로그 전체 반응형 시스템에서 드러난 증상으로 취급한다.
 기기별 예외를 추가하지 말고 공통 구조와 공통 규칙의 원인을 해결한다. 단, 이미 의도적으로 분리된 PC/모바일 디자인과 기능 의도는 보존한다.
+
+## 9. 사주 풀이 공통 정책 (사용자 승인 고정)
+
+- 모든 기존·신규 풀이 작성 전 `lib/fortuneCopy/voicePolicy.ts`, `lib/fortuneCopy/readingPolicy.ts`, `docs/unlog-reading-policy-v1.md`를 읽는다. Voice Policy는 문체의 최상위 기준, Reading Policy V1은 근거·구성·품질 기준이다.
+- 사용자 명시 승인 없이 정책, 잠금 테스트, 검증 조건을 변경하거나 우회·별도 정책으로 대체하지 않는다. 승인과 변경 버전을 기록한다.
+- 계산·Facts·Signals·score·seed·category selection·canonical 정책을 보존하고 copy 원문에서 수정한다. 런타임 문자열 치환이나 검수에 의한 결과 차단 금지.
+- 실제 생성 원문과 근거를 검수하고, 자동 테스트 및 실제 테스트 배포 검증 결과를 분리해 보고한다. 미구현 및 검수 한계는 명시한다.

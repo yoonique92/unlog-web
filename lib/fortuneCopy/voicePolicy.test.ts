@@ -119,3 +119,8 @@ describe("fortune voice validation guardrails", () => {
     ).toEqual(["일정을 먼저 살펴보면 좋아요."]);
   });
 });
+
+it("rejects newly excluded speculative endings without rejecting ordinary possibility",()=>{
+ for(const phrase of ["그럴 수 있겠네요.","좋겠네요.","중요해지겠죠","그런 것 같네요."])expect(validateFortuneVoice(phrase,{contentKind:"yearly_section"}).map(x=>x.code)).toContain("speculative_ending");
+ expect(validateFortuneVoice("새로운 활동을 알아볼 수 있어요.",{contentKind:"yearly_section"})).toEqual([]);
+});

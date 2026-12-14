@@ -12,7 +12,8 @@ export type FortuneVoiceIssueCode =
   | "deterministic_event"
   | "duplicate_sentence"
   | "connective_goyo"
-  | "monthly_headline_tone";
+  | "monthly_headline_tone"
+  | "speculative_ending";
 
 export type FortuneVoiceIssue = {
   readonly code: FortuneVoiceIssueCode;
@@ -152,6 +153,8 @@ export function validateFortuneVoice(
     });
   }
 
+  const speculative = sentences.find(sentence => UNLOG_FORTUNE_VOICE_POLICY.excludedSpeculativeEndings.test(sentence));
+  if (speculative) issues.push({ code: "speculative_ending", message: "혼잣말처럼 들리는 추측형 종결을 사용하지 않습니다.", excerpt: speculative });
   return issues;
 }
 
