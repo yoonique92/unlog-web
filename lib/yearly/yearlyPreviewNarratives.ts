@@ -127,6 +127,28 @@ export function choosePreviewStory(e:PreviewEvidence,love:LoveSituationKey,caree
  }else if(id==="craft"&&!recurrence){
   intro="올해는 아직 익숙하지 않은 일도 직접 만들어 보면서 자신의 능력을 확인하는 흐름이에요. 완성된 결과를 처음부터 기대하기보다, 실제로 해본 경험이 다른 활동으로 이어질 가능성에 주목할 만하답니다.";
  }
+ // These are alternative complete opening paragraphs, not inserted personality facts.
+ const alternatives:Partial<Record<string,{headline:string;intro:string}>>={
+  responsibility:{headline:"새로운 역할을 맡는 과정에서 그동안의 경험이 다시 힘을 발휘해요",intro:"올해는 이미 익혀 온 일을 다른 책임에 연결해 볼 여지가 있어요. 이전과 같은 역할을 반복하기보다, 경험을 활용하면서 실제로 맡게 되는 일이 어떻게 달라지는지 알아가는 흐름이랍니다."},
+  craft:{headline:"관심만 두었던 일을 직접 만들며 내 능력의 새로운 쓰임을 발견해요",intro:"올해는 아직 익숙하지 않은 일도 직접 만들어 보면서 자신의 능력을 확인하는 흐름이에요. 완성된 결과를 처음부터 기대하기보다, 실제로 해본 경험이 다른 활동으로 이어질 가능성에 주목할 만하답니다."},
+  learning_apply:{headline:"새로 익힌 지식을 직접 써 보며 앞으로 집중할 분야가 또렷해져요",intro:"올해는 익숙한 지식에 머물기보다 아직 경험하지 못한 분야를 직접 알아볼 여지가 커져요. 새로 익힌 내용을 작은 작업에 사용해 보면 어떤 배움이 자신의 활동과 맞닿는지 선명해질 수 있답니다."},
+  autonomy:{headline:"기존 역할과 나만의 방식이 부딪히면서 새로운 일의 기준이 생겨요",intro:"올해는 이전부터 맡아 온 역할과 자신이 직접 선택하고 싶은 방식이 맞지 않는 부분이 드러날 수 있어요. 그 차이가 커질수록 정해진 기준 안에서 어디까지 자신의 판단을 발휘할지 생각하게 되는 흐름이랍니다."},
+  resources:{headline:"이미 해오던 활동의 쓰임을 다시 발견하며 오래갈 기회를 가려내요",intro:"올해는 기존에 시간과 노력을 들여 온 일의 실제 쓰임을 다시 확인하는 흐름이에요. 새로운 제안이 들어와도 무조건 활동을 넓히기보다는, 이미 익숙한 일을 다른 조건에서 활용할 여지에 주목할 만하답니다."},
+  obligations:{headline:"익숙한 책임이 재편되면서 앞으로 맡을 역할의 기준이 달라져요",intro:"올해는 이미 맡고 있던 일이 그대로 이어지기보다 책임을 나누는 방식에 변화가 나타날 여지가 있어요. 예전에는 자연스럽게 맡았던 일이라도 실제 결정할 수 있는 범위가 어디까지인지 다시 보게 된답니다."},
+  preparation:{headline:"이미 쌓은 지식을 다듬으며 앞으로 맡을 역할에 한 걸음 가까워져요",intro:"올해는 새로운 준비를 늘리기보다 이미 배워 온 것을 실제 역할과 연결하는 데 의미가 있어요. 자신이 익힌 내용 중 어떤 것이 앞으로 맡을 일에 쓰이는지 알아가는 과정이 배움의 방향을 정해줄 수 있답니다."},
+  sharing:{headline:"함께해 온 일의 역할과 보상을 다시 살피며 내 몫을 분명히 해요",intro:"올해는 사람들과 이미 함께해 온 활동에서 각자 맡는 일과 얻는 결과의 관계가 더 뚜렷해질 수 있어요. 익숙한 협업이라도 시간이나 자원을 나누는 방식이 달라지는 부분에 주목할 만하답니다."},
+  expression:{headline:"새로운 사람과 의견을 나누며 내 생각을 실제 결과로 발전시켜요",intro:"올해는 혼자서 구상하던 것을 다른 사람에게 보여주고 의견을 주고받을 여지가 커져요. 서로 다른 관점이 만났을 때 기존에 생각했던 방법과는 다른 결과물이 만들어질 가능성에 주목할 만하답니다."},
+  research:{headline:"이미 배워 온 지식을 한곳에 모으며 깊이 탐구할 주제를 발견해요",intro:"올해는 새 관심사를 계속 늘리기보다 이미 익혀 온 내용을 깊이 들여다보게 되는 흐름이에요. 예전에는 흩어져 있던 지식이 하나의 주제로 모이면서, 앞으로 더 집중하고 싶은 배움이 뚜렷해질 수 있답니다."},
+  independence:{headline:"익숙한 사람들과 함께하더라도 자신의 역할이 새롭게 드러나요",intro:"올해는 이미 함께해 온 사람들과 같은 목표를 향해 움직이더라도 각자의 방식에 차이가 나타날 수 있어요. 이전처럼 주변에 맞추기보다 자신이 직접 맡을 수 있는 일을 발견하는 과정이 의미 있답니다."},
+  result_support:{headline:"해오던 일에 배움을 더하며 새로운 활용 방법을 발견할 수 있어요",intro:"올해는 지금까지 익혀 온 기술이나 지식을 다른 방식으로 활용하는 데 의미가 있어요. 새로운 정보를 찾아보는 과정에서 이미 해오던 활동의 쓰임을 넓힐 단서가 드러날 수 있답니다."}
+ };
+ let headline=s.headline,variant="base";
+ const alternative=alternatives[id];
+ if(id==="responsibility"&&e.monthTension&&e.phase==="expanding"){
+  headline="익숙한 역할에서 벗어나 쌓아온 경험을 새롭게 활용할 기회가 열려요";variant="annual-month-tension";
+ }else if(alternative&&(e.monthTension||e.phase==="resetting"||e.phase==="contracting"||!recurrence)){
+  headline=alternative.headline;intro=alternative.intro;variant=e.monthTension?"annual-month-contact":!recurrence?"new-theme":"annual-phase";
+ }
  const close=pressured?s.pressure:s.close;
- return {headline:s.headline,body:intro+"\n\n"+scene+" "+close,decision:{story:id,primary,secondary,recurrence,workRelevant,context,pressured,monthTension:e.monthTension,dayTension:e.dayTension,dayConnection:e.dayConnection,phase:e.phase}};
+ return {headline,body:intro+"\n\n"+scene+" "+close,decision:{story:id,variant,primary,secondary,recurrence,workRelevant,context,pressured,monthTension:e.monthTension,dayTension:e.dayTension,dayConnection:e.dayConnection,phase:e.phase}};
 }
