@@ -12,7 +12,7 @@ describe("existing yearly result review adapter", () => {
   });
   it("keeps six ordered slots but never invents missing sections", () => {
     const result = buildYearlyResultReviewPaid(input);
-    expect(result.sections.map(s => s.label)).toEqual(["연애운","금전운","직업운","건강운","대인운","학업운"]);
+    expect(result.sections.map(s => s.label)).toEqual(["애정운","금전운","직업운","건강운","대인운","학업운"]);
     expect(result.sections.filter(s => s.copy).length).toBe(4);
     expect(result.sections.slice(4).every(s => s.copy === null)).toBe(true);
     expect(result.sections.slice(0,4).every(s => (s.copy?.sourceSignalIds.length ?? 0) > 0)).toBe(true);

@@ -3,6 +3,7 @@
 import { buildYearlyCalculationSnapshot } from "./buildYearlyCalculationSnapshot";
 import { buildYearlyInterpretationFacts } from "./buildYearlyInterpretationFacts";
 import { buildYearlyInterpretationSignals } from "./buildYearlyInterpretationSignals";
+import { refineYearlyReviewHeadline } from "./yearlyReviewHeadlines";
 import { buildYearlyFreePreviewCopy } from "./buildYearlyFreePreviewCopy";
 import { buildYearlyLoveCopy } from "./buildYearlyLoveCopy";
 import { buildYearlyCareerCopy } from "./buildYearlyCareerCopy";
@@ -45,10 +46,10 @@ export function buildYearlyResultReviewPaid(input: YearlyResultReviewInput) {
   return {
     year: targetYear,
     sections: [
-      { key: "love", label: "연애운", copy: buildYearlyLoveCopy({ signals: s.love, love }) },
-      { key: "money", label: "금전운", copy: buildYearlyMoneyCopy(s.money) },
-      { key: "career", label: "직업운", copy: buildYearlyCareerCopy({ signals: s.career, career }) },
-      { key: "condition", label: "건강운", copy: buildYearlyConditionCopy(s.condition) },
+      { key: "love", label: "애정운", copy: refineYearlyReviewHeadline(buildYearlyLoveCopy({ signals: s.love, love })) },
+      { key: "money", label: "금전운", copy: refineYearlyReviewHeadline(buildYearlyMoneyCopy(s.money)) },
+      { key: "career", label: "직업운", copy: refineYearlyReviewHeadline(buildYearlyCareerCopy({ signals: s.career, career })) },
+      { key: "condition", label: "건강운", copy: refineYearlyReviewHeadline(buildYearlyConditionCopy(s.condition)) },
       { key: "social", label: "대인운", copy: null },
       { key: "study", label: "학업운", copy: null },
     ],

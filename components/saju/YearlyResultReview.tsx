@@ -17,7 +17,7 @@ function Advice({ tip }: { tip: string }) {
 export function YearlyReviewFreeCard({ data }: { data: YearlyResultReviewFree }) {
   return <section data-testid="yearly-review-free" className="mt-6 rounded-[22px] border border-white/80 bg-white/75 px-5 py-5 shadow-[0_8px_24px_rgba(76,119,163,0.08)] backdrop-blur-[3px]">
     <p className="text-[16px] font-bold text-[#6656C9]">✦ {data.year}년 미리보기</p>
-    <h2 className="mt-3 break-keep text-[21px] font-extrabold leading-[1.45] tracking-[-0.025em] text-[#6656C9]">{data.headline}</h2>
+    <h2 className="mt-3 break-keep text-[20px] font-extrabold leading-[30.45px] tracking-[-0.525px] text-[#6656C9]">{data.headline}</h2>
     <div className="mt-3"><Paragraphs body={data.body} /></div>
     <p className="mt-4 text-[11px] leading-5 text-[#817A92]">TEST · 기존 연간 해석 V1. 종합 원국·상황 기반 요약은 추가 개발 대상이에요.</p>
   </section>;
@@ -30,7 +30,7 @@ export function YearlyReviewPaidCards({ data }: { data: YearlyResultReviewPaid }
       <p className="mt-2 break-keep text-[12px] leading-5 text-[#817A92]">TEST · 기존 해석 엔진의 4개 분야와 월별 운세를 검수하는 화면이에요. 대인운·독립 학업운은 아직 미구현이에요.</p>
       <div className="mt-4 space-y-4">
         {data.sections.map(({ key, label, copy }) => <article key={key} data-testid={`yearly-review-section-${key}`} className="rounded-[22px] border border-white/80 bg-white/80 px-5 py-5 shadow-[0_8px_24px_rgba(76,119,163,0.08)]">
-          <h3 className="text-[18px] font-bold text-[#6656C9]">{label}</h3>
+          <h3 className="text-[16px] leading-[27px] font-bold text-[#6656C9]">{label}</h3>
           {copy ? <>
             <h4 className="mt-2 break-keep text-[19px] font-extrabold leading-snug text-[#30286D]">{copy.headline}</h4>
             <div className="mt-3"><Paragraphs body={copy.body} /></div>
