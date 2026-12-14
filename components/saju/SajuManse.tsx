@@ -139,7 +139,7 @@ export default function SajuManse({
           >
             {user.name}
           </h2>
-          <p className={`mt-[2px] font-medium text-[#817A92] ${isYearly ? "break-keep text-[13px] leading-[22.5px] tracking-[-0.525px]" : "whitespace-nowrap text-[11px] tracking-[-0.035em]"}`}>
+          <p className={`mt-[2px] font-medium text-[#817A92] ${isYearly ? "break-keep text-[12px] leading-[22.5px] tracking-[-0.525px]" : "whitespace-nowrap text-[11px] tracking-[-0.035em]"}`}>
             {birthSummary}
           </p>
         </>
@@ -297,18 +297,12 @@ function PillarCharacter({
   className?: string;
   compact?: boolean;
 }) {
-  return (
-    <div
-      className={[
-        compact ? "mx-1 rounded-[10px] py-[8.25px]" : "mx-2 rounded-[12px] py-2",
-        className,
-      ].join(" ")}
-      style={{ backgroundColor: fiveElementBackgrounds[element] ?? "#F7F6FA" }}
-    >
+  const textGroup = (
+    <>
       <p
         className={
           compact
-            ? "text-[25px] font-bold leading-[24px] text-[#30286D]"
+            ? "text-[26px] font-bold leading-[24px] text-[#30286D]"
             : "text-[27px] font-bold leading-none text-[#30286D]"
         }
         style={{
@@ -327,6 +321,18 @@ function PillarCharacter({
       >
         {korean}
       </p>
+    </>
+  );
+
+  return (
+    <div
+      className={[
+        compact ? "mx-1 flex h-[65.55px] items-center justify-center rounded-[10px]" : "mx-2 rounded-[12px] py-2",
+        className,
+      ].join(" ")}
+      style={{ backgroundColor: fiveElementBackgrounds[element] ?? "#F7F6FA" }}
+    >
+      {compact ? <div className="w-full text-center">{textGroup}</div> : textGroup}
     </div>
   );
 }
