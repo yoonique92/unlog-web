@@ -86,7 +86,7 @@ export function evaluateCompositeRules(x:EvidenceIndex,n:NatalAnalysis,t:Tempora
   if(b.natal.birthTimeUnknown)limitingReasons.push("unknown_hour");
   if(["very_weak","very_strong"].includes(strength.level))limitingReasons.push("extreme_strength_no_special_pattern");
   if(["balanced","balanced_weak","balanced_strong"].includes(strength.level))limitingReasons.push("balanced_range_no_direction_from_strength_alone");
-  if(counterPaths.length)limitingReasons.push("opposing_directions_not_resolved");
+  if(counterPaths.length)limitingReasons.push("structural_counter_directions_effect_unresolved");
   if(related.some(g=>g.status==="unresolved"))limitingReasons.push("ambiguous_or_mixed_relation_membership");
   const opportunities=aspects(x,ps,descriptors[id].opportunityCodes),burdens=aspects(x,ps,descriptors[id].burdenCodes);
   const capacityContext:Finding["capacityContext"]=strength.level==="weak"?"lower_relative_support":strength.level==="strong"?"higher_relative_support":["very_weak","very_strong"].includes(strength.level)?"extreme_limited":"balanced_unresolved";

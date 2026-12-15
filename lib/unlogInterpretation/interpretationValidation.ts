@@ -1,6 +1,7 @@
 import type {EvidenceBundle} from "./types";
 import {TRIAL_RULE_IDS,type InterpretationResult} from "./interpretationTypes";
 import {EvidenceIndex,carrier,unique} from "./interpretationEvidence";
+import {buildJudgmentHandoff} from "./judgmentHandoff";
 // Validate link integrity, including the actual directional edge and
 // annual role carriers. This checks software contracts, not prediction.
 export function validateInterpretation(b:EvidenceBundle,r:InterpretationResult):string[]{
@@ -40,6 +41,19 @@ export function validateInterpretation(b:EvidenceBundle,r:InterpretationResult):
  for(const c of r.coexistence){
   check(c.opportunityFactIds.length>0&&c.burdenFactIds.length>0,"coexistence_provenance");
   check(c.opportunityFactIds.every(id=>r.judgmentFactIds.includes(id))&&c.burdenFactIds.every(id=>r.judgmentFactIds.includes(id)),"coexistence_fact");
+ }
+ // Re-derive the lossless grouping and assert path coverage independently.
+ const expectedHandoff=buildJudgmentHandoff(x,r.natal,r.temporal,r.findings,r.conflicts,r.primary);
+ check(JSON.stringify(r.handoff)===JSON.stringify(expectedHandoff),"handoff_integrity");
+ const refs=r.handoff.units.flatMap(u=>u.pathReferences.map(p=>p.findingId+"|"+p.pathKey));
+ const expectedRefs=r.findings.flatMap(f=>f.paths.map(p=>f.id+"|"+p.memberIds.join(">")));
+ check(JSON.stringify([...refs].sort())===JSON.stringify([...expectedRefs].sort()),"handoff_path_coverage");
+ for(const u of r.handoff.units){
+  check(u.annualAnchorIds.length>0,"handoff_annual_anchor");
+  check(u.effect==="not_determined","handoff_effect");
+  check(u.factIds.every(id=>r.judgmentFactIds.includes(id)),"handoff_fact");
+  check(u.carrierIds.length===unique(u.carrierIds).length,"handoff_duplicate_carrier");
+  check(u.annualCounterPaths.every(p=>p.annualAnchorIds.length>0)&&u.backgroundCounterPaths.every(p=>!p.annualAnchorIds.length),"handoff_counter_scope");
  }
  check(r.primary.findingIds.every(id=>r.findings.some(f=>f.id===id)),"unknown_primary");
  if(r.primary.status==="no_supported_finding")check(!r.primary.findingIds.length,"fallback");

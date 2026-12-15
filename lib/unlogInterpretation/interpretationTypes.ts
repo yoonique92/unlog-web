@@ -42,13 +42,38 @@ export interface Finding {
 }
 export interface Exclusion {ruleId:TrialRuleId;reason:string;memberIds:string[]}
 export interface Coexistence {ruleId:"R20";status:"coexisting"|"unresolved";opportunityFindingId:CompositeRuleId;burdenFindingId:CompositeRuleId;opportunityCodes:string[];burdenCodes:string[];annualAnchorIds:string[];independentCarrierIds:string[];opportunityFactIds:string[];burdenFactIds:string[];reason:string}
-export interface FindingConflict {ruleId:"R22";findingIds:CompositeRuleId[];kind:"shared_ancestry"|"opposing_directions"|"independent";status:"unresolved"|"coexisting";sharedCarrierIds:string[];reason:string}
+export interface FindingConflict {ruleId:"R22";findingIds:CompositeRuleId[];kind:"shared_ancestry"|"opposing_directions"|"structural_tension"|"independent";structuralCounterPaths?:EvidencePath[];status:"unresolved"|"coexisting";sharedCarrierIds:string[];reason:string}
+// Handoff is evidence organization, not narrative or a new semantic rule.
+// Parallel groups must not be treated as ranked or independent votes.
+export interface JudgmentFacet {
+ ruleId:CompositeRuleId;code:string;kind:"opportunity"|"burden";memberIds:string[];factIds:string[];pathKeys:string[];
+}
+export interface JudgmentUnit {
+ id:string;family:"resource_relationships"|"requirements_and_support"|"support_and_self_direction";
+ annualAnchorIds:string[];focusMemberId:string|null;findingIds:CompositeRuleId[];
+ pathReferences:{findingId:CompositeRuleId;pathKey:string}[];
+ memberIds:string[];members:StructureMember[];factIds:string[];originIds:string[];carrierIds:string[];
+ natalMemberIds:string[];daeunMemberIds:string[];facets:JudgmentFacet[];
+ directContextMatchIds:string[];dayMasterMatchIds:string[];
+ annualCounterPaths:EvidencePath[];backgroundCounterPaths:EvidencePath[];
+ relationGroupIds:string[];limitations:string[];
+ status:"candidate"|"limited";effect:"not_determined";
+}
+export interface JudgmentHandoff {
+ version:"UNLOG_JUDGMENT_HANDOFF_V1";
+ readiness:"bounded_single"|"bounded_composite"|"bounded_parallel"|"limited"|"blocked";
+ units:JudgmentUnit[];eligibleUnitIds:string[];limitedUnitIds:string[];
+ ranking:"not_established"|"only_eligible_unit"|"none";
+ structuralTensions:FindingConflict[];unresolvedSemanticConflicts:FindingConflict[];
+ context:{season:NatalAnalysis["season"];strengthLevel:NonNullable<NatalAnalysis["strength"]>["level"];strengthScore:number;monthCommand:number;roots:number}|null;
+ prohibitedInferences:readonly string[];
+}
 export interface InterpretationResult {
  schemaVersion:"UNLOG_INTERPRETATION_V1";mode:"isolated_trial";evidenceSchemaVersion:EvidenceBundle["schemaVersion"];calculationBaseCommit:string;rulebookVersion:string;targetYear:number;
  verification:{userTrialApproved:true;documentaryStatus:"prior_review_not_independently_reverified";expertVerified:false;predictionValidated:false};
  trialRuleIds:readonly TrialRuleId[];appliedRuleIds:TrialRuleId[];structuralRuleIds:EvidenceBundle["structuralRuleIds"];
  natal:NatalAnalysis;temporal:TemporalAnalysis;findings:Finding[];opportunityFindingIds:CompositeRuleId[];burdenFindingIds:CompositeRuleId[];
- coexistence:Coexistence[];conflicts:FindingConflict[];primary:{status:DecisionStatus;findingIds:CompositeRuleId[];secondaryFindingIds:CompositeRuleId[];reason:string};
+ coexistence:Coexistence[];conflicts:FindingConflict[];handoff:JudgmentHandoff;primary:{status:DecisionStatus;findingIds:CompositeRuleId[];secondaryFindingIds:CompositeRuleId[];reason:string};
  exclusions:Exclusion[];observedFactIds:string[];judgmentFactIds:string[];usedFactIds:string[];usedOriginIds:string[];unusedFactIds:string[];
  missingEvidence:EvidenceIssue[];invalidEvidence:EvidenceIssue[];ambiguousEvidence:EvidenceIssue[];limitations:string[];unresolved:string[];
 }

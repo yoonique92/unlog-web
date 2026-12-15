@@ -8,8 +8,13 @@ export function resolveConflicts(findings:Finding[]){
   // A shared annual anchor alone is not a conflict. Require both distinct
   // endpoints of an observed control edge to connect the two actual paths.
   const crosses=(p:Finding["counterPaths"][number])=>p.carrierIds.length===2&&((ac.includes(p.carrierIds[0])&&bc.includes(p.carrierIds[1]))||(bc.includes(p.carrierIds[0])&&ac.includes(p.carrierIds[1])));
-  const opposite=a.counterPaths.some(crosses)||b.counterPaths.some(crosses);
-  conflicts.push({ruleId:"R22",findingIds:[a.id,b.id],kind:opposite?"opposing_directions":shared.length?"shared_ancestry":"independent",status:opposite?"unresolved":"coexisting",sharedCarrierIds:shared,reason:opposite?"no_approved_effect_resolution":shared.length?"shared_sources_not_independent_votes":"separate_paths_same_target_period"});
+  const crossing=[...a.counterPaths,...b.counterPaths].filter(crosses);
+  const structuralCounterPaths=[...new Map(crossing.map(p=>[p.edges.map(e=>e.from+"|"+e.to+"|"+e.effect).sort().join(";"),p])).values()];
+  // None of the approved composite rules asserts an effect or its negation.
+  // Control directions are material uncertainty, NOT incompatible conclusions.
+  // "coexisting" here means descriptions can be reported together, never
+  // that the actual effects harmonize or that a counterpath is resolved.
+  conflicts.push({ruleId:"R22",findingIds:[a.id,b.id],kind:structuralCounterPaths.length?"structural_tension":shared.length?"shared_ancestry":"independent",status:"coexisting",structuralCounterPaths,sharedCarrierIds:shared,reason:structuralCounterPaths.length?"control_direction_effect_unresolved_no_semantic_contradiction":shared.length?"shared_sources_not_independent_votes":"separate_paths_same_target_period"});
  }
  for(const a of findings.filter(f=>f.interpretation.opportunityCodes.length))for(const b of findings.filter(f=>f.interpretation.burdenCodes.length)){
   if(a.id===b.id)continue; // two labels on the same finding are not independent
