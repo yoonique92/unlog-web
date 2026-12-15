@@ -1,0 +1,224 @@
+{
+  "source": "unlog_phase1b_rule_and_golden_review.md; pre-execution contract",
+  "profiles": {
+    "A": {
+      "required": [
+        "R15",
+        "R16"
+      ],
+      "paths": [
+        [
+          "R16",
+          [
+            "annual.branch",
+            "daeun.stem",
+            "natal.day.stem"
+          ]
+        ]
+      ],
+      "forbiddenPaths": [
+        [
+          "R18",
+          [
+            "natal.day.stem",
+            "natal.day.stem",
+            "annual.stem"
+          ]
+        ]
+      ]
+    },
+    "B": {
+      "required": [
+        "R15",
+        "R16"
+      ],
+      "paths": [
+        [
+          "R16",
+          [
+            "annual.branch",
+            "natal.year.stem",
+            "natal.day.stem"
+          ]
+        ]
+      ]
+    },
+    "C": {
+      "required": [
+        "R15",
+        "R17",
+        "R18"
+      ],
+      "paths": [
+        [
+          "R17",
+          [
+            "natal.day.stem",
+            "natal.month.stem",
+            "annual.stem"
+          ]
+        ],
+        [
+          "R18",
+          [
+            "natal.day.stem",
+            "daeun.stem",
+            "annual.stem"
+          ]
+        ]
+      ]
+    },
+    "D": {
+      "required": [
+        "R25"
+      ],
+      "paths": [
+        [
+          "R25",
+          [
+            "annual.stem",
+            "natal.day.stem",
+            "annual.branch"
+          ]
+        ]
+      ]
+    },
+    "E": {
+      "required": [
+        "R15",
+        "R16",
+        "R17",
+        "R18"
+      ],
+      "paths": [
+        [
+          "R18",
+          [
+            "natal.day.stem",
+            "daeun.branch",
+            "annual.stem"
+          ]
+        ]
+      ],
+      "forbiddenPaths": [
+        [
+          "R16",
+          [
+            "annual.branch",
+            "daeun.stem",
+            "natal.day.stem"
+          ]
+        ]
+      ]
+    }
+  },
+  "synthetic": {
+    "S01": {
+      "required": [
+        "R15"
+      ]
+    },
+    "S02": {
+      "required": [
+        "R15"
+      ]
+    },
+    "S03": {
+      "required": [
+        "R15",
+        "R17"
+      ],
+      "forbidden": [
+        "R16"
+      ]
+    },
+    "S04": {
+      "required": [
+        "R15",
+        "R16"
+      ],
+      "paths": [
+        [
+          "R16",
+          [
+            "annual.branch",
+            "natal.year.stem",
+            "natal.day.stem"
+          ]
+        ]
+      ]
+    },
+    "S05": {
+      "required": [
+        "R15",
+        "R17"
+      ],
+      "paths": [
+        [
+          "R17",
+          [
+            "natal.day.stem",
+            "daeun.stem",
+            "annual.stem"
+          ]
+        ]
+      ]
+    },
+    "S06": {
+      "required": [
+        "R25"
+      ],
+      "forbidden": [
+        "R15",
+        "R16",
+        "R17",
+        "R18"
+      ]
+    },
+    "S07": {
+      "required": [
+        "R25"
+      ],
+      "forbidden": [
+        "R15",
+        "R17",
+        "R18"
+      ]
+    },
+    "S08": {
+      "forbidden": [
+        "R26",
+        "R27"
+      ]
+    },
+    "S09": {
+      "forbidden": [
+        "R26",
+        "R27"
+      ]
+    },
+    "S10": {
+      "ambiguous": "삼합"
+    },
+    "S11": {
+      "ambiguous": "방합"
+    },
+    "S12": {
+      "required": [
+        "R25"
+      ]
+    }
+  },
+  "malformed": [
+    "S03",
+    "S04",
+    "S09",
+    "S10",
+    "S11",
+    "S12"
+  ],
+  "forbiddenRules": [
+    "R26",
+    "R27"
+  ]
+}
