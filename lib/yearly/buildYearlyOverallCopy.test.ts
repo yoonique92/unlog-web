@@ -46,7 +46,7 @@ describe("buildYearlyOverallCopy", () => {
     expect(copy).toMatchObject({
       version: "yearly-copy-v1",
       section: "overall",
-      headline: "익숙한 기반을 지키며 새로운 길을 시험하는 해",
+      headline: "해오던 일을 지키며 새 기회를 직접 시험해 보는 해",
       tip: "새 제안이 눈에 들어오면 기존 생활을 바로 바꾸기보다, 실제로 병행할 수 있는 기간과 조건부터 확인해두는 편이 좋습니다.",
       sourceSignalIds: [
         "annual-stem-jeongjae",
@@ -74,7 +74,7 @@ describe("buildYearlyOverallCopy", () => {
         signal("annual-branch-theme", "theme", 95),
         signal("annual-stage-resetting", "change", 90, "resetting"),
       ],
-      headline: "익숙한 기반을 지키며 새로운 길을 시험하는 해",
+      headline: "해오던 일을 지키며 새 기회를 직접 시험해 보는 해",
     },
     {
       name: "change",
@@ -123,7 +123,7 @@ describe("buildYearlyOverallCopy", () => {
     const annualOnly = fixture2032Signals().filter(({ id }) => !id.startsWith("daeun-"));
     const copy = buildYearlyOverallCopy(annualOnly);
 
-    expect(copy.headline).toBe("익숙한 기반을 지키며 새로운 길을 시험하는 해");
+    expect(copy.headline).toBe("해오던 일을 지키며 새 기회를 직접 시험해 보는 해");
     expect(copy.sourceSignalIds.every((id) => !id.startsWith("daeun-"))).toBe(true);
   });
 

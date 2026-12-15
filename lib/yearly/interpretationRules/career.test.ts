@@ -169,7 +169,7 @@ describe("career interpretation rules", () => {
       "daeun-branch-jeongin",
     ]);
     expect(buildYearlyOverallCopy(overall)).toMatchObject({
-      headline: "익숙한 기반을 지키며 새로운 길을 시험하는 해",
+      headline: "해오던 일을 지키며 새 기회를 직접 시험해 보는 해",
       tip: "새 제안이 눈에 들어오면 기존 생활을 바로 바꾸기보다, 실제로 병행할 수 있는 기간과 조건부터 확인해두는 편이 좋습니다.",
     });
   });
