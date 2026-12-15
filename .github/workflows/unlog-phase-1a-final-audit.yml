@@ -1,0 +1,31 @@
+name: Phase 1A final read-only audit
+on:
+  push:
+    branches: [audit/2026-12-15-phase-1a-final]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Verify original Phase 1A tests unchanged
+        run: npx vitest run lib/unlogInterpretation/__tests__/evidenceAdapter.test.ts --testTimeout=120000
+      - name: Run 1470 context comparisons and diagnostics
+        if: ${{ !cancelled() }}
+        run: npx vitest run lib/unlogInterpretation/__tests__/phase1aFinalAudit.test.ts --testTimeout=120000
+      - name: Upload audit results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase1a-final-audit
+          path: audit-results/
+          if-no-files-found: error
