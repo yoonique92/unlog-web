@@ -13,13 +13,18 @@ describe("yearly headline presentation", () => {
       const args={...input,targetYear,profile:{...input.profile,birthTimeUnknown}};
       const free=buildYearlyResultReviewFree(args); const paid=buildYearlyResultReviewPaid(args);
       const titles=[free.headline,...paid.sections.flatMap(s=>s.copy?[s.copy.headline]:[]),...paid.monthly.map(m=>m.headline)];
-      expect(titles).toHaveLength(17);
+      expect(titles).toHaveLength(19);
+      expect(free.headline.length).toBeGreaterThanOrEqual(25);
+      expect(free.headline.length).toBeLessThanOrEqual(40);
+      expect(paid.monthly).toHaveLength(12);
+      expect(paid.sections.map(s=>s.key)).toEqual(["love","money","career","condition","social","study"]);
+      for(const s of paid.sections){expect(s.copy).not.toBeNull();expect(s.copy!.headline.length).toBeGreaterThanOrEqual(20);expect(s.copy!.headline.length).toBeLessThanOrEqual(30);}
       expect(new Set(titles).size).toBe(titles.length);
       expect(titles.filter(t=>/ 해$/.test(t)).length).toBeLessThan(3);
       const endings = new Map<string, number>();
       for (const title of titles) { const ending=title.replace(/[?!.,]+$/,"").split(/\s+/).slice(-2).join(" "); endings.set(ending,(endings.get(ending)??0)+1); }
       expect(Math.max(...endings.values())).toBeLessThanOrEqual(2);
-      expect(paid.sections.slice(4).every(s=>s.copy===null)).toBe(true);
+      expect(paid.sections.every(s=>s.copy!==null)).toBe(true);
       console.log("TITLE REVIEW",JSON.stringify({targetYear,birthTimeUnknown,titles}));
     }
   });

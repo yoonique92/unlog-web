@@ -137,16 +137,29 @@ describe("buildYearlyLoveCopy", () => {
     const annualOnly = fixture2032().love.filter(({ id }) => !id.startsWith("love-daeun-"));
     const copy = buildYearlyLoveCopy({ signals: annualOnly, love: "married" });
 
-    expect(copy.body).toContain(RESETTING_LINE);
+    expect(annualOnly.find(s=>s.id==="love-stage-jeol")?.activityPhase).toBe("resetting");
+    expect(copy.body).toContain("관계의 거리나 표현 방식도 다시 맞춰야 할 상황");
+    expect(copy.body).toMatch(/서로의 몫|각자의 역할/);
     expect(copy.body).not.toContain("감정이나 책임을 혼자 떠안지 말고");
     expect(copy.sourceSignalIds).toEqual(SOURCE_SIGNAL_IDS.slice(0, 3));
+    expect(copy.sourceSignalIds.every(id=>annualOnly.some(s=>s.id===id)&&!id.startsWith("love-daeun-"))).toBe(true);
+    expect(copy.body).not.toMatch(/싸움|이별|외도|배신|이혼/);
   });
 
   it("uses caution only as safe boundary and pace guidance", () => {
     const copy = buildYearlyLoveCopy({ signals: fixture2032().love, love: "dating" });
 
-    expect(copy.body).toContain("각자 중요하게 여기는 부분과 맡을 몫을 구체적으로 말하는 쪽");
+    expect(copy.sourceSignalIds).toEqual(SOURCE_SIGNAL_IDS);
+    expect(copy.body).toContain("표현 방식의 차이를 애정의 크기로 단정하지 않으면");
+    expect(copy.body).toMatch(/각자 필요한 시간|연락 빈도/);
     expect(copy.body).not.toMatch(/싸움|이별|외도|배신|이혼/);
+    expect(copy.body).not.toMatch(/반드시|무조건|확실히|틀림없이/);
+    const cautionOnly=fixture2032().love.filter(s=>!s.id.startsWith("love-stage-"));
+    const withCaution=buildYearlyLoveCopy({signals:cautionOnly,love:"dating"});
+    const withoutCaution=buildYearlyLoveCopy({signals:cautionOnly.filter(s=>s.kind!=="caution"),love:"dating"});
+    expect(withCaution.body).toContain("감정이나 책임을 혼자 떠안지 말고");
+    expect(withoutCaution.body).not.toContain("감정이나 책임을 혼자 떠안지 말고");
+    expect(withCaution.body).not.toMatch(/싸움|이별|외도|배신|이혼/);
   });
 
   it("respects prefer_single and makes no deficit claim", () => {
@@ -186,7 +199,7 @@ describe("buildYearlyLoveCopy", () => {
       "love-daeun-branch-jeongin",
     ]);
     expect(buildYearlyOverallCopy(signals.overall).headline)
-      .toBe("익숙한 기반을 지키며 새로운 길을 시험하는 해");
+      .toBe("해오던 일을 지키며 새 기회를 직접 시험해 보는 해");
     expect(buildYearlyCareerCopy({ signals: signals.career, career: "employed" }).headline)
       .toBe("맡은 일을 다지며 새로운 역할을 준비하는 해");
     expect(buildYearlyMoneyCopy(signals.money).headline)

@@ -245,7 +245,7 @@ describe("SajuManse", () => {
     expect(section?.className).toContain("bg-white/90");
     expect(section?.className).not.toContain("border-white/");
     expect(section?.className).not.toContain("backdrop-blur");
-    expect(screen.getByText("✦ 나의 만세력").className).toContain("text-[13px]");
+    expect(screen.getByText("✦ 나의 만세력").className).toContain("text-[16px]");
 
     const text = section?.textContent ?? "";
     expect(text.indexOf("시주")).toBeLessThan(text.indexOf("일주"));

@@ -19,6 +19,7 @@ interface CareerContextCopyMetadata {
   resettingGuidance: string;
   detailBody: string;
   expandingDetailBody?: string;
+  resettingDetailBody?: string;
   tip: string;
   expandingTip?: string;
 }
@@ -67,6 +68,7 @@ export const CAREER_CONTEXT_COPY_REGISTRY = {
     balancedBody: "올해는 맡은 업무를 안정적으로 끝내려는 책임감과, 협업이나 새로운 제안을 통해 역할을 넓히고 싶은 마음이 함께 강해질 수 있습니다. 회사에서는 기존 책임을 그대로 안고 새 프로젝트나 역할 제안을 검토해야 하는 상황이 생기기 쉬워요.",
     resettingGuidance: "현재 성과를 지키면서 새 역할의 권한·일정·기대 결과를 확인한 뒤 맡을 범위를 넓히는 쪽이 잘 맞아요.",
     detailBody: "특히 잘해온 업무 때문에 기존 책임은 줄지 않은 채 새로운 몫만 더해질 수 있다는 점을 살펴야 합니다. 협업 제안이 들어오면 내가 결정할 수 있는 범위와 다른 사람에게 요청할 수 있는 지원이 무엇인지 확인할 필요가 있어요. 역할의 이름보다 실제 권한과 평가받을 결과가 분명한 일을 골라야 새로 맡은 경험이 경력으로 남습니다. 회의에 참여하는 일, 실무를 책임지는 일, 최종 결정을 맡는 일은 겉보기와 달리 부담이 크게 다르므로 내가 맡게 될 수준과 그 역할이 현재 경력에서 증명해줄 능력을 함께 확인해야 단순히 바빠지는 일과 앞으로의 기회를 넓혀주는 일을 구분할 수 있어요.",
+    resettingDetailBody: "특히 잘해온 업무 때문에 기존 책임은 줄지 않은 채 새로운 몫만 더해질 수 있는데, 협업 제안을 받을 때 결정할 수 있는 범위와 다른 사람에게 요청할 수 있는 지원을 함께 살피면 맡은 일의 실질적인 부담이 드러나요. 역할의 이름보다 실제 권한과 평가받을 결과가 분명한 일을 골라야 새로 맡은 경험이 경력으로 남습니다. 회의에 참여하는 일, 실무를 책임지는 일, 최종 결정을 맡는 일은 겉보기와 달리 부담이 크게 다르므로 내가 맡게 될 수준과 그 역할이 현재 경력에서 증명해줄 능력을 함께 확인해야 단순히 바빠지는 일과 앞으로의 기회를 넓혀주는 일을 구분할 수 있어요.",
     expandingDetailBody: "평소 맡지 않던 업무를 맡거나 다른 팀과 함께 일하는 과정에서 지금까지 드러나지 않았던 강점을 보여줄 기회가 생길 수 있습니다. 이때 익숙하지 않다는 이유만으로 물러서기보다 짧은 프로젝트나 한정된 역할부터 참여하면 부담을 조절하기 쉬워요. 여러 사람과 일하며 내가 잘 맡는 부분과 지원이 필요한 부분을 알아가는 경험이 이후 역할을 넓히는 근거가 됩니다. 다만 외부 활동이 많아질수록 기존 업무의 마감과 품질이 흐려질 수 있으니, 새 협업을 시작할 때는 어느 업무에 시간을 먼저 쓸지 팀과 합의하고 참여 뒤 어떤 성과를 내 역할로 남길지도 미리 정해야 합니다.",
     tip: "새 제안을 받으면 매력도만 보지 말고, 지금 업무와 함께 맡았을 때 책임 범위와 협업 조건이 분명한지 확인하세요.",
     expandingTip: "새 협업에 참여할 때는 처음부터 큰 책임을 맡기보다, 기간과 결과물이 분명한 역할부터 맡아 내 강점이 어디에서 드러나는지 확인하세요.",
@@ -178,7 +180,7 @@ export function selectCareerBody(
   const firstParagraph = [phase, first].filter((item): item is string => Boolean(item)).join(" ");
   const detailBody = phaseSignal?.activityPhase === "expanding"
     ? metadata.expandingDetailBody ?? metadata.detailBody
-    : metadata.detailBody;
+    : phaseSignal?.activityPhase === "resetting" ? metadata.resettingDetailBody ?? metadata.detailBody : metadata.detailBody;
   const secondParagraph = [caution, detailBody]
     .filter((item): item is string => Boolean(item))
     .join(" ");

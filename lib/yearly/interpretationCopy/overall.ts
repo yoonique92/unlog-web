@@ -18,7 +18,7 @@ export const OVERALL_COMBINATION_RULES: readonly CombinationRule[] = [
   {
     id: "stability-resetting",
     matches: (kinds, phase) => kinds.has("stability") && phase === "resetting",
-    headline: "지금의 기반 위에 펼쳐보는 다음 가능성",
+    headline: "해오던 일을 지키며 새 기회를 직접 시험해 보는 해",
     core: "올해는 이미 해오던 방식을 안정적으로 이어가려는 마음과, 눈앞에 들어오는 새로운 기회를 확인하고 싶은 마음이 동시에 커질 수 있어요.",
   },
   {
