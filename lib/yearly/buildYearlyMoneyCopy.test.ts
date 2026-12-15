@@ -48,7 +48,7 @@ describe("buildYearlyMoneyCopy", () => {
     expect(copy).toMatchObject({
       version: "yearly-copy-v1",
       section: "money",
-      headline: "지킬 돈과 기회에 쓸 돈을 구분하는 해",
+      headline: "지킬 돈과 써볼 돈, 기준은 다르게",
       tip: "관심 가는 지출이 생기면 금액만 보지 말고, 고정비를 제외한 뒤에도 몇 달간 감당할 수 있는지 살펴보는 편이 좋습니다.",
       sourceSignalIds: [
         "money-annual-stem-jeongjae",
@@ -65,22 +65,22 @@ describe("buildYearlyMoneyCopy", () => {
     {
       name: "stability",
       signals: [signal("money-annual-stem-stability", "stability", 100)],
-      headline: "생활비와 저축 습관을 단단히 만드는 해",
+      headline: "매일의 관리가 만드는 저축 기반",
     },
     {
       name: "change",
       signals: [signal("money-annual-stem-change", "change", 100)],
-      headline: "돈 쓰는 방식을 바꾸기 전에 조건을 비교하는 해",
+      headline: "소비 방식을 바꾸기 전 비교할 것들",
     },
     {
       name: "momentum",
       signals: [signal("money-annual-stem-momentum", "momentum", 100)],
-      headline: "아이디어를 실제 수입 방식으로 시험해 보는 해",
+      headline: "아이디어를 수입으로 바꾸는 작은 실험",
     },
     {
       name: "caution",
       signals: [signal("money-annual-stem-caution", "caution", 100)],
-      headline: "새는 돈을 줄이고 필요한 지출부터 챙기는 해",
+      headline: "새는 돈부터 잡고 필요한 곳에 쓰기",
     },
     {
       name: "stability plus change",
@@ -88,7 +88,7 @@ describe("buildYearlyMoneyCopy", () => {
         signal("money-annual-stem-stability", "stability", 100),
         signal("money-annual-branch-change", "change", 95),
       ],
-      headline: "새로운 지출은 따져보고 생활비는 지키는 해",
+      headline: "생활비를 지키며 새 지출을 따져보세요",
     },
     {
       name: "resetting",
@@ -96,7 +96,7 @@ describe("buildYearlyMoneyCopy", () => {
         signal("money-annual-stem-stability", "stability", 100),
         signal("money-stage-resetting", "change", 90, "resetting"),
       ],
-      headline: "지킬 돈과 기회에 쓸 돈을 구분하는 해",
+      headline: "지킬 돈과 써볼 돈, 기준은 다르게",
     },
     {
       name: "expanding",
@@ -104,7 +104,7 @@ describe("buildYearlyMoneyCopy", () => {
         signal("money-annual-stem-momentum", "momentum", 100),
         signal("money-stage-expanding", "momentum", 90, "expanding"),
       ],
-      headline: "내가 만든 결과를 수입 기회로 연결해 보는 해",
+      headline: "결과물이 수입으로 연결될 가능성",
     },
     {
       name: "peaking",
@@ -112,7 +112,7 @@ describe("buildYearlyMoneyCopy", () => {
         signal("money-annual-stem-momentum", "momentum", 100),
         signal("money-stage-peaking", "momentum", 90, "peaking"),
       ],
-      headline: "돈과 시간을 가장 중요한 곳에 모으는 해",
+      headline: "돈과 시간을 한곳에 모아야 할 이유",
     },
   ])("handles the $name combination", ({ signals, headline }) => {
     const copy = buildYearlyMoneyCopy(signals);
@@ -137,7 +137,7 @@ describe("buildYearlyMoneyCopy", () => {
     expect(buildYearlyMoneyCopy([])).toEqual({
       version: "yearly-copy-v1",
       section: "money",
-      headline: "내 돈이 어디에 쓰이는지 확인하는 해",
+      headline: "내 돈이 향하는 곳을 들여다보세요",
       body: "올해는 수입의 많고 적음을 예측하기보다, 돈과 시간을 어디에 쓰고 있는지 실제 기록으로 확인하는 일이 중요합니다.",
       tip: "일주일만 카드와 계좌 사용 내역을 적어 반복되는 지출부터 확인해보세요.",
       sourceSignalIds: [],
@@ -189,6 +189,6 @@ describe("buildYearlyMoneyCopy", () => {
     expect(buildYearlyOverallCopy(signals.overall).headline)
       .toBe("해오던 일을 지키며 새 기회를 직접 시험해 보는 해");
     expect(buildYearlyCareerCopy({ signals: signals.career, career: "employed" }).headline)
-      .toBe("맡은 일을 다지며 새로운 역할을 준비하는 해");
+      .toBe("지금 맡은 일은 다음 역할의 기반");
   });
 });

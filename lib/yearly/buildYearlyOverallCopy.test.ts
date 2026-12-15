@@ -91,7 +91,7 @@ describe("buildYearlyOverallCopy", () => {
         signal("annual-branch-theme", "theme", 95),
         signal("annual-stage-expanding", "momentum", 90, "expanding"),
       ],
-      headline: "새로운 선택지를 직접 확인해 보는 해",
+      headline: "머릿속 선택지를 실제 경험으로",
     },
     {
       name: "momentum with peaking",
@@ -100,7 +100,7 @@ describe("buildYearlyOverallCopy", () => {
         signal("annual-branch-theme", "theme", 95),
         signal("annual-stage-peaking", "momentum", 90, "peaking"),
       ],
-      headline: "잘해 온 일에서 분명한 결과를 만드는 해",
+      headline: "잘해 온 일, 이번에는 뚜렷한 결과로",
     },
   ])("selects the $name combination", ({ signals, headline }) => {
     const copy = buildYearlyOverallCopy(signals);

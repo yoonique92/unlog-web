@@ -180,6 +180,6 @@ describe("money interpretation rules", () => {
     expect(buildYearlyOverallCopy(signals.overall).headline)
       .toBe("해오던 일을 지키며 새 기회를 직접 시험해 보는 해");
     expect(buildYearlyCareerCopy({ signals: signals.career, career: "employed" }).headline)
-      .toBe("맡은 일을 다지며 새로운 역할을 준비하는 해");
+      .toBe("지금 맡은 일은 다음 역할의 기반");
   });
 });

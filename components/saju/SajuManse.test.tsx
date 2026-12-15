@@ -275,8 +275,8 @@ describe("SajuManse", () => {
     expect(monthText).toContain("겁재");
     expect(yearText).toContain("식신");
     expect(yearText).toContain("비견");
-    expect(screen.getByText("편재").className).toContain("text-[10px]");
-    expect(screen.getByText("정인").className).toContain("text-[10px]");
+    expect(screen.getByText("편재").className).toContain("text-[14px]");
+    expect(screen.getByText("정인").className).toContain("text-[14px]");
 
     const stem = within(section as HTMLElement).getByText("甲");
     expect(stem.parentElement?.style.backgroundColor).toBe(

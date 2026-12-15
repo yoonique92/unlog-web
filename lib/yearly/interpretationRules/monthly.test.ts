@@ -246,12 +246,12 @@ describe("monthly interpretation rules", () => {
     expect(buildYearlyOverallCopy(signals.overall).headline)
       .toBe("해오던 일을 지키며 새 기회를 직접 시험해 보는 해");
     expect(buildYearlyCareerCopy({ signals: signals.career, career: "employed" }).headline)
-      .toBe("맡은 일을 다지며 새로운 역할을 준비하는 해");
+      .toBe("지금 맡은 일은 다음 역할의 기반");
     expect(buildYearlyMoneyCopy(signals.money).headline)
-      .toBe("지킬 돈과 기회에 쓸 돈을 구분하는 해");
+      .toBe("지킬 돈과 써볼 돈, 기준은 다르게");
     expect(buildYearlyLoveCopy({ signals: signals.love, love: "married" }).headline)
-      .toBe("함께 사는 방식을 다시 맞춰보는 해");
+      .toBe("두 사람에게 맞는 생활 방식 찾기");
     expect(buildYearlyConditionCopy(signals.condition).headline)
-      .toBe("몰입하는 시기와 쉬어갈 때를 구분하는 해");
+      .toBe("몰입과 휴식 사이에 필요한 경계");
   });
 });

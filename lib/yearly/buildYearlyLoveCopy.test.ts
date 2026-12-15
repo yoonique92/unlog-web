@@ -28,7 +28,7 @@ function fixture2032() {
   return buildYearlyInterpretationSignals(facts);
 }
 
-const RESETTING_LINE = "이럴 때는 누가 맞는지 가리기보다 각자 중요하게 여기는 부분과 맡을 몫을 구체적으로 말하는 쪽이 대화를 풀어가기 좋습니다.";
+const RESETTING_LINE = "올해는 이전에 편했던 관계의 거리나 표현 방식도 다시 맞춰야 할 상황이 생길 수 있어요.";
 const SOURCE_SIGNAL_IDS = [
   "love-annual-stem-jeongjae",
   "love-annual-branch-pyeonjae",
@@ -58,43 +58,43 @@ describe("buildYearlyLoveCopy", () => {
   it.each([
     {
       love: "married",
-      headline: "함께 사는 방식을 다시 맞춰보는 해",
+      headline: "두 사람에게 맞는 생활 방식 찾기",
       first: "올해는 함께 지켜온 생활의 안정감과, 관계 안에서 새로운 경험이나 대화를 늘리고 싶은 마음이 함께 커질 수 있습니다. 함께 보내는 시간, 돈을 쓰는 방식, 가족 일정, 각자의 역할처럼 말없이 맞춰오던 부분에서 서로 원하는 모습이 달라졌음을 느낄 수 있어요.",
       tip: "중요한 결정을 앞두고 있다면 결론부터 내리기보다, 함께 지킬 생활과 새로 바꾸고 싶은 부분을 각각 꺼내 놓고 비교하세요.",
     },
     {
       love: "dating",
-      headline: "연락과 만남 방식을 다시 맞춰보는 해",
+      headline: "연락과 만남의 방식, 다시 맞춰보기",
       first: "익숙해진 관계를 편안하게 이어가면서도, 서로 다르게 느끼는 연락 빈도와 애정 표현은 말로 맞춰보세요.",
       tip: "서운함이 쌓이기 전에 원하는 연락 방식이나 함께하고 싶은 일을 구체적으로 말해보세요.",
     },
     {
       love: "interested_person",
-      headline: "관계를 서두르지 않고 연락과 반응을 살펴보는 해",
+      headline: "연락과 반응이 알려주는 둘 사이의 속도",
       first: "내 마음은 숨기지 않되 관계를 먼저 규정하려 하지 말고, 연락이 오가는 속도와 대화할 때의 편안함을 지켜보는 편이 좋습니다.",
       tip: "관계의 이름을 먼저 묻기보다, 대화가 서로 이어지는지 한 번 더 살펴보세요.",
     },
     {
       love: "new_connection",
-      headline: "새로운 만남을 서두르지 않고 알아가는 해",
+      headline: "서두르지 않아도 괜찮은 새 만남",
       first: "새로운 만남에는 열려 있되 첫인상만으로 결론 내리지 말고, 몇 번의 대화에서 말과 행동이 잘 맞는지 지켜보는 편이 좋습니다.",
       tip: "한 번의 인상보다 두세 번의 대화 뒤에도 편안한 사람인지 확인해보세요.",
     },
     {
       love: "prefer_single",
-      headline: "혼자만의 시간과 사람 만나는 시간을 다시 맞추는 해",
+      headline: "혼자와 함께, 다시 맞춰보는 시간",
       first: "혼자만의 시간을 충분히 지키면서도, 부담 없이 연락하고 만날 수 있는 사람들과는 편한 방식으로 교류해보세요.",
       tip: "약속 뒤에 지치지 않는지 살펴보고, 내게 편한 연락 횟수와 만남 간격을 존중해보세요.",
     },
     {
       love: "fresh_start",
-      headline: "다음 관계에서 원하는 모습을 다시 생각해 보는 해",
+      headline: "다음 관계에서 지키고 싶은 것들",
       first: "지난 경험에서 계속 가져가고 싶은 점과 다음에는 다르게 해보고 싶은 점을 구분하면 새 만남에서도 내 뜻을 표현하기 쉬워집니다.",
       tip: "다음 관계에서 원하는 모습과 반복하고 싶지 않은 행동을 각각 세 가지씩 적어보세요.",
     },
     {
       love: "engaged",
-      headline: "결혼 준비의 일정과 역할을 다시 맞추는 해",
+      headline: "결혼 준비의 역할과 일정 재정비",
       first: "결혼에 대한 마음뿐 아니라 일정, 비용, 집안일처럼 실제 생활에서 맡을 몫을 구체적으로 맞춰보세요.",
       tip: "이번 달에 결정할 일과 각자 맡을 준비를 한 장에 적어 함께 확인해보세요.",
     },
@@ -108,7 +108,7 @@ describe("buildYearlyLoveCopy", () => {
       context: love,
       sourceSignalIds: SOURCE_SIGNAL_IDS,
     });
-    expect(copy.body.startsWith(`${first} ${RESETTING_LINE}`)).toBe(true);
+    expect(copy.body.split("\n\n")[0]).toBe(`${RESETTING_LINE} ${first}`);
     expect(copy.body.split("\n\n")).toHaveLength(2);
   });
 
@@ -201,8 +201,8 @@ describe("buildYearlyLoveCopy", () => {
     expect(buildYearlyOverallCopy(signals.overall).headline)
       .toBe("해오던 일을 지키며 새 기회를 직접 시험해 보는 해");
     expect(buildYearlyCareerCopy({ signals: signals.career, career: "employed" }).headline)
-      .toBe("맡은 일을 다지며 새로운 역할을 준비하는 해");
+      .toBe("지금 맡은 일은 다음 역할의 기반");
     expect(buildYearlyMoneyCopy(signals.money).headline)
-      .toBe("지킬 돈과 기회에 쓸 돈을 구분하는 해");
+      .toBe("지킬 돈과 써볼 돈, 기준은 다르게");
   });
 });

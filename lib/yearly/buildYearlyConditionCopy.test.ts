@@ -54,7 +54,7 @@ describe("buildYearlyConditionCopy", () => {
     expect(copy).toMatchObject({
       version: "yearly-copy-v1",
       section: "condition",
-      headline: "몰입하는 시기와 쉬어갈 때를 구분하는 해",
+      headline: "몰입과 휴식 사이에 필요한 경계",
       tip: "일이 겹치는 주에는 새 약속을 더 넣기보다, 집중해야 할 날 다음에 아무 일정 없는 시간을 남겨두면 좋습니다.",
       sourceSignalIds: [
         "condition-annual-stem-jeongjae",
@@ -72,22 +72,22 @@ describe("buildYearlyConditionCopy", () => {
     {
       name: "stability",
       signals: [signal("condition-annual-stem-stability", "stability", 100)],
-      headline: "매일 지킬 수 있는 생활 습관을 만드는 해",
+      headline: "반복할 수 있어야 오래가는 생활 습관",
     },
     {
       name: "change",
       signals: [signal("condition-annual-stem-change", "change", 100)],
-      headline: "달라진 일정에 맞는 생활 방식을 찾는 해",
+      headline: "달라진 일정에 맞춰 일상 재정비",
     },
     {
       name: "momentum",
       signals: [signal("condition-annual-stem-momentum", "momentum", 100)],
-      headline: "할 일을 미루지 않고 하나씩 끝내는 해",
+      headline: "쌓인 일은 한 번에 하나씩",
     },
     {
       name: "caution",
       signals: [signal("condition-annual-stem-caution", "caution", 100)],
-      headline: "바쁜 날과 쉬는 날을 분명히 나누는 해",
+      headline: "바쁜 날과 쉬는 날을 구분하세요",
     },
     {
       name: "resetting",
@@ -95,7 +95,7 @@ describe("buildYearlyConditionCopy", () => {
         signal("condition-annual-stem-stability", "stability", 100),
         signal("condition-stage-resetting", "change", 90, "resetting"),
       ],
-      headline: "몰입하는 시기와 쉬어갈 때를 구분하는 해",
+      headline: "몰입과 휴식 사이에 필요한 경계",
     },
     {
       name: "expanding",
@@ -103,7 +103,7 @@ describe("buildYearlyConditionCopy", () => {
         signal("condition-annual-stem-momentum", "momentum", 100),
         signal("condition-stage-expanding", "momentum", 90, "expanding"),
       ],
-      headline: "새로운 활동을 생활 안에 무리 없이 더하는 해",
+      headline: "새 활동을 더해도 생활 리듬은 그대로",
     },
     {
       name: "peaking",
@@ -111,7 +111,7 @@ describe("buildYearlyConditionCopy", () => {
         signal("condition-annual-stem-momentum", "momentum", 100),
         signal("condition-stage-peaking", "momentum", 90, "peaking"),
       ],
-      headline: "가장 중요한 일에 시간과 집중을 모으는 해",
+      headline: "가장 중요한 일에 집중력을 남겨두기",
     },
     {
       name: "contracting",
@@ -119,7 +119,7 @@ describe("buildYearlyConditionCopy", () => {
         signal("condition-annual-stem-change", "change", 100),
         signal("condition-stage-contracting", "caution", 90, "contracting"),
       ],
-      headline: "일정을 줄이고 꼭 필요한 일에 집중하는 해",
+      headline: "일정을 덜어내면 생기는 여유",
     },
     {
       name: "stabilizing",
@@ -127,7 +127,7 @@ describe("buildYearlyConditionCopy", () => {
         signal("condition-annual-stem-stability", "stability", 100),
         signal("condition-stage-stabilizing", "stability", 90, "stabilizing"),
       ],
-      headline: "무리 없이 반복할 생활 습관을 만드는 해",
+      headline: "매일 무리 없이 이어갈 수 있는 습관",
     },
   ])("handles the $name combination", ({ signals, headline }) => {
     const copy = buildYearlyConditionCopy(signals);
@@ -168,7 +168,7 @@ describe("buildYearlyConditionCopy", () => {
     expect(buildYearlyConditionCopy([])).toEqual({
       version: "yearly-copy-v1",
       section: "condition",
-      headline: "무리하지 않고 생활 속도를 확인하는 해",
+      headline: "내 생활 속도에 맞는 페이스",
       body: "한꺼번에 생활 전체를 바꾸기보다, 일주일 일정을 돌아보며 오래 유지할 수 있는 속도를 찾아보세요.",
       tip: "이번 주 일정에서 꼭 해야 할 일과 다음 주로 넘겨도 될 일을 나누어보세요.",
       sourceSignalIds: [],
@@ -225,10 +225,10 @@ describe("buildYearlyConditionCopy", () => {
     expect(buildYearlyOverallCopy(signals.overall).headline)
       .toBe("해오던 일을 지키며 새 기회를 직접 시험해 보는 해");
     expect(buildYearlyCareerCopy({ signals: signals.career, career: "employed" }).headline)
-      .toBe("맡은 일을 다지며 새로운 역할을 준비하는 해");
+      .toBe("지금 맡은 일은 다음 역할의 기반");
     expect(buildYearlyMoneyCopy(signals.money).headline)
-      .toBe("지킬 돈과 기회에 쓸 돈을 구분하는 해");
+      .toBe("지킬 돈과 써볼 돈, 기준은 다르게");
     expect(buildYearlyLoveCopy({ signals: signals.love, love: "married" }).headline)
-      .toBe("함께 사는 방식을 다시 맞춰보는 해");
+      .toBe("두 사람에게 맞는 생활 방식 찾기");
   });
 });
