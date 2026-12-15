@@ -15,6 +15,7 @@ import {buildEvidenceBundle} from "../evidenceAdapter";
 import {POSITIONS,stemElement,branchElement,stemYinYang,branchYinYang} from "../rules/constraints";
 import type {EvidenceInput,EvidenceBundle} from "../types";
 import fixture from "./golden-structural-fixture.json";
+import {CANONICAL_HIDDEN_STEMS,HIDDEN_ROLES} from "../rules/canonicalIntegrity";
 import observedBaseline from "./golden-phase1a-observed-baseline.json";
 
 function original(profile:YearlyCalculationProfile,targetYear:number):EvidenceInput{
@@ -101,15 +102,40 @@ describe("Phase 1A Golden Case structural verification",()=>{
  for(const row of fixture.synthetic)it(row.id+" controlled source-function fixture",()=>{
   const input=syntheticInput(row),bundle=buildEvidenceBundle(input);
   bundles[row.id]=bundle;
-  expect(bundle.strength).toEqual(analyzeWithFrozenCandidateDAnalysis(input.normalized));
-  expect(bundle.strength?.score).toBe(row.score);
-  expect(bundle.strength?.level).toBe(row.level);
-  expect(bundle.strength?.totals.roots).toBeCloseTo(row.roots,10);
-  expect(bundle.strength?.totals.monthCommand).toBeCloseTo(row.monthCommand,10);
+  // Preserve all original direct D observations, even where the historical
+  // controlled fixtures used a noncanonical order of hidden-stem roles.
+  const direct=analyzeWithFrozenCandidateDAnalysis(input.normalized);
+  expect(direct.score).toBe(row.score);
+  expect(direct.level).toBe(row.level);
+  expect(direct.totals.roots).toBeCloseTo(row.roots,10);
+  expect(direct.totals.monthCommand).toBeCloseTo(row.monthCommand,10);
+  const noncanonicalIds=["S03","S04","S09","S10","S11","S12"];
+  if(noncanonicalIds.includes(row.id)){
+   expect(bundle.strength).toBeNull();
+   expect(bundle.invalidEvidence.some(e=>e.code==="noncanonical_hidden_stem")).toBe(true);
+   expect(bundle.limitations).toContain("incomplete_hidden_stems_no_confirmed_strength");
+   const repaired=structuredClone(input);
+   repaired.normalized.hiddenStems=Object.values(repaired.normalized.pillars).flatMap(p=>HIDDEN_ROLES.flatMap(role=>{
+    const stem=CANONICAL_HIDDEN_STEMS[p.branch][role];
+    return stem?[{pillar:p.position,branch:p.branch,stem,element:stemElement(stem),role}]:[];
+   }));
+   const valid=buildEvidenceBundle(repaired);
+   expect(valid.strength).toEqual(analyzeWithFrozenCandidateDAnalysis(repaired.normalized));
+   expect(valid.invalidEvidence).toEqual([]);expect(valid.missingEvidence).toEqual([]);
+   expect(buildEvidenceBundle(repaired)).toEqual(valid);assertSafe(valid);
+   for(const m of bundle.members.filter(m=>m.kind==="hidden")){
+    const p=input.normalized.pillars[m.position!];
+    expect(m.symbol).toBe(CANONICAL_HIDDEN_STEMS[p!.branch][m.role!]);
+   }
+   if(bundle.natal.birthTimeUnknown)expect(bundle.members.some(m=>m.position==="hour")).toBe(false);
+  }else{
+   expect(bundle.strength).toEqual(direct);
+   expect(bundle.invalidEvidence).toEqual([]);
+   expect(bundle.missingEvidence).toEqual([]);
+   assertSafe(bundle);
+  }
   expect(Object.values(bundle.natal.visibleElements)).toEqual(row.elements);
-  expect(bundle.invalidEvidence).toEqual([]);
   expect(buildEvidenceBundle(input)).toEqual(bundle);
-  assertSafe(bundle);
   if(row.id==="S10"||row.id==="S11"){
    const name=row.id==="S10"?"삼합":"방합";
    const g=bundle.relations.find(r=>r.name===name&&r.status==="ambiguous_membership");

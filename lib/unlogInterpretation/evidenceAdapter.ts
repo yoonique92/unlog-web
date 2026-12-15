@@ -6,6 +6,7 @@ import { EVIDENCE_SCHEMA_VERSION,RULEBOOK_VERSION,CALCULATION_BASE_COMMIT } from
 import { STRUCTURAL_RULE_IDS,ACTIVE_SEMANTIC_RULE_IDS } from "./rules/registry";
 import { POSITIONS,validStem,validPair,stemElement,branchElement,stemYinYang } from "./rules/constraints";
 import { selectTiming } from "./rules/temporal";
+import { CANONICAL_HIDDEN_STEMS,HIDDEN_ROLES,canonicalSeason } from "./rules/canonicalIntegrity";
 import { collectRelations } from "./rules/relations";
 import { buildElementEdges,buildRootAndExposureMatches } from "./rules/natal";
 
@@ -47,17 +48,34 @@ export function buildEvidenceBundle(input:EvidenceInput):EvidenceBundle{
  }
  if(snapshot.natal&&(!dayMaster||snapshot.natal.dayMaster.stem!==dayMaster.stem))snapshotMismatch=true;
  const hidden:HiddenStemInfo[]=[],hiddenKeys=new Set<string>();
+ let hiddenInvalid=false,hiddenMissing=false;
+ const hiddenCounts=new Map<string,number>();
+ for(const h of normalized.hiddenStems){
+   if(unknown&&h.pillar==="hour")continue;
+   const key=h.pillar+"."+h.role;hiddenCounts.set(key,(hiddenCounts.get(key)??0)+1);
+ }
  for(const h of normalized.hiddenStems){
    if(unknown&&h.pillar==="hour")continue;
    const p=visible[h.pillar],key=h.pillar+"."+h.role,id="natal."+h.pillar+".hidden."+h.role+":"+h.stem;
-   if(!p||h.branch!==p.branch||!validStem(h.stem)||h.element!==stemElement(h.stem)||!["main","middle","residual"].includes(h.role)||hiddenKeys.has(key)){invalidEvidence.push({field:"normalized.hiddenStems."+key,code:"invalid_or_duplicate_hidden_stem"});strengthInputComplete=false;continue;}
+   if(!p||h.branch!==p.branch||!validStem(h.stem)||h.element!==stemElement(h.stem)||!HIDDEN_ROLES.includes(h.role)||hiddenCounts.get(key)!==1){invalidEvidence.push({field:"normalized.hiddenStems."+key,code:"invalid_or_duplicate_hidden_stem"});strengthInputComplete=false;hiddenInvalid=true;continue;}
+   if(CANONICAL_HIDDEN_STEMS[p.branch]?.[h.role]!==h.stem){invalidEvidence.push({field:"normalized.hiddenStems."+key,code:"noncanonical_hidden_stem"});strengthInputComplete=false;hiddenInvalid=true;continue;}
    hiddenKeys.add(key);hidden.push({...h});
    members.push({id,originId:id,sourceField:"normalized.hiddenStems."+key,scope:"natal",position:h.pillar,kind:"hidden",symbol:h.stem,element:h.element,role:h.role,tenGod:dayMaster?getTenGodForStem(dayMaster.stem,h.stem):null});
  }
- for(const p of positions)if(visible[p]&&!hiddenKeys.has(p+".main")){missingEvidence.push({field:"hiddenStems."+p,code:"missing_main_hidden_stem"});strengthInputComplete=false;}
+ for(const p of positions){
+   const pillar=visible[p];if(!pillar)continue;
+   for(const role of HIDDEN_ROLES){
+     if(CANONICAL_HIDDEN_STEMS[pillar.branch]?.[role]&&!hiddenKeys.has(p+"."+role)){
+       missingEvidence.push({field:"hiddenStems."+p+"."+role,code:role==="main"?"missing_main_hidden_stem":"missing_required_hidden_stem"});
+       strengthInputComplete=false;hiddenMissing=true;
+     }
+   }
+ }
+ if(hiddenInvalid)limitations.push("invalid_hidden_stems_excluded");
+ if(hiddenMissing)limitations.push("incomplete_hidden_stems_no_confirmed_strength");
  const month=visible.month;
- const season=month&&normalized.seasonal.monthBranch===month.branch&&["spring","summer","autumn","winter"].includes(normalized.seasonal.season)?{...normalized.seasonal}:null;
- if(!season)invalidEvidence.push({field:"normalized.seasonal",code:"missing_or_mismatched_month"});
+ const season=month&&normalized.seasonal.monthBranch===month.branch&&canonicalSeason(month.branch)===normalized.seasonal.season?{...normalized.seasonal}:null;
+ if(!season){invalidEvidence.push({field:"normalized.seasonal",code:"missing_or_mismatched_month_season"});limitations.push("invalid_season_no_confirmed_strength");strengthInputComplete=false;}
  let temporal=selectTiming(input,missingEvidence,invalidEvidence,ambiguousEvidence);
  if(snapshotMismatch){invalidEvidence.push({field:"snapshot.natal",code:"snapshot_natal_mismatch"});temporal={annual:null,targetDaeun:null};}
  for(const [scope,period] of [["annual",temporal.annual],["daeun",temporal.targetDaeun]] as const){
