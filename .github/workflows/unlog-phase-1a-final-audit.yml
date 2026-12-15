@@ -22,6 +22,9 @@ jobs:
       - name: Run 1470 context comparisons and diagnostics
         if: ${{ !cancelled() }}
         run: npx vitest run lib/unlogInterpretation/__tests__/phase1aFinalAudit.test.ts --testTimeout=120000
+      - name: Record additional boundary diagnostics
+        if: ${{ !cancelled() }}
+        run: npx vitest run lib/unlogInterpretation/__tests__/phase1aBoundaryDiagnostics.test.ts --testTimeout=120000
       - name: Upload audit results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
