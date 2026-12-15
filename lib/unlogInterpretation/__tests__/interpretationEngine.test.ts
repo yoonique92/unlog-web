@@ -128,6 +128,7 @@ describe("Phase 1B predeclared Golden Case acceptance",()=>{
   expect(carrier(branch)).toBe(carrier(main));expect(x.path([branch.id,main.id],[])).toBeNull();
   const g=outputs.A.temporal.relationGroups.find(g=>g.names.includes("충")&&g.names.includes("형"))!;
   expect(g.relationIds).toHaveLength(2);expect(g.effect).toBe("not_determined");
+  expect(g.membershipStatus).toBe("confirmed");expect(g.confirmedMemberIds).toEqual(["annual.branch","natal.month.branch"]);
   expect(outputs.A.usedOriginIds).toEqual([...new Set(outputs.A.usedOriginIds)].sort());
  });
  it("R20 requires distinct supported paths; R24 preserves ties and unresolved",()=>{
@@ -139,6 +140,17 @@ describe("Phase 1B predeclared Golden Case acceptance",()=>{
   expect(selectPrimary([a,b],[{ruleId:"R22",findingIds:[a.id,b.id],kind:"opposing_directions",status:"unresolved",sharedCarrierIds:[],reason:"test"}],true).status).toBe("unresolved");
   expect(selectPrimary([{...a,status:"limited"}],[],true).status).toBe("limited");
   expect(selectPrimary([],[],false).status).toBe("no_supported_finding");
+ });
+ it("separates observed facts from actual judgment provenance and never treats a shared anchor alone as conflict",()=>{
+  const r=outputs.A;expect(r.judgmentFactIds.every(id=>r.usedFactIds.includes(id))).toBe(true);
+  expect(r.natal.compoundPaths.some(p=>p.kind==="officer_to_resource")).toBe(true);
+  const a=outputs.C.findings.find(f=>f.id==="R17")!,b=outputs.C.findings.find(f=>f.id==="R18")!;
+  const one={...a,counterPaths:[{...a.paths[0],carrierIds:["annual.stem","not_a_member_of_other_finding"]}]};
+  const two={...b,counterPaths:[]};
+  expect(resolveConflicts([one,two]).conflicts[0].kind).not.toBe("opposing_directions");
+  for(const c of r.coexistence){expect(c.opportunityFactIds.length).toBeGreaterThan(0);expect(c.burdenFactIds.length).toBeGreaterThan(0);}
+  expect(outputs.A.findings.find(f=>f.id==="R15")?.capacityContext).toBe("lower_relative_support");
+  expect(outputs.C.findings.find(f=>f.id==="R15")?.capacityContext).toBe("balanced_unresolved");
  });
  it("validator rejects fabricated references, unanchored paths, and duplicate carriers",()=>{
   const b=buildEvidenceBundle(input()),r=checked(b),bad=structuredClone(r);

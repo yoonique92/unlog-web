@@ -16,3 +16,6 @@ All path eligibility checks are deliberately conservative. Existing D is preserv
 
 ## Legacy red tests (must remain visible)
 lib/yearly/buildYearlyOverallCopy.test.ts: change combination line 107:27; caution guidance line 117:27; empty combination fallback line 131:40. Exact names/messages checked by CI, full original tests still run and fail. Existing PostgreSQL integration skip preserved. No deployment.
+
+## Provenance precision follow-up
+Before accepting the trial, distinguish observedFactIds (structural collection) from judgmentFactIds (actual selected path/context references). Unused facts are unused by semantic judgment, not necessarily absent from structural display. R09 records natal-only compound paths distinct from annual candidates. Each opportunity/burden aspect carries its own member/fact/carrier/path references. R20 requires at least one different carrier on each side, not merely the same anchor or a subset. Conflict edges must connect both findings at distinct endpoints. Known mixed-label relations retain confirmed membership while their effect stays unresolved; ambiguous membership never promoted. Capacity context labels are aliases of the frozen D category, not new scores or favorable/unfavorable judgments. R15 indirect paths explicitly include the checked day-to-wealth direction.

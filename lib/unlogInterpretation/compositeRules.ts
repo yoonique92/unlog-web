@@ -1,6 +1,6 @@
-import {EvidenceIndex,unique,roleOf} from "./interpretationEvidence";
+import {EvidenceIndex,unique,roleOf,carrier} from "./interpretationEvidence";
 import type {EvidenceMember} from "./types";
-import type {CompositeRuleId,Theme,Finding,Exclusion,EvidencePath,NatalAnalysis,TemporalAnalysis,Role} from "./interpretationTypes";
+import type {CompositeRuleId,Theme,Finding,Exclusion,EvidencePath,NatalAnalysis,TemporalAnalysis,Role,FindingAspect} from "./interpretationTypes";
 const D="natal.day.stem";
 const descriptors:Record<CompositeRuleId,{theme:Theme;opportunityCodes:string[];burdenCodes:string[]}>={
  R15:{theme:"resources_and_capacity",opportunityCodes:[],burdenCodes:["resource_commitment_and_capacity"]},
@@ -10,9 +10,22 @@ const descriptors:Record<CompositeRuleId,{theme:Theme;opportunityCodes:string[];
  R25:{theme:"support_and_self_direction",opportunityCodes:["support_and_peer_basis"],burdenCodes:[]}
 };
 const ids=Object.keys(descriptors) as CompositeRuleId[];
+// Facets carry separate evidence identities. A supporting path can suggest
+// a potential opportunity and a demand, but the common path is not two votes.
+const facetRoles:Record<string,Role[]>={
+ resource_commitment_and_capacity:["wealth"],support_path_for_external_requirements:["resource"],
+ external_requirements:["officer"],activity_to_resource_path:["output","wealth"],output_consumption:["output"],
+ shared_resource_allocation:["peer","wealth"],support_and_peer_basis:["resource","peer"]};
+function aspects(x:EvidenceIndex,ps:EvidencePath[],codes:string[]):FindingAspect[]{
+ return codes.map(code=>{
+  const members=unique(ps.flatMap(p=>p.memberIds)).map(id=>x.members.get(id)!).filter(m=>{const r=roleOf(m);return !!r&&facetRoles[code].includes(r);});
+  const memberIds=members.map(m=>m.id);
+  return {code,memberIds,factIds:unique(members.flatMap(m=>x.factIds(m))),carrierIds:unique(members.map(carrier)),pathKeys:unique(ps.filter(p=>p.memberIds.some(id=>memberIds.includes(id))).map(p=>p.memberIds.join(">")))};
+ }).filter(a=>a.memberIds.length>0);
+}
 export function evaluateCompositeRules(x:EvidenceIndex,n:NatalAnalysis,t:TemporalAnalysis):{findings:Finding[];exclusions:Exclusion[]}{
  const b=x.bundle,findings:Finding[]=[],exclusions:Exclusion[]=[];
- const fatal=b.schemaVersion!=="UNLOG_EVIDENCE_V1"||b.rulebookVersion!=="1.0.0"||b.strengthVersion!=="D_FROZEN_V1"||b.activeSemanticRuleIds.length!==0||b.invalidEvidence.length>0||!b.natal.dayMaster||!b.natal.season||!b.strength||!x.facts.has("natal.strength")||!x.facts.has("natal.month.season")||!b.temporal.annual||!x.members.has(D)||b.missingEvidence.some(e=>e.field.startsWith("pillars.")||e.field.startsWith("hiddenStems.")||e.field.startsWith("natal."));
+ const fatal=b.schemaVersion!=="UNLOG_EVIDENCE_V1"||b.rulebookVersion!=="1.0.0"||b.strengthVersion!=="D_FROZEN_V1"||b.activeSemanticRuleIds.length!==0||b.invalidEvidence.length>0||!b.natal.dayMaster||!b.natal.season||!b.strength||x.facts.get("natal.strength")?.value!==b.strength?.score||x.facts.get("natal.month.season")?.value!==b.natal.season?.season||!b.temporal.annual||!x.members.has(D)||b.missingEvidence.some(e=>e.field.startsWith("pillars.")||e.field.startsWith("hiddenStems.")||e.field.startsWith("natal."));
  if(fatal){return {findings,exclusions:ids.map(ruleId=>({ruleId,reason:"incomplete_or_invalid_required_evidence",memberIds:[]}))};}
  const strength=b.strength!;
  const paths:Record<CompositeRuleId,EvidencePath[]>={R15:[],R16:[],R17:[],R18:[],R25:[]};
@@ -23,7 +36,7 @@ export function evaluateCompositeRules(x:EvidenceIndex,n:NatalAnalysis,t:Tempora
    if(o.scope===w.scope)continue; // another layer must participate
    const p=x.path([D,o.id,w.id],[{from:D,to:o.id,effect:"drain"},{from:o.id,to:w.id,effect:"drain"}]);
    add("R17",p);
-   if(p?.annualAnchorIds.length&&x.edge(D,w.id,"wealth"))add("R15",p);
+   if(p?.annualAnchorIds.length)add("R15",x.path([D,o.id,w.id],[...p.edges,{from:D,to:w.id,effect:"wealth"}]));
   }
   for(const p of x.of("peer")){
    if(p.scope===w.scope)continue;
@@ -58,7 +71,7 @@ export function evaluateCompositeRules(x:EvidenceIndex,n:NatalAnalysis,t:Tempora
    R15:[["peer","wealth"],["wealth","resource"]],
    R16:[["wealth","resource"],["output","officer"]],
    R17:[["resource","output"],["peer","wealth"]],
-   R18:[["officer","peer"],["output","wealth"]],
+   R18:[["officer","peer"]],
    R25:[["wealth","resource"],["officer","peer"],["resource","output"]]};
   for(const [a,c] of counterPairs[id])for(const m of x.of(a))for(const k of x.of(c)){
    if(!memberIds.has(m.id)&&!memberIds.has(k.id))continue;
@@ -75,8 +88,10 @@ export function evaluateCompositeRules(x:EvidenceIndex,n:NatalAnalysis,t:Tempora
   if(["balanced","balanced_weak","balanced_strong"].includes(strength.level))limitingReasons.push("balanced_range_no_direction_from_strength_alone");
   if(counterPaths.length)limitingReasons.push("opposing_directions_not_resolved");
   if(related.some(g=>g.status==="unresolved"))limitingReasons.push("ambiguous_or_mixed_relation_membership");
+  const opportunities=aspects(x,ps,descriptors[id].opportunityCodes),burdens=aspects(x,ps,descriptors[id].burdenCodes);
+  const capacityContext:Finding["capacityContext"]=strength.level==="weak"?"lower_relative_support":strength.level==="strong"?"higher_relative_support":["very_weak","very_strong"].includes(strength.level)?"extreme_limited":"balanced_unresolved";
   // No claim of benefit even for weak/strong: strength is a contextual condition.
-  findings.push({id,ruleId:id,theme:descriptors[id].theme,status:!b.temporal.targetDaeun||b.natal.birthTimeUnknown||["very_weak","very_strong"].includes(strength.level)?"limited":"candidate",paths:ps,supportingFactIds:unique(ps.flatMap(p=>p.factIds)),supportingOriginIds:origins,annualAnchorIds:anchors,natalContextFactIds,supportingMatchIds:supportMatchIds,counterPaths,relationGroupIds:related.map(g=>g.id).sort(),limitingReasons,strengthLevel:strength.level,interpretation:{opportunityCodes:[...descriptors[id].opportunityCodes],burdenCodes:[...descriptors[id].burdenCodes],effect:"not_determined"}});
+  findings.push({id,ruleId:id,theme:descriptors[id].theme,status:!b.temporal.targetDaeun||b.natal.birthTimeUnknown||["very_weak","very_strong"].includes(strength.level)?"limited":"candidate",paths:ps,supportingFactIds:unique(ps.flatMap(p=>p.factIds)),supportingOriginIds:origins,annualAnchorIds:anchors,natalContextFactIds,supportingMatchIds:supportMatchIds,counterPaths,relationGroupIds:related.map(g=>g.id).sort(),limitingReasons,strengthLevel:strength.level,capacityContext,interpretation:{opportunityCodes:opportunities.map(a=>a.code),burdenCodes:burdens.map(a=>a.code),opportunities,burdens,effect:"not_determined"}});
  }
  return {findings,exclusions};
 }

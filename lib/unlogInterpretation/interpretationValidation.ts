@@ -9,6 +9,8 @@ export function validateInterpretation(b:EvidenceBundle,r:InterpretationResult):
  check(r.appliedRuleIds.every(id=>TRIAL_RULE_IDS.includes(id)),"unapproved_rule");
  check(new Set(r.appliedRuleIds).size===r.appliedRuleIds.length,"duplicate_rule");
  check(r.usedFactIds.every(id=>x.facts.has(id)),"unknown_fact");
+ check(r.judgmentFactIds.every(id=>r.usedFactIds.includes(id)),"judgment_provenance");
+ check(r.observedFactIds.every(id=>x.facts.has(id)),"observed_provenance");
  check(r.usedOriginIds.every(id=>b.facts.some(f=>f.originIds.includes(id))),"unknown_origin");
  check(r.usedOriginIds.length===unique(r.usedOriginIds).length,"duplicate_origin");
  check(r.usedFactIds.length===unique(r.usedFactIds).length,"duplicate_fact");
@@ -29,6 +31,15 @@ export function validateInterpretation(b:EvidenceBundle,r:InterpretationResult):
    check(new Set(p.memberIds.map(id=>{const m=x.members.get(id);return m?carrier(m):id;})).size===p.memberIds.length,"duplicate_carrier");
   }
   check(f.paths.every(p=>p.annualAnchorIds.length>0),"unanchored_path");
+  for(const a of [...f.interpretation.opportunities,...f.interpretation.burdens]){
+   check(a.memberIds.length>0&&a.memberIds.every(id=>f.paths.some(p=>p.memberIds.includes(id))),"aspect_member");
+   check(a.factIds.every(id=>f.supportingFactIds.includes(id)),"aspect_fact");
+   check(a.pathKeys.every(k=>f.paths.some(p=>p.memberIds.join(">")===k)),"aspect_path");
+  }
+ }
+ for(const c of r.coexistence){
+  check(c.opportunityFactIds.length>0&&c.burdenFactIds.length>0,"coexistence_provenance");
+  check(c.opportunityFactIds.every(id=>r.judgmentFactIds.includes(id))&&c.burdenFactIds.every(id=>r.judgmentFactIds.includes(id)),"coexistence_fact");
  }
  check(r.primary.findingIds.every(id=>r.findings.some(f=>f.id===id)),"unknown_primary");
  if(r.primary.status==="no_supported_finding")check(!r.primary.findingIds.length,"fallback");
@@ -36,7 +47,7 @@ export function validateInterpretation(b:EvidenceBundle,r:InterpretationResult):
  for(const g of r.temporal.relationGroups){
   check(g.relationIds.every(id=>b.relations.some(z=>z.id===id)),"relation_reference");
   check(g.effect==="not_determined","relation_effect");
-  if(g.status==="unresolved")check(g.confirmedMemberIds.length===0,"ambiguous_member_promotion");
+  if(g.membershipStatus==="ambiguous")check(g.confirmedMemberIds.length===0,"ambiguous_member_promotion");
  }
  if(b.natal.birthTimeUnknown)check(r.usedFactIds.every(id=>!id.startsWith("natal.hour.")),"unknown_hour_leak");
  return unique(errors);
