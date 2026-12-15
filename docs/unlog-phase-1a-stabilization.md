@@ -1,0 +1,4 @@
+# Phase 1A stabilization
+Base implementation 5a70c90; audit parent 4940c386. No production integration or deployment.
+Canonical integrity reference is a read-only copy of all twelve branch role observations in artifact 16828432033; verified against locked engine in CI. Invalid/missing entries are never synthesized. Six historical synthetic fixtures S03/S04/S09/S10/S11/S12 have noncanonical role order: original fixture and direct D assertions retained, strict Adapter rejects malformed roles; separate canonicalized synthetic input verifies normal behavior.
+Approved copy changes only: overall title to 해오던 일을 지키며 새 기회를 직접 시험해 보는 해, condition expanding detail, employed resetting detail. All other historical copy locks lacking explicit individual approval remain unchanged. Existing 16px design and six paid section contract preserved; love tests separate phase, provenance and safety. Existing policies, Canonical, Formula A, Candidate D frozen.
