@@ -1,0 +1,550 @@
+{
+  "sourceFile": "unlog_golden_case_dataset_v1.json",
+  "sourceSha256": "11625b40626f601d1c43d84ef00f2a6a114e966e91270c2f5ea7fb5d3468ba3b",
+  "ruleVerificationSha256": "a6e868f6e767cac9a46809b6ac51df52c28ffc78c7f81001503ba7528c2c5d45",
+  "note": "Projection of structural input and prior function observations only; synthetic periods use a test-only interval, not historical birth calculation. F baselines remain unpinned until original engine runs.",
+  "profiles": [
+    {
+      "id": "A",
+      "profile": {
+        "birthDate": "2000-01-15",
+        "birthHour": 13,
+        "birthMinute": 0,
+        "birthTimeUnknown": false,
+        "calendarType": "solar",
+        "gender": "female"
+      },
+      "targetYear": 2027,
+      "expected": {
+        "pillars": [
+          "己卯",
+          "丁丑",
+          "壬申",
+          "丙午"
+        ],
+        "annual": "丁未",
+        "daeun": "庚辰",
+        "startYear": 2027,
+        "score": 26,
+        "level": "weak",
+        "monthCommand": -9.333333333333332,
+        "roots": 5
+      }
+    },
+    {
+      "id": "B",
+      "profile": {
+        "birthDate": "1991-06-22",
+        "birthHour": 13,
+        "birthMinute": 0,
+        "birthTimeUnknown": false,
+        "calendarType": "solar",
+        "gender": "female"
+      },
+      "targetYear": 2027,
+      "expected": {
+        "pillars": [
+          "辛未",
+          "甲午",
+          "癸亥",
+          "戊午"
+        ],
+        "annual": "丁未",
+        "daeun": "戊戌",
+        "startYear": 2026,
+        "score": 29,
+        "level": "weak",
+        "monthCommand": -5.333333333333333,
+        "roots": 0
+      }
+    },
+    {
+      "id": "C",
+      "profile": {
+        "birthDate": "1995-09-18",
+        "birthHour": 13,
+        "birthMinute": 0,
+        "birthTimeUnknown": false,
+        "calendarType": "solar",
+        "gender": "male"
+      },
+      "targetYear": 2027,
+      "expected": {
+        "pillars": [
+          "乙亥",
+          "乙酉",
+          "壬子",
+          "丙午"
+        ],
+        "annual": "丁未",
+        "daeun": "壬午",
+        "startYear": 2018,
+        "score": 57,
+        "level": "balanced_strong",
+        "monthCommand": 9.333333333333332,
+        "roots": 8
+      }
+    },
+    {
+      "id": "D",
+      "profile": {
+        "birthDate": "2001-01-15",
+        "birthHour": 12,
+        "birthMinute": 0,
+        "birthTimeUnknown": true,
+        "calendarType": "solar",
+        "gender": "female"
+      },
+      "targetYear": 2027,
+      "expected": {
+        "pillars": [
+          "庚辰",
+          "己丑",
+          "戊寅"
+        ],
+        "annual": "丁未",
+        "daeun": "丙戌",
+        "startYear": 2024,
+        "score": 70,
+        "level": "strong",
+        "monthCommand": 12,
+        "roots": 9.5
+      }
+    },
+    {
+      "id": "E",
+      "profile": {
+        "birthDate": "1985-07-06",
+        "birthHour": 13,
+        "birthMinute": 0,
+        "birthTimeUnknown": false,
+        "calendarType": "lunar",
+        "gender": "female"
+      },
+      "targetYear": 2027,
+      "expected": {
+        "pillars": [
+          "乙丑",
+          "甲申",
+          "壬辰",
+          "丙午"
+        ],
+        "annual": "丁未",
+        "daeun": "戊子",
+        "startYear": 2021,
+        "score": 35,
+        "level": "balanced_weak",
+        "monthCommand": 9.333333333333332,
+        "roots": 2.5
+      }
+    },
+    {
+      "id": "F01",
+      "profile": {
+        "birthDate": "1996-10-18",
+        "birthHour": 9,
+        "birthMinute": 15,
+        "birthTimeUnknown": false,
+        "calendarType": "solar",
+        "gender": "female"
+      },
+      "targetYear": 2027,
+      "expected": null
+    },
+    {
+      "id": "F02",
+      "profile": {
+        "birthDate": "2003-02-05",
+        "birthHour": 23,
+        "birthMinute": 45,
+        "birthTimeUnknown": false,
+        "calendarType": "solar",
+        "gender": "male"
+      },
+      "targetYear": 2027,
+      "expected": null
+    },
+    {
+      "id": "F03",
+      "profile": {
+        "birthDate": "1998-08-23",
+        "birthHour": 12,
+        "birthMinute": 0,
+        "birthTimeUnknown": true,
+        "calendarType": "solar",
+        "gender": "female"
+      },
+      "targetYear": 2028,
+      "expected": null
+    },
+    {
+      "id": "F04",
+      "profile": {
+        "birthDate": "1988-03-17",
+        "birthHour": 14,
+        "birthMinute": 10,
+        "birthTimeUnknown": false,
+        "calendarType": "lunar",
+        "gender": "male"
+      },
+      "targetYear": 2030,
+      "expected": null
+    }
+  ],
+  "synthetic": [
+    {
+      "id": "S01",
+      "pillars": [
+        "庚申",
+        "丁巳",
+        "壬子",
+        "乙卯"
+      ],
+      "hidden": [
+        "庚壬戊",
+        "丙庚戊",
+        "癸",
+        "乙"
+      ],
+      "daeun": "戊辰",
+      "annual": "丁未",
+      "targetYear": 2027,
+      "score": 47,
+      "level": "balanced",
+      "roots": 5,
+      "monthCommand": -5.333333333333333,
+      "elements": [
+        2,
+        2,
+        0,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "S02",
+      "pillars": [
+        "丁巳",
+        "庚申",
+        "壬子",
+        "乙卯"
+      ],
+      "hidden": [
+        "丙庚戊",
+        "庚壬戊",
+        "癸",
+        "乙"
+      ],
+      "daeun": "戊辰",
+      "annual": "丁未",
+      "targetYear": 2027,
+      "score": 58,
+      "level": "balanced_strong",
+      "roots": 2.5,
+      "monthCommand": 9.333333333333332,
+      "elements": [
+        2,
+        2,
+        0,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "S03",
+      "pillars": [
+        "甲午",
+        "丙寅",
+        "壬午",
+        "丁未"
+      ],
+      "hidden": [
+        "丁己",
+        "甲丙戊",
+        "丁己",
+        "己丁乙"
+      ],
+      "daeun": "戊午",
+      "annual": "丁未",
+      "targetYear": 2027,
+      "score": 8,
+      "level": "very_weak",
+      "roots": 0,
+      "monthCommand": -6.666666666666666,
+      "elements": [
+        2,
+        4,
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "S04",
+      "pillars": [
+        "庚申",
+        "丙寅",
+        "壬午",
+        "丁未"
+      ],
+      "hidden": [
+        "庚壬戊",
+        "甲丙戊",
+        "丁己",
+        "己丁乙"
+      ],
+      "daeun": "戊午",
+      "annual": "丁未",
+      "targetYear": 2027,
+      "score": 30,
+      "level": "weak",
+      "roots": 5,
+      "monthCommand": -6.666666666666666,
+      "elements": [
+        1,
+        3,
+        1,
+        2,
+        1
+      ]
+    },
+    {
+      "id": "S05",
+      "pillars": [
+        "甲寅",
+        "乙卯",
+        "壬子",
+        "丙午"
+      ],
+      "hidden": [
+        "甲丙戊",
+        "乙",
+        "癸",
+        "丁己"
+      ],
+      "daeun": "甲寅",
+      "annual": "丁未",
+      "targetYear": 2027,
+      "score": 22,
+      "level": "weak",
+      "roots": 0,
+      "monthCommand": -6.666666666666666,
+      "elements": [
+        4,
+        2,
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "id": "S06",
+      "pillars": [
+        "壬子",
+        "癸亥",
+        "壬子",
+        "乙卯"
+      ],
+      "hidden": [
+        "癸",
+        "壬甲",
+        "癸",
+        "乙"
+      ],
+      "daeun": "壬子",
+      "annual": "辛亥",
+      "targetYear": 2031,
+      "score": 77,
+      "level": "strong",
+      "roots": 4,
+      "monthCommand": 12,
+      "elements": [
+        2,
+        0,
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "S07",
+      "pillars": [
+        "庚申",
+        "辛酉",
+        "壬子",
+        "癸亥"
+      ],
+      "hidden": [
+        "庚壬戊",
+        "辛",
+        "癸",
+        "壬甲"
+      ],
+      "daeun": "庚子",
+      "annual": "辛亥",
+      "targetYear": 2031,
+      "score": 97,
+      "level": "very_strong",
+      "roots": 10.5,
+      "monthCommand": 9.333333333333332,
+      "elements": [
+        0,
+        0,
+        0,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "S08",
+      "pillars": [
+        "庚申",
+        "甲寅",
+        "壬子",
+        "乙卯"
+      ],
+      "hidden": [
+        "庚壬戊",
+        "甲丙戊",
+        "癸",
+        "乙"
+      ],
+      "daeun": "甲寅",
+      "annual": "辛亥",
+      "targetYear": 2031,
+      "score": 44,
+      "level": "balanced_weak",
+      "roots": 5,
+      "monthCommand": -6.666666666666666,
+      "elements": [
+        4,
+        0,
+        0,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "S09",
+      "pillars": [
+        "甲寅",
+        "戊辰",
+        "壬子",
+        "乙卯"
+      ],
+      "hidden": [
+        "甲丙戊",
+        "戊乙癸",
+        "癸",
+        "乙"
+      ],
+      "daeun": "己酉",
+      "annual": "丁未",
+      "targetYear": 2027,
+      "score": 19,
+      "level": "very_weak",
+      "roots": 0,
+      "monthCommand": -9.333333333333332,
+      "elements": [
+        4,
+        0,
+        2,
+        0,
+        2
+      ]
+    },
+    {
+      "id": "S10",
+      "pillars": [
+        "庚申",
+        "戊辰",
+        "壬子",
+        "乙卯"
+      ],
+      "hidden": [
+        "庚壬戊",
+        "戊乙癸",
+        "癸",
+        "乙"
+      ],
+      "daeun": "甲子",
+      "annual": "壬子",
+      "targetYear": 2032,
+      "score": 43,
+      "level": "balanced_weak",
+      "roots": 5,
+      "monthCommand": -9.333333333333332,
+      "elements": [
+        2,
+        0,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "S11",
+      "pillars": [
+        "甲寅",
+        "丁卯",
+        "壬辰",
+        "乙卯"
+      ],
+      "hidden": [
+        "甲丙戊",
+        "乙",
+        "戊乙癸",
+        "乙"
+      ],
+      "daeun": "癸卯",
+      "annual": "乙卯",
+      "targetYear": 2035,
+      "score": 11,
+      "level": "very_weak",
+      "roots": 0,
+      "monthCommand": -6.666666666666666,
+      "elements": [
+        5,
+        1,
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "S12",
+      "pillars": [
+        "庚辰",
+        "己丑",
+        "戊寅"
+      ],
+      "hidden": [
+        "戊乙癸",
+        "己癸辛",
+        "甲丙戊"
+      ],
+      "daeun": "丙戌",
+      "annual": "丁未",
+      "targetYear": 2027,
+      "score": 70,
+      "level": "strong",
+      "roots": 9.5,
+      "monthCommand": 12,
+      "elements": [
+        1,
+        0,
+        4,
+        1,
+        0
+      ]
+    }
+  ],
+  "negativeIds": [
+    "N01",
+    "N02",
+    "N03",
+    "N04",
+    "N05",
+    "N06"
+  ]
+}
