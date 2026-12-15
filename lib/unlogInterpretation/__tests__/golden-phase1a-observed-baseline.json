@@ -1,0 +1,99 @@
+{
+  "sourceCommit": "ec30f9f7c1541b93711e88092a754b47a27b8fc6",
+  "runId": 49430162411,
+  "artifactId": 16828236703,
+  "scope": "Actual canonical observation from original engine; not a semantic or expert-approved expectation",
+  "profiles": {
+    "F01": {
+      "pillars": [
+        "丙子",
+        "戊戌",
+        "戊子",
+        "丙辰"
+      ],
+      "annual": "丁未",
+      "daeun": "乙未",
+      "startYear": 2019,
+      "score": 78,
+      "level": "strong",
+      "monthCommand": 12,
+      "roots": 10,
+      "annualTenGods": [
+        "정인",
+        "겁재"
+      ],
+      "daeunTenGods": [
+        "정관",
+        "겁재"
+      ]
+    },
+    "F02": {
+      "pillars": [
+        "癸未",
+        "甲寅",
+        "庚戌",
+        "丙子"
+      ],
+      "annual": "丁未",
+      "daeun": "辛亥",
+      "startYear": 2024,
+      "score": 32,
+      "level": "weak",
+      "monthCommand": -5.333333333333333,
+      "roots": 0,
+      "annualTenGods": [
+        "정관",
+        "정인"
+      ],
+      "daeunTenGods": [
+        "겁재",
+        "식신"
+      ]
+    },
+    "F03": {
+      "pillars": [
+        "戊寅",
+        "庚申",
+        "壬寅"
+      ],
+      "annual": "戊申",
+      "daeun": "丁巳",
+      "startYear": 2023,
+      "score": 51,
+      "level": "balanced",
+      "monthCommand": 9.333333333333332,
+      "roots": 2.5,
+      "annualTenGods": [
+        "편관",
+        "편인"
+      ],
+      "daeunTenGods": [
+        "정재",
+        "편재"
+      ]
+    },
+    "F04": {
+      "pillars": [
+        "戊辰",
+        "丙辰",
+        "丁巳",
+        "丁未"
+      ],
+      "annual": "庚戌",
+      "daeun": "辛酉",
+      "startYear": 2029,
+      "score": 46,
+      "level": "balanced",
+      "monthCommand": -6.666666666666666,
+      "roots": 3,
+      "annualTenGods": [
+        "정재",
+        "상관"
+      ],
+      "daeunTenGods": [
+        "편재",
+        "편재"
+      ]
+    }
+  }
+}

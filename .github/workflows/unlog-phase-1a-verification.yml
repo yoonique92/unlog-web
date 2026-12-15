@@ -25,6 +25,29 @@ jobs:
         env:
           UNLOG_PHASE1A_REPORT_DIR: evidence-phase1a
         run: npx vitest run lib/unlogInterpretation/__tests__/evidenceAdapter.test.ts --testTimeout=120000
+      - name: Checkout unchanged baseline for exact reading regression
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        uses: actions/checkout@v4
+        with:
+          ref: 49c3bf9bf2a190d913e23fd95120aa7da4256f7a
+          path: .phase1a-baseline
+          persist-credentials: false
+      - name: Compare all 3990 existing readings exactly
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          trap 'rm -rf .phase1a-baseline' EXIT
+          cmp package-lock.json .phase1a-baseline/package-lock.json
+          ln -s "$PWD/node_modules" .phase1a-baseline/node_modules
+          export UNLOG_POLICY_MODE=baseline
+          export UNLOG_POLICY_REPORT="$RUNNER_TEMP/phase1a-before.json"
+          (cd .phase1a-baseline && ./node_modules/.bin/vitest run lib/yearly/yearlyReadingPolicy.test.ts --testTimeout=120000)
+          rm -rf .phase1a-baseline
+          export UNLOG_POLICY_REPORT="$RUNNER_TEMP/phase1a-after.json"
+          ./node_modules/.bin/vitest run lib/yearly/yearlyReadingPolicy.test.ts --testTimeout=120000
+          cmp "$RUNNER_TEMP/phase1a-before.json" "$RUNNER_TEMP/phase1a-after.json"
+          mkdir -p evidence-phase1a
+          node --input-type=module -e 'import fs from "node:fs"; import crypto from "node:crypto"; const x=fs.readFileSync(process.env.RUNNER_TEMP+"/phase1a-after.json"); const j=JSON.parse(x); if(j.rows.length!==210||j.rows.some(r=>r.bodies.length!==19)) process.exit(1); const report={rows:j.rows.length,outputs:j.rows.length*19,exactMatch:true,sha256:crypto.createHash("sha256").update(x).digest("hex")}; console.log("PHASE1A_EXACT_REGRESSION "+JSON.stringify(report)); fs.writeFileSync("evidence-phase1a/exact-regression.json",JSON.stringify(report,null,2));'
       - name: Upload observed evidence
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

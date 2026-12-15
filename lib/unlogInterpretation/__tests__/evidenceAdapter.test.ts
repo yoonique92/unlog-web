@@ -15,6 +15,7 @@ import {buildEvidenceBundle} from "../evidenceAdapter";
 import {POSITIONS,stemElement,branchElement,stemYinYang,branchYinYang} from "../rules/constraints";
 import type {EvidenceInput,EvidenceBundle} from "../types";
 import fixture from "./golden-structural-fixture.json";
+import observedBaseline from "./golden-phase1a-observed-baseline.json";
 
 function original(profile:YearlyCalculationProfile,targetYear:number):EvidenceInput{
  const normalized=calculateSajuWithBoundaryPolicies({birthDate:profile.birthDate,birthHour:profile.birthHour,birthMinute:profile.birthMinute,birthTimeUnknown:profile.birthTimeUnknown,calendar:profile.calendarType,gender:profile.gender,targetYear}).normalized;
@@ -79,8 +80,9 @@ describe("Phase 1A Golden Case structural verification",()=>{
   expect(bundle.missingEvidence).toEqual([]);
   expect(buildEvidenceBundle(input)).toEqual(bundle);
   assertSafe(bundle);
-  if(row.expected){
-   const e=row.expected;
+  const observed=observedBaseline.profiles[row.id as keyof typeof observedBaseline.profiles];
+  const e=row.expected??observed;
+  if(e){
    expect(Object.values(prior.pillars).map(p=>p.stem+p.branch)).toEqual(e.pillars);
    expect(bundle.temporal.annual?.ganzhi).toBe(e.annual);
    expect(bundle.temporal.targetDaeun?.ganzhi).toBe(e.daeun);
@@ -89,6 +91,10 @@ describe("Phase 1A Golden Case structural verification",()=>{
    expect(bundle.strength?.level).toBe(e.level);
    expect(bundle.strength?.totals.monthCommand).toBeCloseTo(e.monthCommand,10);
    expect(bundle.strength?.totals.roots).toBeCloseTo(e.roots,10);
+   if(observed){
+    expect([bundle.temporal.annual?.stemTenGod,bundle.temporal.annual?.branchTenGod]).toEqual(observed.annualTenGods);
+    expect([bundle.temporal.targetDaeun?.stemTenGod,bundle.temporal.targetDaeun?.branchTenGod]).toEqual(observed.daeunTenGods);
+   }
   }
   console.log("PHASE1A_BUNDLE "+JSON.stringify({id:row.id,members:bundle.members.length,facts:bundle.facts.length,relations:bundle.relations.length,ambiguous:bundle.ambiguousEvidence,linkedAliases:bundle.sourceSignalAliases.filter(x=>x.status==="linked").length,strength:bundle.strength?.score,missing:bundle.missingEvidence,invalid:bundle.invalidEvidence}));
  });
@@ -169,6 +175,26 @@ describe("Phase 1A Golden Case structural verification",()=>{
   i.snapshot.targetYear=d.startYear+9;i.snapshot.timing.annual={...i.snapshot.timing.annual,year:i.snapshot.targetYear};i.normalized.seyun=[i.snapshot.timing.annual];
   expect(buildEvidenceBundle(i).temporal.targetDaeun).toEqual(d);
   i.snapshot.targetYear++;expect(buildEvidenceBundle(i).temporal.targetDaeun).toBeNull();
+ });
+ it("rejects a valid ganji with forged ten-god labels",()=>{
+  const i=syntheticInput(fixture.synthetic[0]);
+  i.snapshot.timing.annual={...i.snapshot.timing.annual,stemTenGod:"비견"};
+  i.normalized.seyun=[i.snapshot.timing.annual];
+  const b=buildEvidenceBundle(i);
+  expect(b.temporal.annual).toBeNull();
+  expect(b.facts.some(f=>f.id.startsWith("annual."))).toBe(false);
+  expect(b.invalidEvidence.some(x=>x.code==="inconsistent_transit_ten_god")).toBe(true);
+ });
+ it("root, exposure, element and pair origin evidence remain structural",()=>{
+  const b=buildEvidenceBundle(syntheticInput(fixture.synthetic[0]));
+  expect(b.rootMatches).toContainEqual(expect.objectContaining({kind:"same_stem_root",memberIds:["natal.day.stem","natal.year.hidden.middle:壬"]}));
+  expect(b.rootMatches).toContainEqual(expect.objectContaining({kind:"same_element_support",memberIds:["natal.day.stem","natal.day.hidden.main:癸"]}));
+  expect(b.exposureMatches).toContainEqual(expect.objectContaining({kind:"exact_stem_exposure",memberIds:["natal.year.stem","natal.year.hidden.main:庚"]}));
+  expect(b.elementEdges).toContainEqual(expect.objectContaining({from:"natal.day.stem",to:"annual.stem",effect:"wealth"}));
+  expect(b.facts.find(f=>f.id==="annual.stem.tenGod")?.sourceField).toBe("snapshot.timing.annual.stemTenGod");
+  const d=buildEvidenceBundle(syntheticInput(fixture.synthetic[11]));
+  const pair=d.relations.filter(r=>r.candidateMemberIds.includes("annual.branch")&&r.candidateMemberIds.includes("natal.month.branch")&&["충","형"].includes(r.name));
+  expect(pair).toHaveLength(2);expect(new Set(pair.map(r=>r.pairOrGroupOriginId)).size).toBe(1);
  });
  it("exports observed bundles and baseline observations without semantic answers",()=>{
   expect(Object.keys(observations)).toHaveLength(9);

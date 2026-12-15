@@ -63,6 +63,11 @@ export function buildEvidenceBundle(input:EvidenceInput):EvidenceBundle{
  for(const [scope,period] of [["annual",temporal.annual],["daeun",temporal.targetDaeun]] as const){
    if(!period)continue;
    const source=scope==="annual"?"snapshot.timing.annual":"snapshot.timing.targetDaeun";
+   if(!dayMaster||period.stemTenGod!==getTenGodForStem(dayMaster.stem,period.stem)||period.branchTenGod!==getTenGodForBranch(dayMaster.stem,period.branch)){
+     invalidEvidence.push({field:source,code:"inconsistent_transit_ten_god"});
+     if(scope==="annual")temporal.annual=null;else temporal.targetDaeun=null;
+     continue;
+   }
    for(const kind of ["stem","branch"] as const){
      const symbol=period[kind],id=scope+"."+kind,tenGod=kind==="stem"?period.stemTenGod:period.branchTenGod;
      const expected=dayMaster?(kind==="stem"?getTenGodForStem(dayMaster.stem,symbol):getTenGodForBranch(dayMaster.stem,symbol)):null;
@@ -74,7 +79,7 @@ export function buildEvidenceBundle(input:EvidenceInput):EvidenceBundle{
  members.sort(sortById);
  for(const m of members){
    facts.push({id:m.id,sourceField:m.sourceField,memberIds:[m.id],originIds:[m.originId],ruleIds:m.scope==="natal"?["R01",m.kind==="hidden"?"R08":"R06"]:m.scope==="annual"?["R12"]:["R11"],status:"known",sourceSignalIds:[],value:m.symbol});
-   if(m.tenGod!==null)facts.push({id:m.id+".tenGod",sourceField:m.scope==="natal"&&m.kind!=="hidden"?"normalized.tenGods."+m.position+"."+m.kind:m.sourceField+".tenGod",memberIds:[m.id],originIds:[m.originId,"natal.day.stem"],ruleIds:["R07"],status:"known",sourceSignalIds:[],value:m.tenGod});
+   if(m.tenGod!==null)facts.push({id:m.id+".tenGod",sourceField:m.scope==="natal"?(m.kind==="hidden"?"getTenGodForStem(normalized.dayMaster.stem,"+m.sourceField+".stem)":"normalized.tenGods["+m.position+","+m.kind+"].name"):(m.scope==="annual"?"snapshot.timing.annual.":"snapshot.timing.targetDaeun.")+(m.kind==="stem"?"stemTenGod":"branchTenGod"),memberIds:[m.id],originIds:[m.originId,"natal.day.stem"],ruleIds:["R07"],status:"known",sourceSignalIds:[],value:m.tenGod});
  }
  if(season)facts.push({id:"natal.month.season",sourceField:"normalized.seasonal",memberIds:["natal.month.branch"],originIds:["natal.month.branch"],ruleIds:["R02"],status:"known",sourceSignalIds:[],value:season.season});
  let strength:ReturnType<typeof analyzeWithFrozenCandidateDAnalysis>|null=null;
