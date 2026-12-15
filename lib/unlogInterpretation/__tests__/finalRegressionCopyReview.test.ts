@@ -27,6 +27,7 @@ it("reviews legacy raw titles and displayed titles with original provenance and 
   expect(r.signals.map(x=>x.id).sort()).toEqual([...r.raw.sourceSignalIds].sort());
   expect(r.raw.body.split("\n\n")).toHaveLength(2);
   expect(r.raw.body).not.toMatch(/반드시|무조건|확실히|틀림없이|겠네요[.!?]|겠죠[.!?]|고요[.!?]/);
+  expect(r.voice.filter(x=>x.code==="repeated_ending"||x.code==="formal_only_paragraph")).toEqual([]);
  }
  const composite=buildMonthlyCompositeSignals(buildMonthlyCompositeFacts(profile,2032)),monthly=buildMonthlyFortuneCopies(composite).map(copy=>({copy,signals:composite.months.find(m=>m.displayMonth===copy.displayMonth)!.signals.filter(s=>copy.sourceSignalIds.includes(s.id))}));
  const overall=[2027,2032].map(targetYear=>{

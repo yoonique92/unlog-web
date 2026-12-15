@@ -71,3 +71,10 @@ Existing validator groups consecutive formal endings; no semantic change and no 
 
 ## UI
 14px stem/branch labels were intentionally introduced in f30df32e40a14f92c9f7f7d06201606333c3980b with break-keep and leading-5; test expected 10px in yearly variant only. No component changes; real-browser fixture uses the existing component and actual built CSS.
+
+## Follow-up after first full CI (49510055820)
+The 14px assertions and four real-browser geometry checks passed. The existing color assertion reached a stale direct-parent assumption: commit 91e891a4dc02ca474f985a1e725697630b6d2be9 inserted the text-center wrapper. Test now checks that wrapper, the outer alignment class, and exact RGB on the existing card. No UI production change.
+Additional current 2032 job_seeking and freelance_self_employed diagnostics found three consecutive formal endings in the resetting phase. Approved same-meaning micro-edits (source and exact expected first paragraph only):
+- job_seeking: 지원 수를 무작정 늘리기보다 기존 강점을 살릴 수 있는지, 면접에서 설명할 경험이 있는지를 비교하며 범위를 넓히는 쪽이 유리합니다. → 지원 수를 무작정 늘리기보다 기존 강점을 살릴 수 있는지, 면접에서 설명할 경험이 있는지를 비교하며 범위를 넓히는 쪽이 유리해요.
+- freelance_self_employed: 일감 수보다 실제 투입 시간과 수익 구조를 비교하고, 기존 거래를 해치지 않는 범위에서 새 프로젝트를 받는 방식이 알맞습니다. → 일감 수보다 실제 투입 시간과 수익 구조를 비교하고, 기존 거래를 해치지 않는 범위에서 새 프로젝트를 받는 방식이 알맞아요.
+The comparator allows only these exact changes in the corresponding existing career context and phase. No other user-facing output changes allowed.

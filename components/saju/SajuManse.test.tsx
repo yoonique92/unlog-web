@@ -279,9 +279,11 @@ describe("SajuManse", () => {
     expect(screen.getByText("정인").className).toContain("text-[14px]");
 
     const stem = within(section as HTMLElement).getByText("甲");
-    expect(stem.parentElement?.style.backgroundColor).toBe(
-      "rgb(214, 237, 220)"
-    );
+    // 91e891a centers the text group inside the existing colored pillar card.
+    expect(stem.parentElement?.className).toContain("w-full text-center");
+    const coloredCard = stem.parentElement?.parentElement;
+    expect(coloredCard?.className).toContain("items-center justify-center");
+    expect(coloredCard?.style.backgroundColor).toBe("rgb(214, 237, 220)");
     expect(within(section as HTMLElement).getByText("갑")).toBeTruthy();
     expect(within(section as HTMLElement).queryByText("12운성")).toBeNull();
     expect(within(section as HTMLElement).queryByText("12신살")).toBeNull();
