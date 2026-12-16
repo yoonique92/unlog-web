@@ -1,7 +1,7 @@
 import {EvidenceIndex,carrier,unique,roleOf} from "./interpretationEvidence";
 import type {EvidenceMember,EvidenceMatch} from "./types";
-import type {NatalAnalysis,TemporalAnalysis,Finding,JudgmentHandoff,JudgmentUnit,EvidencePath,CompositeRuleId,TrialRuleId} from "./interpretationTypes";
-import type {SemanticJudgment,NatalInterpretation,AnnualInteraction,QualifiedClaim,ClaimCode,CriterionId,JudgmentConnection,CoreGroup,ClaimReference} from "./judgmentCriteriaTypes";
+import type {NatalAnalysis,TemporalAnalysis,Finding,JudgmentHandoff,JudgmentUnit,EvidencePath,TrialRuleId} from "./interpretationTypes";
+import type {SemanticJudgment,NatalInterpretation,AnnualInteraction,QualifiedClaim,ClaimCode,CriterionId,JudgmentConnection,CoreGroup,ClaimReference,J01EvidenceScope} from "./judgmentCriteriaTypes";
 const D="natal.day.stem",MONTH="natal.month.branch";
 const key=(p:EvidencePath)=>p.memberIds.join(">");
 const pathIdentity=(p:EvidencePath)=>key(p)+"|"+p.edges.map(e=>e.from+":"+e.to+":"+e.effect).sort().join(",");
@@ -30,21 +30,17 @@ function actualPaths(u:JudgmentUnit,findings:Finding[]){
 }
 // Only replace actual annual endpoints with visible, known, nonannual endpoints
 // of the same exact ten-god. Preserve all nonannual endpoints and edge directions.
-function backgroundAnalogues(x:EvidenceIndex,p:EvidencePath,ruleId:CompositeRuleId):EvidencePath[]{
+function backgroundAnalogues(x:EvidenceIndex,p:EvidencePath):EvidencePath[]{
  const opts=p.memberIds.map(id=>{const m=knownMember(x,id);if(!m)return [];return m.scope!=="annual"?[m]:x.bundle.members.filter(a=>a.scope!=="annual"&&a.kind!=="hidden"&&a.id!==D&&a.tenGod===m.tenGod&&x.known(a));});
  const out:EvidencePath[]=[];
  function walk(ms:EvidenceMember[],i:number){
   if(i<opts.length){for(const m of opts[i])walk([...ms,m],i+1);return;}
   if(new Set(ms.map(carrier)).size!==ms.length)return;
-  // A background analogue is NOT an annual activation. R09 already
-  // recognizes same-natal-scope compound paths. Keep those paths when
-  // all endpoints are natal; otherwise keep the existing layer restriction.
-  const natalOnly=ms.every(m=>m.scope==="natal");
-  const natalCompound=ruleId==="R16"||ruleId==="R17"||ruleId==="R25"||ruleId==="R15"&&ms.length===3;
-  if(!(natalOnly&&natalCompound)){
-   if(ruleId==="R16"&&ms[0].scope===ms[1].scope)return;
-   if((ruleId==="R17"||ruleId==="R18"||ruleId==="R15"&&ms.length===3)&&ms[1].scope===ms[2].scope)return;
-  }
+  // A background analogue describes the same structural direction, not a
+  // newly activated composite rule. Same-natal and same-daeun counterparts
+  // can exist even where the annual rule requires different scopes.
+  // Exact subtype, retained endpoints, distinct carriers and actual edges
+  // remain mandatory.
   const map=new Map(p.memberIds.map((id,k)=>[id,ms[k].id]));
   const q=x.path(ms.map(m=>m.id),p.edges.map(e=>({from:map.get(e.from)!,to:map.get(e.to)!,effect:e.effect})));
   if(q&&!q.annualAnchorIds.length)out.push(q);
@@ -65,35 +61,55 @@ export function buildSemanticJudgment(x:EvidenceIndex,n:NatalAnalysis,t:Temporal
  const blocked=h.readiness==="blocked"||!x.bundle.strength||!x.bundle.temporal.annual||x.bundle.invalidEvidence.length>0;
  const limited=h.readiness==="limited"||n.status==="limited"||!x.bundle.temporal.targetDaeun||["very_weak","very_strong"].includes(n.strength?.level??"");
  const eligible=h.units.filter(u=>h.eligibleUnitIds.includes(u.id)&&u.status==="candidate");
- function claim(u:JudgmentUnit,criterion:CriterionId,code:ClaimCode,refs:ClaimReference[],ids:string[],extraFacts:string[]=[],matches:EvidenceMatch[]=[],relations:string[]=[],source:QualifiedClaim["source"]="approved_conditional_product_policy",extraLimits:string[]=[]){
+ function claim(u:JudgmentUnit,criterion:CriterionId,code:ClaimCode,refs:ClaimReference[],ids:string[],extraFacts:string[]=[],matches:EvidenceMatch[]=[],relations:string[]=[],source:QualifiedClaim["source"]="approved_conditional_product_policy",extraLimits:string[]=[],j01Evidence?:J01EvidenceScope){
   if(!refs.length)return;
-  const memberIds=unique([...ids,...matches.flatMap(m=>m.memberIds)]),factIds=unique([...factsFor(x,memberIds),...extraFacts.filter(id=>x.facts.has(id))]);
+  const memberIds=unique(j01Evidence?ids:[...ids,...matches.flatMap(m=>m.memberIds)]),factIds=unique([...factsFor(x,memberIds),...extraFacts.filter(id=>x.facts.has(id))]);
   if(!factIds.length)return;
   const refIds=refs.map(r=>r.findingId+"|"+r.pathKey).sort();
   const id=[criterion,code,u.id,...refIds,...unique(ids)].join("::");
   const ruleIds:TrialRuleId[]=[...new Set(refs.map(r=>r.findingId))];
   if(criterion==="J01"&&n.status==="known")ruleIds.unshift("R09");
-  claims.push({id,criterion,code,unitId:u.id,ruleIds,memberIds,factIds,originIds:unique([...origins(x,factIds),...matches.flatMap(m=>m.originIds)]),matchIds:unique(matches.map(m=>m.id)),relationGroupIds:unique(relations),pathReferences:refs,source,status:limited||u.status==="limited"?"limited":"conditional",effect:"not_determined",limitations:unique([...u.limitations,...extraLimits,"no_confirmed_effect_or_event"])});
+  claims.push({id,criterion,code,unitId:u.id,ruleIds,memberIds,factIds,originIds:unique([...origins(x,factIds),...(j01Evidence?[]:matches.flatMap(m=>m.originIds))]),matchIds:unique(matches.map(m=>m.id)),relationGroupIds:unique(relations),pathReferences:refs,source,status:limited||u.status==="limited"?"limited":"conditional",effect:"not_determined",limitations:unique([...u.limitations,...extraLimits,"no_confirmed_effect_or_event"]),...(j01Evidence?{j01Evidence}:{})});
  }
  if(!blocked)for(const u of h.units){
-  const paths=actualPaths(u,findings),refs=paths.map(p=>p.ref),matches=relevantMatches(x,u),contextIds=unique([D,MONTH,...matches.flatMap(m=>m.memberIds)].filter(id=>!!knownMember(x,id)));
-  const rels=directRelations(t,u,contextIds),level=n.strength?.level,month=natalInterpretation.monthDirection;
+  const paths=actualPaths(u,findings),matches=relevantMatches(x,u),contextIds=unique([D,MONTH,...matches.flatMap(m=>m.memberIds)].filter(id=>!!knownMember(x,id)));
+  const level=n.strength?.level,month=natalInterpretation.monthDirection;
   const supportPaths=paths.filter(({p})=>p.memberIds.some(id=>{const m=knownMember(x,id);return !!m&&(roleOf(m)==="resource"||roleOf(m)==="peer");}));
   const activityPaths=paths.filter(({f})=>f.id==="R17");
   const actualDrain=natalInterpretation.drainControlMemberIds;
-  const extraFacts=["natal.strength","natal.month.season"];
-  // Existing R09/R15 contextual conditions are conditional, never a strength
-  // formula, an outcome, or a comparison between units.
+  // J01 describes natal conditions alongside a specific annual path. It does
+  // not make the whole natal context or a root/exposure match a path endpoint.
+  function contextualClaim(code:ClaimCode,selected:typeof paths,conditionIds:string[]=[],conditionMatches:EvidenceMatch[]=[],explicitControls?:EvidencePath[]){
+   const ids=unique(selected.flatMap(a=>a.p.memberIds)),anchors=unique(selected.flatMap(a=>a.p.annualAnchorIds));
+   const directCarriers=new Set(ids.filter(id=>id!==D).flatMap(id=>{const m=knownMember(x,id);return m?[carrier(m)]:[];}));
+   const directlyLinked=allMatches(x).filter(m=>m.memberIds.some(id=>{const member=knownMember(x,id);return !!member&&id!==D&&(ids.includes(id)||directCarriers.has(carrier(member)));}));
+   const counterPaths=dedup(explicitControls??u.annualCounterPaths.concat(u.backgroundCounterPaths).filter(q=>q.memberIds.some(id=>id!==D&&ids.includes(id))));
+   const counterIds=counterPaths.flatMap(p=>p.memberIds);
+   const relevantIds=new Set([...ids,...counterIds,...directlyLinked.flatMap(m=>m.memberIds)]);
+   // Only the actual path's annual anchors and directly linked endpoints go
+   // into direct relation references. Month/day-root contextual links stay
+   // available separately, including unresolved/ambiguous membership.
+   const relations=unique(t.relationGroups.filter(g=>g.candidateMemberIds.some(id=>anchors.includes(id))&&g.candidateMemberIds.some(id=>relevantIds.has(id)&&!anchors.includes(id)&&id!==D)).map(g=>g.id));
+   const backgroundIds=unique([MONTH,...matches.filter(m=>m.memberIds.includes(D)).flatMap(m=>m.memberIds)]);
+   const backgroundRelationGroupIds=unique(t.relationGroups.filter(g=>g.candidateMemberIds.some(id=>anchors.includes(id))&&g.candidateMemberIds.some(id=>backgroundIds.includes(id)&&!anchors.includes(id)&&id!==D)).map(g=>g.id)).filter(id=>!relations.includes(id));
+   const conditionMemberIds=unique([MONTH,...conditionIds,...conditionMatches.flatMap(m=>m.memberIds)].filter(id=>!!knownMember(x,id)));
+   const relatedMatchFactIds=factsFor(x,directlyLinked.flatMap(m=>m.memberIds));
+   const scope:J01EvidenceScope={backgroundRef:"natalInterpretation",conditionMemberIds,conditionFactIds:unique([...factsFor(x,conditionMemberIds),...["natal.strength","natal.month.season"].filter(id=>x.facts.has(id))]),
+    conditionMatchIds:unique(conditionMatches.map(m=>m.id)),relatedMatchFactIds,relatedMatchOriginIds:unique([...origins(x,relatedMatchFactIds),...directlyLinked.flatMap(m=>m.originIds)]),
+    counterPaths,backgroundRelationGroupIds};
+   claim(u,"J01",code,selected.map(a=>a.ref),ids,[],directlyLinked,relations,"approved_conditional_product_policy",[],scope);
+  }
+  // The approved conditions (including frozen strength) are unchanged.
   if(!limited&&natalInterpretation.status==="known"&&month){
    if(isSupport(month)&&["balanced_strong","strong"].includes(level??"")&&natalInterpretation.exactDayRootIds.length&&activityPaths.length)
-    claim(u,"J01","rooted_support_with_activity_resource_path",activityPaths.map(a=>a.ref),[...contextIds,...activityPaths.flatMap(a=>a.p.memberIds)],extraFacts,matches,rels);
+    contextualClaim("rooted_support_with_activity_resource_path",activityPaths,[],allMatches(x).filter(m=>natalInterpretation.exactDayRootIds.includes(m.id)));
    if(isSupport(month)&&["balanced_weak","weak"].includes(level??"")&&actualDrain.length)
-    claim(u,"J01","support_and_drain_control_context",refs,[...contextIds,...actualDrain,...u.memberIds],extraFacts,matches,rels);
+    contextualClaim("support_and_drain_control_context",paths,actualDrain);
    if(isDrain(month)&&level==="weak"&&supportPaths.length)
-    claim(u,"J01","support_under_control_or_drain_context",supportPaths.map(a=>a.ref),[...contextIds,...supportPaths.flatMap(a=>a.p.memberIds)],extraFacts,matches,rels);
+    contextualClaim("support_under_control_or_drain_context",supportPaths);
    const supportIds=unique(supportPaths.flatMap(a=>a.p.memberIds).filter(id=>{const m=knownMember(x,id);return !!m&&roleOf(m)==="resource";}));
    const controls=u.annualCounterPaths.concat(u.backgroundCounterPaths).filter(p=>p.edges.some(e=>e.effect==="wealth"&&supportIds.includes(e.to)));
-   if(controls.length)claim(u,"J01","support_with_control_direction",supportPaths.map(a=>a.ref),[...contextIds,...supportIds,...controls.flatMap(p=>p.memberIds)],extraFacts,matches,rels);
+   if(controls.length)contextualClaim("support_with_control_direction",supportPaths,[],[],controls);
   }
   // Existing aspect codes retained as allowed perspectives, not predictions.
   for(const a of u.facets){
@@ -107,7 +123,7 @@ export function buildSemanticJudgment(x:EvidenceIndex,n:NatalAnalysis,t:Temporal
     const valid=role==="resource"&&(f.id==="R16"||f.id==="R25")||role==="peer"&&(f.id==="R18"||f.id==="R25")||role==="output"&&f.id==="R17";
     if(code&&valid)claim(u,"J02",code,[ref],p.memberIds,[],matches.filter(a=>a.memberIds.includes(id)),directRelations(t,u,[id]));
    }
-   const background=backgroundAnalogues(x,p,f.id);
+   const background=backgroundAnalogues(x,p);
    const counters=dedup(u.annualCounterPaths.filter(q=>q.memberIds.some(id=>id!==D&&p.memberIds.includes(id))));
    const tags:AnnualInteraction["tags"]=[background.length?"existing_structure_reconnected":"annual_connection_added"];
    if(p.scopes.includes("daeun"))tags.push("daeun_mediated");

@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feat/2026-12-16-phase-1b-final-criteria
+      - fix/2026-12-17-phase-1b-final-closure
 permissions:
   contents: read
 jobs:
@@ -25,6 +26,22 @@ jobs:
         env:
           UNLOG_PHASE1A_REPORT_DIR: evidence-phase1a
         run: npx vitest run lib/unlogInterpretation/__tests__/evidenceAdapter.test.ts --testTimeout=120000
+      - name: Checkout exact final-criteria audit baseline
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        uses: actions/checkout@v4
+        with:
+          ref: 52844b2660fb65b40886ff034fe8e54f2473126f
+          path: .closure-baseline
+          persist-credentials: false
+      - name: Capture original 34-case J01-J04 results
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          trap 'rm -rf .closure-baseline' EXIT
+          cmp package-lock.json .closure-baseline/package-lock.json
+          ln -s "$PWD/node_modules" .closure-baseline/node_modules
+          export UNLOG_QUALITY_CAPTURE="$PWD/stabilization-results/quality/closure-before.json"
+          (cd .closure-baseline && ./node_modules/.bin/vitest run lib/unlogInterpretation/__tests__/judgmentQualityCapture.test.ts --testTimeout=120000)
       - name: Checkout unchanged audit baseline
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         uses: actions/checkout@v4
@@ -49,8 +66,9 @@ jobs:
           (cd .stabilization-baseline && ./node_modules/.bin/vitest run lib/unlogInterpretation/__tests__/judgmentQualityCapture.test.ts --testTimeout=120000)
           rm -rf .stabilization-baseline
           export UNLOG_QUALITY_CAPTURE="$PWD/stabilization-results/quality/after.json"
-          ./node_modules/.bin/vitest run lib/unlogInterpretation/__tests__/judgmentQualityCapture.test.ts lib/unlogInterpretation/__tests__/judgmentQuality.test.ts lib/unlogInterpretation/__tests__/finalCriteria.test.ts lib/unlogInterpretation/__tests__/finalCriteriaBackground.test.ts --testTimeout=120000
+          ./node_modules/.bin/vitest run lib/unlogInterpretation/__tests__/judgmentQualityCapture.test.ts lib/unlogInterpretation/__tests__/judgmentQuality.test.ts lib/unlogInterpretation/__tests__/finalCriteria.test.ts lib/unlogInterpretation/__tests__/finalCriteriaBackground.test.ts lib/unlogInterpretation/__tests__/finalClosure.test.ts --testTimeout=120000
           node scripts/verify-phase1b-final-criteria.mjs
+          node scripts/verify-phase1b-final-closure.mjs
           export UNLOG_PHASE1A_REPORT_DIR="$PWD/stabilization-results/after"
           export UNLOG_STABILIZATION_SNAPSHOT="$PWD/stabilization-results/after-snapshot.json"
           ./node_modules/.bin/vitest run lib/unlogInterpretation/__tests__/evidenceAdapter.test.ts lib/unlogInterpretation/__tests__/stabilizationSnapshot.test.ts --testTimeout=120000
@@ -74,6 +92,9 @@ jobs:
       - name: Verify exact existing failing IDs and assertions
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: node scripts/check-phase1b-existing-failures.mjs
+      - name: Verify TypeScript without emitting
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: npx tsc --noEmit
       - name: Build GitHub Pages from source
         id: pages
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}

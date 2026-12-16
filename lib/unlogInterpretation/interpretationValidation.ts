@@ -64,6 +64,23 @@ export function validateInterpretation(b:EvidenceBundle,r:InterpretationResult):
   check(c.memberIds.every(id=>x.members.has(id)),"semantic_claim_member");
   check(c.effect==="not_determined","semantic_effect");
   check(c.pathReferences.every(ref=>r.findings.some(f=>f.id===ref.findingId&&f.paths.some(p=>p.memberIds.join(">")===ref.pathKey&&p.annualAnchorIds.length))),"semantic_claim_path");
+  if(c.criterion==="J01"){
+   const scope=c.j01Evidence;
+   check(!!scope&&scope.backgroundRef==="natalInterpretation","j01_scope");
+   const paths=c.pathReferences.flatMap(ref=>r.findings.filter(f=>f.id===ref.findingId).flatMap(f=>f.paths.filter(p=>p.memberIds.join(">")===ref.pathKey)));
+   const ids=unique(paths.flatMap(p=>p.memberIds)),facts=unique(paths.flatMap(p=>p.factIds));
+   check(JSON.stringify(c.memberIds)===JSON.stringify(ids)&&JSON.stringify(c.factIds)===JSON.stringify(facts),"j01_direct_path_scope");
+   if(scope){
+    const matchIndex=new Map([...b.rootMatches,...b.exposureMatches].map(m=>[m.id,m]));
+    const relatedCarriers=new Set(ids.filter(id=>id!=="natal.day.stem").map(id=>x.members.get(id)).filter(m=>!!m).map(carrier));
+    check(scope.conditionMemberIds.every(id=>r.natal.members.some(m=>m.id===id))&&scope.conditionFactIds.every(id=>x.facts.has(id)),"j01_background_condition");
+    check(scope.conditionMatchIds.every(id=>r.semanticJudgment.natalInterpretation.exactDayRootIds.includes(id)),"j01_condition_match");
+    check(c.matchIds.every(id=>matchIndex.get(id)?.memberIds.some(mid=>{const m=x.members.get(mid);return mid!=="natal.day.stem"&&!!m&&relatedCarriers.has(carrier(m));})),"j01_direct_match");
+    check(scope.relatedMatchFactIds.every(id=>x.facts.has(id)),"j01_match_fact");
+    check(scope.counterPaths.every(p=>p.memberIds.some(id=>id!=="natal.day.stem"&&ids.includes(id))&&p.edges.every(e=>!!x.edge(e.from,e.to,e.effect))&&p.factIds.every(id=>x.facts.has(id))),"j01_counter_scope");
+    check(scope.backgroundRelationGroupIds.every(id=>!c.relationGroupIds.includes(id)&&r.temporal.relationGroups.some(g=>g.id===id)),"j01_background_relation");
+   }
+  }else check(!c.j01Evidence,"j01_scope_on_other_criterion");
  }
  check(r.semanticJudgment.allowedClaims.every(id=>r.semanticJudgment.claims.some(c=>c.id===id&&c.status==="conditional")),"semantic_allowed_claim");
  if(r.semanticJudgment.coreJudgment.status==="limited"||r.semanticJudgment.coreJudgment.status==="blocked")check(r.semanticJudgment.allowedClaims.length===0,"semantic_limit");

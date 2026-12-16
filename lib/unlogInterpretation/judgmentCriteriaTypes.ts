@@ -8,11 +8,21 @@ export type ClaimCode=
  "existing_structure_reconnected"|"daeun_mediated"|"annual_connection_added"|"annual_counter_direction"|
  "resource_commitment_and_capacity"|"support_path_for_external_requirements"|"external_requirements"|"activity_to_resource_path"|"output_consumption"|"shared_resource_allocation"|"support_and_peer_basis";
 export interface ClaimReference {findingId:CompositeRuleId;pathKey:string}
+/** J01 only: the top-level member/fact/origin IDs are actual referenced path evidence.
+ * Global natal context, conditions, linked matches and opposing directions have distinct scopes. */
+export interface J01EvidenceScope {
+ backgroundRef:"natalInterpretation";
+ conditionMemberIds:string[];conditionFactIds:string[];conditionMatchIds:string[];
+ relatedMatchFactIds:string[];relatedMatchOriginIds:string[];
+ counterPaths:EvidencePath[];
+ backgroundRelationGroupIds:string[];
+}
 export interface QualifiedClaim {
  id:string;criterion:CriterionId;code:ClaimCode;unitId:string;ruleIds:TrialRuleId[];
  memberIds:string[];factIds:string[];originIds:string[];matchIds:string[];relationGroupIds:string[];
  pathReferences:ClaimReference[];source:"approved_conditional_product_policy"|"existing_rule";
  status:"conditional"|"limited";effect:"not_determined";limitations:string[];
+ j01Evidence?:J01EvidenceScope;
 }
 export interface NatalInterpretation {
  strengthLevel:NonNullable<EvidenceBundle["strength"]>["level"]|null;monthDirection:ElementEffect|null;monthMemberId:string|null;
