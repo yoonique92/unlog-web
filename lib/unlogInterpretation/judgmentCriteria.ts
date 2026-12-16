@@ -36,9 +36,15 @@ function backgroundAnalogues(x:EvidenceIndex,p:EvidencePath,ruleId:CompositeRule
  function walk(ms:EvidenceMember[],i:number){
   if(i<opts.length){for(const m of opts[i])walk([...ms,m],i+1);return;}
   if(new Set(ms.map(carrier)).size!==ms.length)return;
-  // Match the existing cross-layer predicate, not a new composite activation.
-  if(ruleId==="R16"&&ms[0].scope===ms[1].scope)return;
-  if((ruleId==="R17"||ruleId==="R18"||ruleId==="R15"&&ms.length===3)&&ms[1].scope===ms[2].scope)return;
+  // A background analogue is NOT an annual activation. R09 already
+  // recognizes same-natal-scope compound paths. Keep those paths when
+  // all endpoints are natal; otherwise keep the existing layer restriction.
+  const natalOnly=ms.every(m=>m.scope==="natal");
+  const natalCompound=ruleId==="R16"||ruleId==="R17"||ruleId==="R25"||ruleId==="R15"&&ms.length===3;
+  if(!(natalOnly&&natalCompound)){
+   if(ruleId==="R16"&&ms[0].scope===ms[1].scope)return;
+   if((ruleId==="R17"||ruleId==="R18"||ruleId==="R15"&&ms.length===3)&&ms[1].scope===ms[2].scope)return;
+  }
   const map=new Map(p.memberIds.map((id,k)=>[id,ms[k].id]));
   const q=x.path(ms.map(m=>m.id),p.edges.map(e=>({from:map.get(e.from)!,to:map.get(e.to)!,effect:e.effect})));
   if(q&&!q.annualAnchorIds.length)out.push(q);
