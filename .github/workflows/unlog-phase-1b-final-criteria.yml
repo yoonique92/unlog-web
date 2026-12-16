@@ -42,6 +42,14 @@ jobs:
           ln -s "$PWD/node_modules" .closure-baseline/node_modules
           export UNLOG_QUALITY_CAPTURE="$PWD/stabilization-results/quality/closure-before.json"
           (cd .closure-baseline && ./node_modules/.bin/vitest run lib/unlogInterpretation/__tests__/judgmentQualityCapture.test.ts --testTimeout=120000)
+          mkdir -p stabilization-results/typescript
+          (cd .closure-baseline && ./node_modules/.bin/next typegen)
+          set +e
+          (cd .closure-baseline && ./node_modules/.bin/tsc --noEmit --pretty false --incremental false) > stabilization-results/typescript/before.txt 2>&1
+          code=$?
+          set -e
+          printf '%s\n' "$code" > stabilization-results/typescript/before.exit
+          cat stabilization-results/typescript/before.txt
       - name: Checkout unchanged audit baseline
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         uses: actions/checkout@v4
@@ -94,7 +102,23 @@ jobs:
         run: node scripts/check-phase1b-existing-failures.mjs
       - name: Verify TypeScript without emitting
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
-        run: npx tsc --noEmit
+        run: |
+          set -euo pipefail
+          mkdir -p stabilization-results/typescript
+          ./node_modules/.bin/next typegen
+          set +e
+          ./node_modules/.bin/tsc --noEmit --pretty false --incremental false 2>&1 | tee stabilization-results/typescript/after.txt
+          code=${PIPESTATUS[0]}
+          set -e
+          printf '%s\n' "$code" > stabilization-results/typescript/after.exit
+          exit "$code"
+      - name: Compare exact repository TypeScript diagnostics with frozen baseline
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          diff -u stabilization-results/typescript/before.txt stabilization-results/typescript/after.txt
+          cmp stabilization-results/typescript/before.exit stabilization-results/typescript/after.exit
+          echo "No added or changed TypeScript diagnostics; raw check exit is preserved."
       - name: Build GitHub Pages from source
         id: pages
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
