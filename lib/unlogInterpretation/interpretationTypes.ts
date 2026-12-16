@@ -1,3 +1,4 @@
+import type {SemanticJudgment} from "./judgmentCriteriaTypes";
 import type { EvidenceBundle, EvidenceMember, EvidenceIssue, EvidenceScope } from "./types";
 import type { ElementEffect } from "../myeongri/elements";
 export const TRIAL_RULE_IDS = ["R09","R15","R16","R17","R18","R20","R24","R25"] as const;
@@ -73,7 +74,7 @@ export interface InterpretationResult {
  verification:{userTrialApproved:true;documentaryStatus:"prior_review_not_independently_reverified";expertVerified:false;predictionValidated:false};
  trialRuleIds:readonly TrialRuleId[];appliedRuleIds:TrialRuleId[];structuralRuleIds:EvidenceBundle["structuralRuleIds"];
  natal:NatalAnalysis;temporal:TemporalAnalysis;findings:Finding[];opportunityFindingIds:CompositeRuleId[];burdenFindingIds:CompositeRuleId[];
- coexistence:Coexistence[];conflicts:FindingConflict[];handoff:JudgmentHandoff;primary:{status:DecisionStatus;findingIds:CompositeRuleId[];secondaryFindingIds:CompositeRuleId[];reason:string};
+ coexistence:Coexistence[];conflicts:FindingConflict[];handoff:JudgmentHandoff;semanticJudgment:SemanticJudgment;primary:{status:DecisionStatus;findingIds:CompositeRuleId[];secondaryFindingIds:CompositeRuleId[];reason:string};
  exclusions:Exclusion[];observedFactIds:string[];judgmentFactIds:string[];usedFactIds:string[];usedOriginIds:string[];unusedFactIds:string[];
  missingEvidence:EvidenceIssue[];invalidEvidence:EvidenceIssue[];ambiguousEvidence:EvidenceIssue[];limitations:string[];unresolved:string[];
 }

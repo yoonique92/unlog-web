@@ -1,6 +1,7 @@
 import type {EvidenceBundle} from "./types";
 import {TRIAL_RULE_IDS,type InterpretationResult} from "./interpretationTypes";
 import {EvidenceIndex,carrier,unique} from "./interpretationEvidence";
+import {buildSemanticJudgment} from "./judgmentCriteria";
 import {buildJudgmentHandoff} from "./judgmentHandoff";
 // Validate link integrity, including the actual directional edge and
 // annual role carriers. This checks software contracts, not prediction.
@@ -55,6 +56,18 @@ export function validateInterpretation(b:EvidenceBundle,r:InterpretationResult):
   check(u.carrierIds.length===unique(u.carrierIds).length,"handoff_duplicate_carrier");
   check(u.annualCounterPaths.every(p=>p.annualAnchorIds.length>0)&&u.backgroundCounterPaths.every(p=>!p.annualAnchorIds.length),"handoff_counter_scope");
  }
+ const semantic=buildSemanticJudgment(x,r.natal,r.temporal,r.findings,r.handoff);
+ check(JSON.stringify(r.semanticJudgment)===JSON.stringify(semantic),"semantic_judgment_integrity");
+ for(const c of r.semanticJudgment.claims){
+  check(c.factIds.every(id=>x.facts.has(id)),"semantic_claim_fact");
+  check(c.ruleIds.every(id=>r.appliedRuleIds.includes(id)),"semantic_claim_rule");
+  check(c.memberIds.every(id=>x.members.has(id)),"semantic_claim_member");
+  check(c.effect==="not_determined","semantic_effect");
+  check(c.pathReferences.every(ref=>r.findings.some(f=>f.id===ref.findingId&&f.paths.some(p=>p.memberIds.join(">")===ref.pathKey&&p.annualAnchorIds.length))),"semantic_claim_path");
+ }
+ check(r.semanticJudgment.allowedClaims.every(id=>r.semanticJudgment.claims.some(c=>c.id===id&&c.status==="conditional")),"semantic_allowed_claim");
+ if(r.semanticJudgment.coreJudgment.status==="limited"||r.semanticJudgment.coreJudgment.status==="blocked")check(r.semanticJudgment.allowedClaims.length===0,"semantic_limit");
+ for(const c of r.semanticJudgment.judgmentConnections)check(c.path.annualAnchorIds.length>0&&!!x.edge(c.edge.from,c.edge.to,c.edge.effect)&&c.effect==="not_determined","semantic_bridge");
  check(r.primary.findingIds.every(id=>r.findings.some(f=>f.id===id)),"unknown_primary");
  if(r.primary.status==="no_supported_finding")check(!r.primary.findingIds.length,"fallback");
  if(r.primary.status==="selected")check(r.primary.findingIds.length===1,"forced_primary");
