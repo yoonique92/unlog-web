@@ -47,6 +47,8 @@ function verify(p:NarrativePlan,r:CopyResult){
     expect(t.scenes.every(s=>p.scenes.some(x=>JSON.stringify(s)===JSON.stringify(x)))).toBe(true);
     expect(t.directConnectionIds.every(id=>p.connections.some(c=>c.bindings.some(b=>b.connectionId===id&&b.unitIds.every(u=>t.unitIds.includes(u)))))).toBe(true);
   }
+  expect(new Set(r.appliedScenes.map(s=>s.context?.scene)).size).toBe(r.appliedScenes.length);
+  expect(sorted([...r.appliedScenes.map(s=>s.meaningId),...r.omittedScenes.map(s=>s.scene.meaningId)])).toEqual(sorted(p.scenes.map(s=>s.meaningId)));
   expect(p.titleIntent!.groups.every(g=>g.subjectMeaningIds.every(id=>r.traces[0].meaningIds.includes(id)))).toBe(true);
   if(r.status==="generated"){
     expect(r.validation.errors).toEqual([]);expect(r.validation.voiceIssues).toEqual([]);
@@ -124,6 +126,7 @@ describe("Phase 1D isolated actual copy contract",()=>{
         expect(invariant(r)).toEqual(invariant(base));
         expect(r.title).toBe(base.title);
         expect(r.appliedScenes.every(s=>p.scenes.some(x=>JSON.stringify(s)===JSON.stringify(x)))).toBe(true);
+        expect(new Set(r.appliedScenes.map(s=>s.context?.scene)).size).toBe(r.appliedScenes.length);
         expect(r.appliedScenes.filter(s=>s.context?.dimension==="love").every(s=>s.axis==="shared_allocation")).toBe(true);
         if(row.id==="A"||row.id==="C"||row.id==="E")if(year===2027)exampleRows.push({id:row.id,targetYear:year,love:love.key,career:career.key,status:r.status,title:r.title,body:r.body,scenes:r.appliedScenes,characters:r.characters,reasons:r.reasons});
         checked++;

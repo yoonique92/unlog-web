@@ -110,7 +110,7 @@ type ProseDetail = "standard" | "concise" | "explained";
 function renderCopy(p: NarrativePlan, detail:ProseDetail): CopyResult {
   const r: CopyResult={
     version:"UNLOG_COPY_RESULT_V1", source:{narrativeVersion:p.version,semanticVersion:p.source.semanticVersion,year:p.source.year,state:p.state,ranking:p.source.ranking},
-    status:"invalid_plan",wordingDetail:detail,title:null,body:null,paragraphs:[],characters:{title:0,body:0},traces:[],appliedScenes:[],integrated:[],omissions:p.omissions,excluded:p.excluded,
+    status:"invalid_plan",wordingDetail:detail,title:null,body:null,paragraphs:[],characters:{title:0,body:0},traces:[],appliedScenes:[],omittedScenes:[],integrated:[],omissions:p.omissions,excluded:p.excluded,
     unexpressedMeaningIds:p.meanings.map(m=>m.id),allowedClaimIds:p.allowedClaimIds,prohibitedClaims:p.prohibitedClaims,limitations:p.limitations,unresolved:p.unresolved,
     validation:{readingVersion:UNLOG_READING_POLICY.version,voiceAuthority:UNLOG_READING_POLICY.voiceAuthority,errors:[],voiceIssues:[],qualitativeReview:"required_not_certified"},reasons:[],
   };
@@ -220,7 +220,7 @@ function renderCopy(p: NarrativePlan, detail:ProseDetail): CopyResult {
   if(combined){
     const resourceUnit=units.find(({u})=>u.subjectMeaningIds.some(id=>byId.get(id)?.code==="activity_to_resource_path"));
     const pair=resourceUnit?.u.perspectives.samePathPairs.some(x=>[byId.get(x.opportunityMeaningId)?.code,byId.get(x.burdenMeaningId)?.code].includes("activity_to_resource_path"));
-    const sentence=p.source.year+"년에는 역할에 쓰는 지식·도움과 활동의 자원 연결"+(pair?", 그에 드는 ":", 그리고 ")+"시간·노력과 감당할 몫"+(has("shared_resource_allocation")?", 공동 자원 배분":"")+" 등 기존 관계가 다시 이어질 수 있어요.";
+    const sentence=p.source.year+"년에는 역할에 쓰는 지식·도움과 활동·자원의 기존 관계가 다시 이어질 수 있고"+(pair?", 그에 드는 ":", 별도로 ")+"시간·노력과 감당할 몫"+(has("shared_resource_allocation")?", 공동 자원 배분":"")+"도 읽혀요.";
     r.traces.push(trace(sentence,1,"annual_flow",[...allSubjects,...transitions]));
     consumedTransitions.add(transitions[0].id);
   }
@@ -278,15 +278,16 @@ function renderCopy(p: NarrativePlan, detail:ProseDetail): CopyResult {
     const bucket=detailBuckets.get(key)??[];bucket.push(e);detailBuckets.set(key,bucket);
   }
   const usedAxes=new Set<string>();
+  const usedSceneKeys=new Set<string>();
   for(const es of detailBuckets.values()){
     const bindings=relevant(es.flatMap(e=>e.bindingIds));
     const target=scoped(es);
     const coversAll=equalSet(uniq(bindings.flatMap(b=>b.qualifies.map(q=>q.meaningId))),allAnnualSubjectIds);
     const shortTarget=coversAll?"이 관계":target==="역할과 지원"?"역할":target;
     const eligible=uniq(bindings.flatMap(b=>b.qualifies.map(q=>q.meaningId)));
-    const scene=p.scenes.find(s=>eligible.includes(s.meaningId)&&s.context&&p.body!.paragraphs[1].sceneMeaningIds.includes(s.meaningId)&&!usedAxes.has(s.axis));
-    const prefix=scene?.context?sceneText[scene.context.scene]+"에 빗대면 ":"";
-    if(scene)usedAxes.add(scene.axis);
+    const scene=p.scenes.find(s=>eligible.includes(s.meaningId)&&s.context&&p.body!.paragraphs[1].sceneMeaningIds.includes(s.meaningId)&&!usedAxes.has(s.axis)&&!usedSceneKeys.has(s.context.scene));
+    const prefix=scene?.context?sceneText[scene.context.scene]+"에서는 ":"";
+    if(scene?.context){usedAxes.add(scene.axis);usedSceneKeys.add(scene.context.scene);}
     const codes=es.map(e=>e.code), has=(c:ClaimCode)=>codes.includes(c);
     const parts:{join:string;end:string}[]=[]; const used=new Set<ClaimCode>();
     const add=(cs:ClaimCode[],join:string,end:string,short?:[string,string],full?:[string,string])=>{cs.forEach(c=>used.add(c));const choice=detail==="concise"?short:detail==="explained"?full:undefined;parts.push(choice?{join:choice[0],end:choice[1]}:{join,end});};
@@ -329,6 +330,7 @@ function renderCopy(p: NarrativePlan, detail:ProseDetail): CopyResult {
   r.paragraphs=[1,2].map(n=>r.traces.filter(t=>t.paragraph===n).map(t=>t.text).join(" "));
   r.body=r.paragraphs.join("\n\n");r.characters={title:size(r.title),body:size(r.body)};
   r.appliedScenes=r.traces.flatMap(t=>t.scenes);
+  r.omittedScenes=p.scenes.filter(s=>!r.appliedScenes.some(x=>x.meaningId===s.meaningId)).map(scene=>({scene,reason:!scene.context?"no_contextual_scene":usedAxes.has(scene.axis)||usedSceneKeys.has(scene.context.scene)?"duplicate_axis_or_scene":"not_used_at_qualification_scope"}));
   const delivered=r.traces.filter(t=>t.role==="annual_flow"||t.role==="qualification");
   const actualMeaningIds=uniq(delivered.flatMap(t=>t.meaningIds));
   r.unexpressedMeaningIds=p.meanings.filter(m=>!actualMeaningIds.includes(m.id)).map(m=>m.id);
@@ -342,6 +344,7 @@ function renderCopy(p: NarrativePlan, detail:ProseDetail): CopyResult {
   validate(equalSet(uniq(delivered.flatMap(t=>t.claimIds)),p.allowedClaimIds),"authorized_claim_coverage");
   validate(equalSet(delivered.flatMap(t=>[...t.evidenceMentionOwnerOriginIds,...t.contextMentionOwnerOriginIds]),p.originLedger.map(o=>o.originId)),"origin_ownership");
   validate(p.titleIntent!.groups.every(g=>g.subjectMeaningIds.every(id=>r.traces[0].meaningIds.includes(id)&&actualMeaningIds.includes(id))),"title_body_scope");
+  validate(uniq(r.appliedScenes.map(s=>s.context?.scene)).length===r.appliedScenes.length,"duplicate_scene");
   r.validation.voiceIssues=[...validateFortuneVoice(r.title,{contentKind:"yearly_section"}),...validateFortuneVoice(r.body,{contentKind:"yearly_section",checkParagraphTone:true,checkAbstractLanguage:true})];
   r.status=r.validation.errors.length||r.validation.voiceIssues.length?"needs_review":"generated";
   r.reasons=[...r.validation.errors,...r.validation.voiceIssues.map(v=>v.code)];
