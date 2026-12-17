@@ -198,8 +198,21 @@ describe("Phase 1C actual semantic to narrative contracts",()=>{
   const {bundle,result}=actual("A",2027);
   const fake=structuredClone(result);fake.semanticJudgment.allowedClaims.push("not-real");
   expect(()=>planNarrative(fake,bundle)).toThrow("unresolved allowed claim");
-  const wrong=structuredClone(result);wrong.semanticJudgment.claims.find(c=>wrong.semanticJudgment.allowedClaims.includes(c.id))!.pathReferences[0].pathKey="fake";
+  const wrong=structuredClone(result);
+  // Replace the selected claim reference, not the shared object also owned by
+  // its handoff unit. This is a claim-only corruption counterexample.
+  const wrongClaim=wrong.semanticJudgment.claims.find(c=>wrong.semanticJudgment.allowedClaims.includes(c.id))!;
+  wrongClaim.pathReferences[0]={...wrongClaim.pathReferences[0],pathKey:"fake"};
   expect(()=>planNarrative(wrong,bundle)).toThrow("claim path outside unit");
+  // Separately corrupt the matching reference in both authorities: the
+  // actual annual finding path still must exist, not just agree by alias.
+  const aliased=structuredClone(result);
+  const ac=aliased.semanticJudgment.claims.find(c=>aliased.semanticJudgment.allowedClaims.includes(c.id))!;
+  const old={...ac.pathReferences[0]};
+  const au=aliased.handoff.units.find(u=>u.id===ac.unitId)!;
+  const ar=au.pathReferences.find(r=>r.findingId===old.findingId&&r.pathKey===old.pathKey)!;
+  ac.pathReferences[0].pathKey="fake";ar.pathKey="fake";
+  expect(()=>planNarrative(aliased,bundle)).toThrow("missing actual annual finding path");
   const other=structuredClone(bundle);other.targetYear++;
   expect(()=>planNarrative(result,other)).toThrow("evidence bundle identity");
  });
@@ -207,8 +220,18 @@ describe("Phase 1C actual semantic to narrative contracts",()=>{
   const {bundle,result}=actual("F01",2027);
   const limited=structuredClone(result);limited.semanticJudgment.coreJudgment.status="limited";
   expect(()=>planNarrative(limited,bundle)).toThrow("restricted source authorized claims");
-  const fake=structuredClone(result);fake.semanticJudgment.judgmentConnections[0].edge.from="fake";
+  const fake=structuredClone(result);
+  // Replace the edge object itself to falsify only the asserted bridge.
+  const bridge=fake.semanticJudgment.judgmentConnections[0];
+  bridge.edge={...bridge.edge,from:"fake"};
   expect(()=>planNarrative(fake,bundle)).toThrow("missing actual connection edge");
+  // If both the bridge and path are corrupted to agree, raw signed direction
+  // evidence is still required. Exercise this independently rather than
+  // weakening the preceding assertion.
+  const both=structuredClone(result);const bc=both.semanticJudgment.judgmentConnections[0];
+  const oldEdge={...bc.edge};const pathEdge=bc.path.edges.find(e=>e.from===oldEdge.from&&e.to===oldEdge.to&&e.effect===oldEdge.effect)!;
+  bc.edge.from="fake";pathEdge.from="fake";
+  expect(()=>planNarrative(both,bundle)).toThrow("path not supported by evidence bundle");
   const missing=structuredClone(bundle);missing.elementEdges=[];
   expect(()=>planNarrative(result,missing)).toThrow("path not supported by evidence bundle");
  });
