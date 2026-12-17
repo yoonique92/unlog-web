@@ -70,6 +70,7 @@ describe("Phase 1D isolated actual copy contract",()=>{
     for(const row of fixture.profiles)for(const year of row.id.startsWith("F")?[row.targetYear]:[2025,2026,2027,2028,2029,2030]){
       const {bundle,result}=actual(row.id,year),p=planNarrative(result,bundle),before=JSON.stringify(p);
       const copy=generateYearlyCopy(p);verify(p,copy);
+      expect(copy.reasons).not.toContain("repeated_ending");
       expect(generateYearlyCopy(structuredClone(p))).toEqual(copy);
       expect(JSON.stringify(p)).toBe(before);
       const ctx=planNarrative(result,bundle,{career:"employed",love:"married"}),contextual=generateYearlyCopy(ctx);

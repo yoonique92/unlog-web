@@ -352,7 +352,7 @@ function renderCopy(p: NarrativePlan, detail:ProseDetail, sceneBudget=Infinity, 
       parentTransition&&unitIds(es).length<unitIds([parentTransition]).length?(short?(parentTransition.code==="annual_connection_added"?"새로 이어지는 ":"기존의 "):(parentTransition.code==="annual_connection_added"?"새로 맞물리는 ":"다시 이어지는 "))+target+"에는 ":target+"에는 ";
     if(under||mixed||rooted){
       if(!(select||learned||control||create||improve||share||separate)){
-        clauses.push(under?"본래 부담이나 제약 속에서도 도움을 쓸 여지가 있어요":mixed?"본래 힘을 얻고 쓰거나 제한받는 면이 함께 있어요":"원래 갖춘 기반이 하는 일을 받쳐 줄 수 있어요");
+        clauses.push(under?(favorFormal?"본래 부담이나 제약 속에서도 도움을 쓸 여지가 있습니다":"본래 부담이나 제약 속에서도 도움을 쓸 여지가 있어요"):mixed?(favorFormal?"본래 힘을 얻고 쓰거나 제한받는 면이 함께 있습니다":"본래 힘을 얻고 쓰거나 제한받는 면이 함께 있어요"):(favorFormal?"원래 갖춘 기반이 하는 일을 받쳐 줄 수 있습니다":"원래 갖춘 기반이 하는 일을 받쳐 줄 수 있어요"));
       }
     }
     if(select||learned||control){
@@ -360,7 +360,7 @@ function renderCopy(p: NarrativePlan, detail:ProseDetail, sceneBudget=Infinity, 
       clauses.push(condition+longPrefix+(context?context+"에 ":"")+(control&&!select&&!learned&&!under&&!mixed&&!rooted&&!long?(favorFriendly?"도움을 쓰는 범위에도 한계가 있어요":"도움을 쓰는 범위에도 한계가 있습니다"):k+(control?(favorFormal?"가 있지만 그 범위에는 제한이 따를 수 있습니다":"가 있지만 그 범위는 제한될 수 있어요"):(favorFriendly?"가 있어요":"가 있습니다"))));
     }
     if(create||improve)clauses.push((!(select||learned||control)?condition+longPrefix:"")+(context?context+"에서 ":"")+(create&&improve?"만들어 완성하거나 표현하고 개선하는 일":create?"만들어 완성하는 일":"생각을 표현하고 개선하는 일")+(favorFriendly?"과도 관련돼요":"과도 연관됩니다"));
-    if(share||separate)clauses.push((!(select||learned||control||create||improve)?condition+longPrefix:"")+(share?(context?context+"에 쓰는 자원":onlyShare?(short?"그 몫":"함께 쓸 자원"):"함께 쓸 자원")+"을 조율할 일":"")+(separate?(share?"도 있고, ":"")+"비슷한 일에도 각자의 몫이 남을 수 있어요":favorFriendly?"도 걸려요":"도 걸립니다"));
+    if(share||separate)clauses.push((!(select||learned||control||create||improve)?condition+longPrefix:"")+(share?(context?context+"에 쓰는 자원":onlyShare?(short?"그 몫":"함께 쓸 자원"):"함께 쓸 자원")+"을 조율할 일":"")+(separate?(share?"도 있고, ":"")+(favorFormal?"비슷한 일에도 각자의 몫이 남을 수 있습니다":"비슷한 일에도 각자의 몫이 남을 수 있어요"):favorFriendly?"도 걸려요":"도 걸립니다"));
     if(long&&!(select||learned||control||create||improve||share||separate))clauses.push(full?"몇 년간 이어진 대운의 배경도 이 관계에 닿아 있어요":favorFriendly?"대운도 관여해요":"대운도 관여합니다");
     p2.push({text:prefix+clauses.join(". ")+".",es,scenes:scene?[scene]:[]});
   }

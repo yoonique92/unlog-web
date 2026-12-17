@@ -19,6 +19,7 @@ for(let i=0;i<after.length;i++){
   assert.deepEqual(b[kind].unexpressedMeaningIds,[]);
  }
  count(a.copy,"before");count(b.copy,"after");
+ if(a.copy.status==="generated")assert.equal(b.copy.status,"generated",b.id+" "+b.targetYear+" newly failed content validation");
  const original=legacy.find(x=>x.id===b.id&&x.targetYear===b.targetYear&&x.input.career==="employed"&&x.input.love==="married")??legacy.find(x=>x.id===b.id&&x.targetYear===b.targetYear);
  const service=original?{input:original.input,copy:original.copies[0]}:null;
  rows.push({id:b.id,targetYear:b.targetYear,before:a,after:b,service});
