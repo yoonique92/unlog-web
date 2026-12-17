@@ -89,6 +89,8 @@ describe("Phase 1D isolated actual copy contract",()=>{
     expect(c.body).toContain("익힌 지식");expect(c.body).toContain("기반");expect(c.body).toContain("각자의 몫");expect(c.body).toContain("새로");expect(c.body).toContain("다시");
     expect(e.body).toContain("힘을 얻고 쓰거나 제한받는");expect(e.body).toMatch(/만들(?:어|고) 완성/);expect(e.body).toContain("함께 쓸 자원");
     expect(new Set([a.title,c.title,e.title]).size).toBe(3);
+    expect(c.paragraphs[1]).toContain("각자의 몫");expect(e.paragraphs[1]).toContain("함께 쓸 자원");
+    expect([a,c,e].every(r=>r.status==="generated")).toBe(true);
   });
   it("retains distinct parallel scopes, direct pairs only and no forced single core",()=>{
     const p=plan("F04",2030),r=generateYearlyCopy(p);verify(p,r);

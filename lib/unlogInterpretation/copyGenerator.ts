@@ -39,12 +39,12 @@ const qualifiers = {
 const subjects: Partial<Record<ClaimCode,string>> = subjectLabels;
 const adjuncts: Partial<Record<ClaimCode,string>> = qualifiers;
 const sceneText: Record<string,string> = {
-  study_and_assignments:"학업이나 과제", preparation_and_learning:"준비나 공부",
-  current_work_and_responsibilities:"현재 맡은 업무", current_work_and_preparation:"현재 일과 준비",
+  study_and_assignments:"공부나 과제", preparation_and_learning:"준비나 공부",
+  current_work_and_responsibilities:"맡은 업무", current_work_and_preparation:"일과 준비",
   projects_and_existing_work:"프로젝트나 기존 일", household_tasks_and_resources:"집안일과 생활 자원",
   daily_activities_and_existing_commitments:"일상이나 기존 약속",
   shared_plans_or_resources:"함께하는 계획이나 자원", existing_joint_preparations_or_resources:"공동 준비나 자원",
-  shared_household_resources_or_plans:"공동 생활비나 계획",
+  shared_household_resources_or_plans:"생활비나 공동 계획",
 };
 
 function checkPlan(p: NarrativePlan): string[] {
@@ -92,7 +92,7 @@ function checkPlan(p: NarrativePlan): string[] {
 }
 
 type ProseDetail = "standard" | "concise" | "explained";
-function renderCopy(p: NarrativePlan, detail:ProseDetail, sceneBudget=Infinity): CopyResult {
+function renderCopy(p: NarrativePlan, detail:ProseDetail, sceneBudget=Infinity, preferSharedScene=false): CopyResult {
   const r: CopyResult={
     version:"UNLOG_COPY_RESULT_V1", source:{narrativeVersion:p.version,semanticVersion:p.source.semanticVersion,year:p.source.year,state:p.state,ranking:p.source.ranking},
     status:"invalid_plan",wordingDetail:detail,title:null,body:null,paragraphs:[],characters:{title:0,body:0},traces:[],appliedScenes:[],omittedScenes:[],integrated:[],omissions:p.omissions,excluded:p.excluded,
@@ -184,6 +184,7 @@ function renderCopy(p: NarrativePlan, detail:ProseDetail, sceneBudget=Infinity):
   const consume=(es:ExpressionTask[])=>es.forEach(e=>used.add(e.id));
   const sceneFor=(ids:string[],axes:string[])=>{
     if(usedAxes.size>=sceneBudget)return undefined;
+    if(preferSharedScene&&!axes.includes("shared_allocation")&&!usedAxes.has("shared_allocation")&&p.scenes.some(s=>s.axis==="shared_allocation"&&s.context))return undefined;
     const s=p.scenes.find(s=>ids.includes(s.meaningId)&&s.context&&p.body!.paragraphs[1].sceneMeaningIds.includes(s.meaningId)&&axes.includes(s.axis)&&!usedAxes.has(s.axis)&&!usedSceneKeys.has(s.context.scene));
     if(s?.context){usedAxes.add(s.axis);usedSceneKeys.add(s.context.scene);}
     return s;
@@ -202,6 +203,7 @@ function renderCopy(p: NarrativePlan, detail:ProseDetail, sceneBudget=Infinity):
   const globalTransition=globalOld??globalFresh;
   const pairTrace:CopyTrace[]=[];
   const p1:{text:string;es:ExpressionTask[];scenes:ScenePermission[];paired:boolean}[]=[];
+  const contextualShares:{text:string;es:ExpressionTask[];scenes:ScenePermission[]}[]=[];
   let first=true;
   let previousUnits:string[]=[];
   // Each sentence realizes a subject episode with only its actual direct
@@ -255,8 +257,11 @@ function renderCopy(p: NarrativePlan, detail:ProseDetail, sceneBudget=Infinity):
     const peerSelect=f.peer&&pick("selective_knowledge_support",c=>c==="support_and_peer_basis"),peerLearn=f.peer&&pick("established_knowledge_support",c=>c==="support_and_peer_basis");
     const create=f.activity&&pick("creation_completion_activity",isActivity),improve=f.activity&&pick("expression_improvement_activity",isActivity);
     const rooted=f.activity&&pick("rooted_support_with_activity_resource_path",isActivity);
-    const shared=f.share&&!f.activity&&pick("shared_resource_allocation_perspective",shareFamily),separate=f.share&&!f.activity&&pick("similar_role_independent_share",shareFamily);
-    const shareLong=f.share&&!f.activity&&pick("daeun_mediated",shareFamily);
+    const shared=f.share&&pick("shared_resource_allocation_perspective",shareFamily),separate=f.share&&pick("similar_role_independent_share",shareFamily);
+    const shareLong=f.share&&pick("daeun_mediated",shareFamily);
+    const shareEs=es.filter(e=>e.code==="shared_resource_allocation");
+    const shareQuals=incl.filter(e=>targetIds([e]).length&&targetIds([e]).every(id=>shareEs.some(s=>s.bindingIds.includes(id))));
+    const deferShare=f.activity&&f.share&&shareEs.length>0&&shareQuals.length>0;
     const support=(sel:boolean,learn:boolean)=>sel&&learn?"익힌 지식과 필요한 도움을 골라":sel?(short?"필요한 도움을 골라":"필요한 지식과 도움을 골라"):learn?(short?"익힌 지식을":"익힌 지식이나 경험을"):"지식과 도움을";
     const scene=f.role?sceneFor(ids,["requirements","learning_and_support"]):f.activity?sceneFor(ids,["activity_and_output","time_and_effort","resource_commitment"]):f.share?sceneFor(ids,["shared_allocation"]):sceneFor(ids,["independent_activity_with_support"]);
     const context=scene?.context?sceneText[scene.context.scene]:"";
@@ -273,8 +278,12 @@ function renderCopy(p: NarrativePlan, detail:ProseDetail, sceneBudget=Infinity):
         subject+"이 "+(old?"다시 ":"")+(fresh?"새로 ":"")+"자원으로 이어질 수 "+(paired?"있지만 들일 ":"있고, 별도로 ")+(short?"시간과 노력, 감당할 범위도 걸려요":"시간과 노력, 감당할 범위도 따릅니다"));
     }
     if(f.share){
-      const sharing=(context&&!f.role&&!f.activity?context+"에 쓰는 자원":"함께 쓸 자원");
-      bits.push((shareLong?"대운 속에서 ":"")+sharing+"을 "+(old?"다시 ":"")+(fresh?"새로 ":"")+(shared?"나누고 조율할 일":"나눌 일")+(separate?"도 있고, 비슷한 일의 몫은 각자 남을 수 있어요":"도 있어요"));
+      const shareScene=deferShare?sceneFor(shareEs.flatMap(e=>e.bindingIds),["shared_allocation"]):undefined;
+      const shareContext=shareScene?.context?sceneText[shareScene.context.scene]:"";
+      const sharing=shareContext?shareContext+"에 쓰는 자원":context&&!f.role&&!f.activity?context+"에 쓰는 자원":"함께 쓸 자원";
+      const shareText=(shareLong?"대운 속에서 ":"")+sharing+"을 "+(old?"다시 ":"")+(fresh?"새로 ":"")+(shared?"나누고 조율할 일":"나눌 일")+(separate?"도 있고, 비슷한 일을 해도 각자의 몫이 남을 수 있어요":"도 있어요");
+      if(deferShare)contextualShares.push({text:shareText+".",es:[...shareEs,...shareQuals],scenes:shareScene?[shareScene]:[]});
+      else bits.push(shareText);
     }
     if(f.peer)bits.push(support(peerSelect,peerLearn)+" 쓰며 스스로 해나갈 기반도 "+(old?"다시 ":"")+(fresh?"새로 ":"")+"드러날 수 있어요");
     if((f.role&&!fullRole)||(f.activity&&!fullActivity)){
@@ -283,7 +292,7 @@ function renderCopy(p: NarrativePlan, detail:ProseDetail, sceneBudget=Infinity):
     const directWithPrevious=p.connections.some(c=>c.bindings.some(b=>b.unitIds.some(id=>previousUnits.includes(id))&&b.unitIds.some(id=>us.includes(id))));
     const prefix=first?p.source.year+"년에는 ":directWithPrevious?"또 ":"한편 ";
     first=false;previousUnits=us;
-    p1.push({text:prefix+bits.join(". ")+".",es:[...es,...attached,...incl],scenes:scene?[scene]:[],paired});
+    p1.push({text:prefix+bits.join(". ")+".",es:[...es.filter(e=>!deferShare||!shareEs.includes(e)),...attached,...incl.filter(e=>!deferShare||!shareQuals.includes(e))],scenes:scene?[scene]:[],paired});
   }
   // Shared annual transitions may cover several families: use one scope
   // summary only when it cannot be carried by the episode's predicate.
@@ -312,9 +321,22 @@ function renderCopy(p: NarrativePlan, detail:ProseDetail, sceneBudget=Infinity):
     const k=keyOf(targetIds([e]));detailBuckets.set(k,[...(detailBuckets.get(k)??[]),e]);
   }
   const p2:{text:string;es:ExpressionTask[];scenes:ScenePermission[]}[]=[];
+  {
+    const pending=available(qualifierTasks);
+    const creation=pending.find(e=>e.code==="creation_completion_activity"),improvement=pending.find(e=>e.code==="expression_improvement_activity");
+    if(creation&&improvement&&targetIds([creation]).every(id=>!targetIds([improvement]).includes(id))&&unitIds([creation]).every(id=>!unitIds([improvement]).includes(id))){
+      const distinct=[creation,improvement];
+      p2.push({text:"해온 일 가운데 일부는 만들고 완성하는 일, 다른 일부는 생각을 표현하고 개선하는 일과 관련돼요.",es:distinct,scenes:[]});
+      for(const e of distinct){const key=keyOf(targetIds([e]));const rest=(detailBuckets.get(key)??[]).filter(x=>x.id!==e.id);if(rest.length)detailBuckets.set(key,rest);else detailBuckets.delete(key);}
+    }
+  }
+
   for(const es of detailBuckets.values()){
     const ids=targetIds(es),f=families(codesOf(ids)),has=(c:ClaimCode)=>hasCode(es,c);
     const all=same(ids,allIds),target=scope(es);
+    const prior=[...r.traces.map(t=>t.text),...p2.map(t=>t.text)].flatMap(t=>t.split(/(?<=[.!?])\s+/u)).filter(t=>/[.!?]$/u.test(t)).slice(-2);
+    const favorFormal=prior.length===2&&prior.every(t=>/(?:해요|돼요|있어요|없어요)[.!?]$/u.test(t));
+    const favorFriendly=prior.length===2&&prior.every(t=>/니다[.!?]$/u.test(t));
     const under=has("support_under_control_or_drain_context"),mixed=has("support_and_drain_control_context"),rooted=has("rooted_support_with_activity_resource_path");
     const select=has("selective_knowledge_support"),learned=has("established_knowledge_support"),control=has("support_with_control_direction");
     const create=has("creation_completion_activity"),improve=has("expression_improvement_activity"),share=has("shared_resource_allocation_perspective"),separate=has("similar_role_independent_share"),long=has("daeun_mediated");
@@ -335,29 +357,33 @@ function renderCopy(p: NarrativePlan, detail:ProseDetail, sceneBudget=Infinity):
     }
     if(select||learned||control){
       const k=select&&learned?"익힌 지식과 필요한 도움을 골라 쓸 여지":select?(full?"필요한 지식이나 도움을 골라 활용할 여지":"필요한 도움을 골라 쓸 여지"):learned?(full?"이미 익힌 지식이나 경험을 활용할 여지":"익힌 지식을 쓸 여지"):(full?"외부의 요구에 대응하는 데 지식과 도움을 활용할 여지":"도움을 쓸 여지");
-      clauses.push(condition+longPrefix+(context?context+"에 ":"")+(control&&!select&&!learned&&!under&&!mixed&&!rooted&&!long?"도움을 쓰는 범위에도 한계가 있습니다":k+(control?"가 있지만 그 범위는 제한될 수 있어요":"가 있습니다")));
+      clauses.push(condition+longPrefix+(context?context+"에 ":"")+(control&&!select&&!learned&&!under&&!mixed&&!rooted&&!long?(favorFriendly?"도움을 쓰는 범위에도 한계가 있어요":"도움을 쓰는 범위에도 한계가 있습니다"):k+(control?(favorFormal?"가 있지만 그 범위에는 제한이 따를 수 있습니다":"가 있지만 그 범위는 제한될 수 있어요"):(favorFriendly?"가 있어요":"가 있습니다"))));
     }
-    if(create||improve)clauses.push((!(select||learned||control)?condition+longPrefix:"")+(context?context+"에서 ":"")+(create&&improve?"만들어 완성하거나 표현하고 개선하는 일":create?"만들어 완성하는 일":"생각을 표현하고 개선하는 일")+"과도 연관됩니다");
-    if(share||separate)clauses.push((!(select||learned||control||create||improve)?condition+longPrefix:"")+(share?(context?context+"에 쓰는 자원":onlyShare?(short?"그 몫":"함께 쓸 자원"):"함께 쓸 자원")+"을 조율할 일":"")+(separate?(share?"도 있고, ":"")+"비슷한 일에도 각자의 몫이 남을 수 있어요":"도 걸립니다"));
-    if(long&&!(select||learned||control||create||improve||share||separate))clauses.push(full?"몇 년간 이어진 대운의 배경도 이 관계에 닿아 있어요":"대운도 관여합니다");
+    if(create||improve)clauses.push((!(select||learned||control)?condition+longPrefix:"")+(context?context+"에서 ":"")+(create&&improve?"만들어 완성하거나 표현하고 개선하는 일":create?"만들어 완성하는 일":"생각을 표현하고 개선하는 일")+(favorFriendly?"과도 관련돼요":"과도 연관됩니다"));
+    if(share||separate)clauses.push((!(select||learned||control||create||improve)?condition+longPrefix:"")+(share?(context?context+"에 쓰는 자원":onlyShare?(short?"그 몫":"함께 쓸 자원"):"함께 쓸 자원")+"을 조율할 일":"")+(separate?(share?"도 있고, ":"")+"비슷한 일에도 각자의 몫이 남을 수 있어요":favorFriendly?"도 걸려요":"도 걸립니다"));
+    if(long&&!(select||learned||control||create||improve||share||separate))clauses.push(full?"몇 년간 이어진 대운의 배경도 이 관계에 닿아 있어요":favorFriendly?"대운도 관여해요":"대운도 관여합니다");
     p2.push({text:prefix+clauses.join(". ")+".",es,scenes:scene?[scene]:[]});
   }
   for(const row of p2)r.traces.push(trace(row.text,2,"qualification",row.es,row.scenes));
+  for(const row of contextualShares)r.traces.push(trace(row.text,2,"annual_flow",row.es,row.scenes));
   const closing=relevant(p.body!.paragraphs[1].closingMeaningIds);
   const f=families(closing.map(b=>b.code));
-  const theme=f.role&&f.activity?(f.share?(short?"도움과 일의 부담, 나눌 몫":"도움과 활동에 들일 힘, 나눌 자원"):"도움의 쓰임과 일의 부담"):f.role&&f.peer?"맡은 일에 쓸 도움과 스스로 해나갈 기반":f.role?(full?"외부에서 맡겨진 일을 감당하는 데 활용할 지식과 도움":"맡은 일에 쓸 지식과 도움"):f.activity&&f.share?"일에 들이는 힘과 나눌 자원":f.activity?(full?"해온 일을 자원과 연결할 여지와 실제 감당할 부담":"해온 일의 쓰임과 감당할 부담"):f.peer?"도움과 스스로 해나갈 기반":"함께 쓸 자원의 배분";
+  const theme=f.role&&f.activity?(f.share?(established?"지식의 쓰임과 일의 부담, 나눌 몫":creating?"도움과 만드는 일의 부담, 나눌 몫":"도움과 일의 부담, 나눌 몫"):"도움의 쓰임과 일의 부담"):f.role&&f.peer?"맡은 일에 쓸 도움과 스스로 해나갈 기반":f.role?(full?"외부에서 맡겨진 일을 감당하는 데 활용할 지식과 도움":"맡은 일에 쓸 지식과 도움"):f.activity&&f.share?"일에 들이는 힘과 나눌 자원":f.activity?(full?"해온 일을 자원과 연결할 여지와 실제 감당할 부담":"해온 일의 쓰임과 감당할 부담"):f.peer?"도움과 스스로 해나갈 기반":"함께 쓸 자원의 배분";
   for(const e of counters){
     const us=unitIds([e]),all=same(targetIds([e]),allIds);
     const direct=p.connections.flatMap(c=>c.bindings.filter(b=>b.unitIds.every(id=>us.includes(id))));
-    const counter=all?"맞서는 힘도 있어":scope([e])+"에는 맞서는 힘도 있어";
-    const t=trace(counter+" "+(direct.length?(short?"연결은 ":"연결의 실제 정도는 "):"실제 결과는 ")+(closing.length?"단정하기 어렵지만,":"단정하기 어려워요."),2,"qualification",[e]);
+    const cf=families(codesOf(targetIds([e])));
+    const subject=all?"":scope([e])+"에는 ";
+    const uncertain=cf.role&&!cf.activity&&!cf.peer?"도움을 얼마나 쓸지":cf.activity&&!cf.role?(direct.length?"일과 자원의 연결 정도":"일이 자원으로 이어질 정도"):cf.role&&cf.activity?(direct.length?"도움과 활동의 연결 정도":"도움과 활동이 얼마나 드러날지"):cf.peer?"도움과 기반이 얼마나 이어질지":"자원 배분의 실제 모습";
+    const text=subject+"맞서는 힘도 있어 "+(short&&direct.length?"연결 정도":uncertain)+((short&&direct.length)||!uncertain.endsWith("모습")?"는 ":"은 ")+(closing.length?"단정하기 어렵지만,":"단정하기 어려워요.");
+    const t=trace(text,2,"qualification",[e]);
     t.directConnectionIds=uniq(direct.map(b=>b.connectionId));r.traces.push(t);
   }
   if(closing.length){
     const sentences=r.traces.filter(t=>t.paragraph!==0).flatMap(t=>t.text.split(/(?<=[.!?])\s+/u)).filter(t=>/[.!?]$/u.test(t));
     const lastTwo=sentences.slice(-2);
     const friendly=lastTwo.length===2&&lastTwo.every(t=>/니다[.!?]$/u.test(t));
-    const text=(counters.length?"":"올해는 ")+theme+(theme.endsWith("몫")||theme.endsWith("배분")||theme.endsWith("자원")||theme.endsWith("도움")||theme.endsWith("부담")||theme.endsWith("기반")?"이 ":"가 ")+(p.state==="parallel"?"각각":"함께")+(friendly?" 드러날 수 있는 해예요.":" 드러날 수 있는 해입니다.");
+    const text=(counters.length?"":"올해는 ")+theme+(theme.endsWith("몫")||theme.endsWith("배분")||theme.endsWith("자원")||theme.endsWith("도움")||theme.endsWith("부담")||theme.endsWith("기반")?"이 ":"가 ")+(p.state==="parallel"?"각각":"함께")+(short?(friendly?" 드러날 수 있어요.":" 드러날 수 있습니다."):(friendly?" 드러날 수 있는 해예요.":" 드러날 수 있는 해입니다."));
     r.traces.push(trace(text,2,"synthesis",allSubjects.filter(e=>e.bindingIds.some(id=>closing.some(m=>m.id===id))),[],closing));
   }
   r.paragraphs=[1,2].map(n=>r.traces.filter(t=>t.paragraph===n).map(t=>t.text).join(" "));
@@ -404,6 +430,7 @@ export function generateYearlyCopy(p:NarrativePlan):CopyResult {
     for(let budget=standard.appliedScenes.length-1;budget>=0;budget--){
       const candidate=renderCopy(p,"concise",budget);alternatives.push(candidate);
       if(candidate.status==="generated")return candidate;
+      if(budget>0){const shareCandidate=renderCopy(p,"concise",budget,true);alternatives.push(shareCandidate);if(shareCandidate.status==="generated")return shareCandidate;}
     }
   }
   const distance=(r:CopyResult)=>Math.max(0,policy.body[0]-r.characters.body,r.characters.body-policy.body[1]);
