@@ -26,6 +26,7 @@ export interface CopyResult {
   version: "UNLOG_COPY_RESULT_V1";
   source: { narrativeVersion: NarrativePlan["version"]; semanticVersion: NarrativePlan["source"]["semanticVersion"]; year: number; state: NarrativePlan["state"]; ranking: NarrativePlan["source"]["ranking"] };
   status: "generated" | "needs_review" | "limited" | "blocked" | "invalid_plan";
+  wordingDetail: "standard" | "concise" | "explained";
   title: string | null;
   body: string | null;
   paragraphs: string[];

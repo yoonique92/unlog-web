@@ -106,10 +106,11 @@ function subjectPhrase(codes: ClaimCode[], compact=false): string {
   return list(parts);
 }
 
-export function generateYearlyCopy(p: NarrativePlan): CopyResult {
+type ProseDetail = "standard" | "concise" | "explained";
+function renderCopy(p: NarrativePlan, detail:ProseDetail): CopyResult {
   const r: CopyResult={
     version:"UNLOG_COPY_RESULT_V1", source:{narrativeVersion:p.version,semanticVersion:p.source.semanticVersion,year:p.source.year,state:p.state,ranking:p.source.ranking},
-    status:"invalid_plan",title:null,body:null,paragraphs:[],characters:{title:0,body:0},traces:[],appliedScenes:[],integrated:[],omissions:p.omissions,excluded:p.excluded,
+    status:"invalid_plan",wordingDetail:detail,title:null,body:null,paragraphs:[],characters:{title:0,body:0},traces:[],appliedScenes:[],integrated:[],omissions:p.omissions,excluded:p.excluded,
     unexpressedMeaningIds:p.meanings.map(m=>m.id),allowedClaimIds:p.allowedClaimIds,prohibitedClaims:p.prohibitedClaims,limitations:p.limitations,unresolved:p.unresolved,
     validation:{readingVersion:UNLOG_READING_POLICY.version,voiceAuthority:UNLOG_READING_POLICY.voiceAuthority,errors:[],voiceIssues:[],qualitativeReview:"required_not_certified"},reasons:[],
   };
@@ -175,7 +176,7 @@ export function generateYearlyCopy(p: NarrativePlan): CopyResult {
   const titleQualifierBindings=p.meanings.filter(b=>
     (b.code==="established_knowledge_support"&&r.title!.includes("익힌 지식")&&!qHas("selective_knowledge_support"))||
     (b.code==="selective_knowledge_support"&&(r.title!.includes("필요한 도움")||r.title!.includes("도움을 골라"))&&!qHas("established_knowledge_support"))||
-    (b.code==="creation_completion_activity"&&r.title!.includes("완성 활동")));
+    (b.code==="creation_completion_activity"&&(r.title!.includes("완성 활동")||r.title!.includes("만들어 내는 활동"))));
   r.traces.push(trace(r.title,0,"title_summary",p.expressions.filter(e=>e.bindingIds.some(id=>[...titleSubjects,...titleQualifierBindings].some(b=>b.id===id))),[],[...titleSubjects,...titleQualifierBindings]));
 
   // Group expressions only when the same actual scope supports the constituents.
@@ -207,7 +208,23 @@ export function generateYearlyCopy(p: NarrativePlan): CopyResult {
   // buckets stay additive, never receive an inferred causal connector.
   let index=0;
   const consumedTransitions=new Set<string>();
-  for(const es of subjectBuckets.values()){
+  const allAnnualSubjectIds=uniq(allSubjects.flatMap(e=>e.bindingIds));
+  const oldAll=transitions.length===1&&transitions[0].code==="existing_structure_reconnected"&&equalSet(uniq(relevant(transitions[0].bindingIds).flatMap(b=>b.qualifies.map(q=>q.meaningId))),allAnnualSubjectIds);
+  const pairConnected=p.groups.length===1&&p.groups[0].units.length===2&&p.connections.some(c=>c.bindings.some(b=>p.groups[0].units.every(u=>b.unitIds.includes(u.unitId))));
+  const fullActivity=has("activity_to_resource_path")&&has("output_consumption")&&has("resource_commitment_and_capacity");
+  const allSubjectCodes=allSubjects.map(e=>e.code);
+  // Directly related requirements and resource activity with the same
+  // existing-structure transition can share one sentence. Still no causal
+  // assertion between the two or implicit merging of other groups.
+  const combined=oldAll&&pairConnected&&fullActivity&&has("external_requirements")&&has("support_path_for_external_requirements")&&allSubjectCodes.every(c=>["external_requirements","support_path_for_external_requirements","activity_to_resource_path","output_consumption","resource_commitment_and_capacity","shared_resource_allocation"].includes(c));
+  if(combined){
+    const resourceUnit=units.find(({u})=>u.subjectMeaningIds.some(id=>byId.get(id)?.code==="activity_to_resource_path"));
+    const pair=resourceUnit?.u.perspectives.samePathPairs.some(x=>[byId.get(x.opportunityMeaningId)?.code,byId.get(x.burdenMeaningId)?.code].includes("activity_to_resource_path"));
+    const sentence=p.source.year+"년에는 역할에 쓰는 지식·도움과 활동의 자원 연결"+(pair?", 그에 드는 ":", 그리고 ")+"시간·노력과 감당할 몫"+(has("shared_resource_allocation")?", 공동 자원 배분":"")+" 등 기존 관계가 다시 이어질 수 있어요.";
+    r.traces.push(trace(sentence,1,"annual_flow",[...allSubjects,...transitions]));
+    consumedTransitions.add(transitions[0].id);
+  }
+  for(const es of combined?[]:subjectBuckets.values()){
     const bs=relevant(es.flatMap(e=>e.bindingIds)), codes=es.map(e=>e.code);
     const includes=(code:ClaimCode)=>codes.includes(code);
     const prefix=index===0?p.source.year+"년에는 ":p.state==="parallel"?"별개로 ":"또 ";
@@ -226,17 +243,21 @@ export function generateYearlyCopy(p: NarrativePlan): CopyResult {
     attached.forEach(e=>consumedTransitions.add(e.id));
     const old=attached.some(e=>e.code==="existing_structure_reconnected"), fresh=attached.some(e=>e.code==="annual_connection_added");
     let sentence:string;
-    const subject=parts.join(", ");
+    const subject=(detail==="explained"&&includes("activity_to_resource_path")&&includes("output_consumption")&&includes("resource_commitment_and_capacity"))?["활동의 결과와 자원이 이어질 여지, 이에 투입되는 시간과 노력, 실제 감당할 수 있는 자원의 범위",...(includes("shared_resource_allocation")?["공동 자원의 배분"]:[])].join(", "):parts.join(", ");
     if(old&&fresh)sentence=prefix+subject+"에서 기존 관계와 새 연결이 각각 읽혀요.";
-    else if(old&&includes("activity_to_resource_path")&&includes("output_consumption")&&includes("resource_commitment_and_capacity")&&codes.every(c=>["activity_to_resource_path","output_consumption","resource_commitment_and_capacity","shared_resource_allocation"].includes(c)))sentence=prefix+"활동과 자원의 기존 관계가 다시 이어지고 시간·노력, 감당할 몫"+(includes("shared_resource_allocation")?", 공동 자원 배분":"")+"도 읽힙니다.";
-    else if(fresh&&codes.length===2&&includes("external_requirements")&&includes("support_path_for_external_requirements"))sentence=prefix+"지식과 도움으로 역할에 대응하는 새 연결이 읽혀요.";
+    else if(old&&includes("activity_to_resource_path")&&includes("output_consumption")&&includes("resource_commitment_and_capacity")&&codes.every(c=>["activity_to_resource_path","output_consumption","resource_commitment_and_capacity","shared_resource_allocation"].includes(c))){
+      const sharing=includes("shared_resource_allocation");
+      sentence=prefix+(detail==="explained"?"해온 활동의 결과가 자원과 이어지는 관계가 기존 구조에 다시 연결될 수 있고, 그 활동에 쓰는 시간과 노력, 실제 감당할 수 있는 자원의 범위"+(sharing?", 함께 쓰는 자원의 배분":"")+"도 함께 읽힙니다.":detail==="concise"?"활동과 자원의 기존 관계가 다시 이어지며 시간·노력, 감당할 몫"+(sharing?", 공동 배분":"")+"도 걸립니다.":"활동과 자원의 기존 관계가 다시 이어지고 시간·노력, 감당할 몫"+(sharing?", 공동 자원 배분":"")+"도 읽힙니다.");
+    }
+    else if(fresh&&codes.length===2&&includes("external_requirements")&&includes("support_path_for_external_requirements"))sentence=prefix+(detail==="concise"?"지식과 도움으로 역할에 대응하는 새 연결이 읽혀요.":"지식과 도움으로 역할에 대응하는 새 연결이 읽혀요.");
+    else if(old&&codes.length===2&&includes("external_requirements")&&includes("support_path_for_external_requirements"))sentence=prefix+(detail==="explained"?"맡은 역할이나 외부에서 요구하는 일에 지식과 도움으로 대응하는 관계가 본래 있던 구조에 다시 이어질 수 있어요.":"지식과 도움으로 역할에 대응하는 기존 관계가 다시 이어질 수 있어요.");
     else if(old)sentence=prefix+subject+"의 기존 구조가 다시 이어질 수 있어요.";
     else if(fresh)sentence=prefix+subject+"에 새 연간 연결이 읽혀요.";
     else if(includes("external_requirements")&&includes("support_path_for_external_requirements")&&codes.length===2)sentence=prefix+"맡은 역할에 지식이나 도움을 쓸 여지가 "+(many?"각각 ":"")+"있어요.";
     else if(includes("activity_to_resource_path")&&includes("output_consumption")&&includes("resource_commitment_and_capacity")&&codes.every(c=>["activity_to_resource_path","output_consumption","resource_commitment_and_capacity","shared_resource_allocation"].includes(c))){
       const ids=bs.map(b=>b.id);
       const paired=units.filter(({u})=>u.subjectMeaningIds.some(id=>ids.includes(id))).every(({u})=>u.perspectives.samePathPairs.some(pair=>ids.includes(pair.opportunityMeaningId)&&ids.includes(pair.burdenMeaningId)));
-      sentence=prefix+"활동이 자원과 이어질 여지"+(paired?"와 그에 드는 ":"와 별도로 ")+"시간·노력, 감당할 몫"+(includes("shared_resource_allocation")?", 공동 자원 배분":"")+"도 "+(many?"각각 ":"")+"읽힙니다.";
+      sentence=prefix+(detail==="explained"?"활동의 결과가 자원과 연결될 여지":"활동이 자원과 이어질 여지")+(paired?"와 그에 드는 ":"와 별도로 ")+(detail==="explained"?"시간과 노력, 감당할 수 있는 자원의 범위":"시간·노력, 감당할 몫")+(includes("shared_resource_allocation")?", 공동 자원 배분":"")+"도 "+(many?"각각 ":"")+"읽힙니다.";
     } else sentence=prefix+subject+"도 "+(many?"각각 ":"")+"함께 읽힙니다.";
     const created=trace(sentence,1,"annual_flow",[...es,...attached]);
     r.traces.push(created);
@@ -244,8 +265,8 @@ export function generateYearlyCopy(p: NarrativePlan): CopyResult {
   }
   for(const e of transitions.filter(e=>!consumedTransitions.has(e.id))){
     const all=equalSet(uniq(relevant(e.bindingIds).flatMap(b=>b.qualifies.map(q=>q.meaningId))),uniq(allSubjects.flatMap(x=>x.bindingIds)));
-    const target=all?(p.state==="parallel"?"각각의 관계":"이 관계"):scoped([e]);
-    const text=e.code==="existing_structure_reconnected"?target+"의 기존 구조가 다시 이어질 수 있어요.":target+"에 새로운 연간 연결이 읽힙니다.";
+    const target=all?(p.state==="parallel"?"각 관계":"이 관계"):scoped([e]);
+    const text=e.code==="existing_structure_reconnected"?(all?(p.state==="parallel"?"각각 기존 구조에 다시 이어질 수 있어요.":"기존 구조에 다시 연결되는 관계들이에요."):target+"는 기존 구조에 다시 이어질 수 있어요."):target+"에 새로운 연간 연결이 읽힙니다.";
     r.traces.push(trace(text,1,"annual_flow",[e]));
   }
   const detailBuckets=new Map<string,ExpressionTask[]>();
@@ -260,30 +281,32 @@ export function generateYearlyCopy(p: NarrativePlan): CopyResult {
   for(const es of detailBuckets.values()){
     const bindings=relevant(es.flatMap(e=>e.bindingIds));
     const target=scoped(es);
+    const coversAll=equalSet(uniq(bindings.flatMap(b=>b.qualifies.map(q=>q.meaningId))),allAnnualSubjectIds);
+    const shortTarget=coversAll?"이 관계":target==="역할과 지원"?"역할":target;
     const eligible=uniq(bindings.flatMap(b=>b.qualifies.map(q=>q.meaningId)));
     const scene=p.scenes.find(s=>eligible.includes(s.meaningId)&&s.context&&p.body!.paragraphs[1].sceneMeaningIds.includes(s.meaningId)&&!usedAxes.has(s.axis));
     const prefix=scene?.context?sceneText[scene.context.scene]+"에 빗대면 ":"";
     if(scene)usedAxes.add(scene.axis);
     const codes=es.map(e=>e.code), has=(c:ClaimCode)=>codes.includes(c);
     const parts:{join:string;end:string}[]=[]; const used=new Set<ClaimCode>();
-    const add=(cs:ClaimCode[],join:string,end:string)=>{cs.forEach(c=>used.add(c));parts.push({join,end});};
+    const add=(cs:ClaimCode[],join:string,end:string,short?:[string,string],full?:[string,string])=>{cs.forEach(c=>used.add(c));const choice=detail==="concise"?short:detail==="explained"?full:undefined;parts.push(choice?{join:choice[0],end:choice[1]}:{join,end});};
     if(has("support_under_control_or_drain_context")&&has("selective_knowledge_support")){
-      add(["support_under_control_or_drain_context","selective_knowledge_support"],"본래 소모·제약 속에서 도움을 골라 쓸 여지가 있고","본래 소모·제약 속에서 필요한 도움을 골라 쓸 수 있어요.");
+      add(["support_under_control_or_drain_context","selective_knowledge_support"],"본래 소모·제약 속에서 도움을 골라 쓸 여지가 있고","본래 소모·제약 속에서 필요한 도움을 골라 쓸 수 있어요.",["소모·제약 속 필요한 도움을 골라 쓰고","소모·제약 속 필요한 도움을 골라 쓸 여지가 있어요."],["본래 시간과 자원을 소모하거나 제약받는 여건에서 필요한 지식이나 도움을 골라 쓸 여지가 있고","본래 시간과 자원을 소모하거나 제약받는 여건 속에서 필요한 지식이나 도움을 골라 쓸 여지가 있어요."]);
     }else if(has("support_under_control_or_drain_context"))add(["support_under_control_or_drain_context"],"소모·제약 속 지원이 있고","본래 소모·제약 속에서도 지원을 받을 여지가 있어요.");
-    if(has("support_and_drain_control_context"))add(["support_and_drain_control_context"],"본래 지원과 소모·제약이 공존하고","본래 지원과 소모·제약이 공존하는 여건이에요.");
-    if(has("rooted_support_with_activity_resource_path"))add(["rooted_support_with_activity_resource_path"],"본래 기반이 받쳐 주며","본래 갖춘 기반이 받쳐 줄 수 있어요.");
-    if(has("established_knowledge_support"))add(["established_knowledge_support"],"익힌 지식이 도움을 주지만","익힌 지식이 도움이 될 수 있어요.");
-    if(has("selective_knowledge_support")&&!used.has("selective_knowledge_support"))add(["selective_knowledge_support"],"필요한 지식이나 도움을 골라 쓸 여지가 있고","필요한 지식이나 도움을 골라 쓰는 면이 읽혀요.");
-    if(has("support_with_control_direction"))add(["support_with_control_direction"],"지원에도 제약 방향이 있고","지원에도 제약 방향이 있어요.");
-    if(has("creation_completion_activity")&&has("expression_improvement_activity"))add(["creation_completion_activity","expression_improvement_activity"],"만들고 완성하거나 표현·개선하는 활동이 해당하고","만들고 완성하거나 표현·개선하는 활동이 해당해요.");
+    if(has("support_and_drain_control_context"))add(["support_and_drain_control_context"],"본래 지원과 소모·제약이 공존하고","본래 지원과 소모·제약이 공존하는 여건이에요.",["본래 지원과 소모·제약이 공존하고","본래 지원과 소모·제약이 공존해요."]);
+    if(has("rooted_support_with_activity_resource_path"))add(["rooted_support_with_activity_resource_path"],"본래 기반이 받쳐 주며","본래 갖춘 기반이 받쳐 줄 수 있어요.",["본래 기반이 받쳐 주며","본래 기반의 지원이 읽혀요."]);
+    if(has("established_knowledge_support"))add(["established_knowledge_support"],has("support_with_control_direction")?"익힌 지식이 도움을 주지만":"익힌 지식이 도움을 주고","익힌 지식이 도움이 될 수 있어요.",["익힌 지식을 활용하되","익힌 지식이 도움 될 수 있어요."]);
+    if(has("selective_knowledge_support")&&!used.has("selective_knowledge_support"))add(["selective_knowledge_support"],"필요한 지식이나 도움을 골라 쓸 여지가 있고","필요한 지식이나 도움을 골라 쓰는 면이 읽혀요.",["필요한 도움을 골라 쓰고","필요한 도움을 골라 쓸 여지가 있어요."]);
+    if(has("support_with_control_direction"))add(["support_with_control_direction"],"지원에도 제약 방향이 있고","지원에도 제약 방향이 있어요.",["지원에도 제약 방향이 있고","지원에도 제약 방향이 있습니다."]);
+    if(has("creation_completion_activity")&&has("expression_improvement_activity"))add(["creation_completion_activity","expression_improvement_activity"],"만들고 완성하거나 표현·개선하는 활동이 해당하고","만들고 완성하는 일과 표현·개선하는 일이 읽혀요.");
     else if(has("creation_completion_activity"))add(["creation_completion_activity"],"만들고 완성하는 활동이 해당하고","만들고 완성하는 활동이 해당해요.");
-    else if(has("expression_improvement_activity"))add(["expression_improvement_activity"],"표현하고 개선하는 활동이 해당하고","표현·개선 활동에 해당해요.");
-    if(has("shared_resource_allocation_perspective")&&has("similar_role_independent_share"))add(["shared_resource_allocation_perspective","similar_role_independent_share"],"공동 배분과 비슷한 역할 간 각자 몫이 걸리고","공동 배분과 비슷한 역할 간 각자의 몫이 함께 걸려요.");
+    else if(has("expression_improvement_activity"))add(["expression_improvement_activity"],"표현하고 개선하는 활동이 해당하고","표현·개선 활동에 해당해요.",["표현·개선 활동과 관련되고","표현·개선 활동에 해당해요."],["생각을 표현하거나 기존 결과를 개선하는 활동에 해당하고","자신의 생각을 표현하거나 기존 결과를 개선하는 활동에 해당해요."]);
+    if(has("shared_resource_allocation_perspective")&&has("similar_role_independent_share"))add(["shared_resource_allocation_perspective","similar_role_independent_share"],"공동 배분과 비슷한 역할 간 각자 몫이 걸리고","공동 배분과 비슷한 역할 간 각자의 몫이 함께 걸려요.",["공동 배분과 비슷한 역할 간 각자 몫이 걸리고","공동 배분과 비슷한 역할 간 각자의 몫이 걸려요."]);
     else if(has("shared_resource_allocation_perspective"))add(["shared_resource_allocation_perspective"],"배분을 조율하고","공동의 몫을 조율하는 면이에요.");
     else if(has("similar_role_independent_share"))add(["similar_role_independent_share"],"비슷한 역할 간 각자의 몫도 걸리고","비슷한 역할 간 각자의 몫도 걸립니다.");
-    if(has("daeun_mediated"))add(["daeun_mediated"],"장기 운이 매개하고","장기 운도 매개합니다.");
+    if(has("daeun_mediated"))add(["daeun_mediated"],"장기 운이 매개하고","장기 운도 매개합니다.",["장기 운이 매개하고","장기 운이 매개합니다."],["장기 운의 배경이 이 관계에 이어지고","장기 운의 배경을 통해 이 관계가 연결되는 모습입니다."]);
     for(const c of codes)if(!used.has(c))add([c],adjuncts[c]+"이 있고",adjuncts[c]+"도 읽힐 수 있어요.");
-    const text=prefix+target+" 쪽은 "+parts.map((part,i)=>i===parts.length-1?part.end:part.join).join(", ");
+    const text=prefix+(detail==="concise"?shortTarget+(coversAll?"는 ":"은 "):target+" 쪽은 ")+parts.map((part,i)=>i===parts.length-1?part.end:part.join).join(", ");
     r.traces.push(trace(text,2,"qualification",es,scene?[scene]:[]));
   }
   // Counter-direction is an actual qualified meaning, not a generic disclaimer.
@@ -294,7 +317,8 @@ export function generateYearlyCopy(p: NarrativePlan): CopyResult {
     const all=equalSet(uniq(relevant(e.bindingIds).flatMap(b=>b.qualifies.map(q=>q.meaningId))),uniq(allSubjects.flatMap(x=>x.bindingIds)));
     const scope=all?(p.state==="parallel"?"각 관계":"이 관계"):target;
     const tension=directPairs.length?"과 일부 연결의 제약이":"도";
-    const counterTrace=trace(scope+"에는 반대 방향"+tension+" 있어 효과는 단정하기 어려워요.",2,"qualification",[e]);
+    const counterText=detail==="explained"?scope+"에는 서로 반대되는 방향"+tension+" 있어 어느 작용이 실제로 얼마나 나타날지는 단정할 수 없어요.":detail==="concise"?scope+"에는 반대 방향"+tension+" 있어 효과는 미정이에요.":scope+"에는 반대 방향"+tension+" 있어 효과는 단정하기 어려워요.";
+    const counterTrace=trace(counterText,2,"qualification",[e]);
     counterTrace.directConnectionIds=uniq(directPairs.map(b=>b.connectionId));
     r.traces.push(counterTrace);
   }
@@ -322,4 +346,19 @@ export function generateYearlyCopy(p: NarrativePlan): CopyResult {
   r.status=r.validation.errors.length||r.validation.voiceIssues.length?"needs_review":"generated";
   r.reasons=[...r.validation.errors,...r.validation.voiceIssues.map(v=>v.code)];
   return r;
+}
+
+/** Alternate authored levels of detail preserve the exact same expression and
+ * scope ownership. Selection is purely a publication-length/voice check.
+ * If no alternative passes, return the most suitable complete realization
+ * with its actual diagnostics, not a truncated or padded string. */
+export function generateYearlyCopy(p:NarrativePlan):CopyResult {
+  const standard=renderCopy(p,"standard");
+  if(standard.status!=="needs_review")return standard;
+  const candidate=renderCopy(p,standard.characters.body>policy.body[1]?"concise":"explained");
+  if(candidate.status==="generated")return candidate;
+  // Retain the standard version for failed non-length or mixed failures
+  // unless the complete alternative is closer to the approved length.
+  const distance=(r:CopyResult)=>Math.max(0,policy.body[0]-r.characters.body,r.characters.body-policy.body[1]);
+  return candidate.status==="needs_review"&&distance(candidate)<distance(standard)&&candidate.validation.voiceIssues.length<=standard.validation.voiceIssues.length?candidate:standard;
 }
