@@ -1,0 +1,163 @@
+name: UNLOG Phase 1C narrative planner (no deployment)
+on:
+  push:
+    branches:
+      - feat/2026-12-17-phase-1c-narrative-planner
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install locked dependencies
+        id: deps
+        run: npm ci
+      - name: Run Phase 1A Golden Case tests and emit evidence
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        env:
+          UNLOG_PHASE1A_REPORT_DIR: evidence-phase1a
+        run: npx vitest run lib/unlogInterpretation/__tests__/evidenceAdapter.test.ts --testTimeout=120000
+      - name: Checkout exact Phase 1B closure baseline
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        uses: actions/checkout@v4
+        with:
+          ref: 7c89ca721ee22231d90acbbbf12368cf27b1e792
+          path: .stabilization-baseline
+          persist-credentials: false
+      - name: Compare normal bundles, Formula A, D and complete existing readings
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          trap 'rm -rf .stabilization-baseline' EXIT
+          cmp package-lock.json .stabilization-baseline/package-lock.json
+          ln -s "$PWD/node_modules" .stabilization-baseline/node_modules
+          mkdir -p "$PWD/stabilization-results"
+          cp lib/unlogInterpretation/__tests__/stabilizationSnapshot.test.ts .stabilization-baseline/lib/unlogInterpretation/__tests__/
+          export UNLOG_PHASE1A_REPORT_DIR="$PWD/stabilization-results/before"
+          export UNLOG_STABILIZATION_SNAPSHOT="$PWD/stabilization-results/before-snapshot.json"
+          (cd .stabilization-baseline && ./node_modules/.bin/vitest run lib/unlogInterpretation/__tests__/evidenceAdapter.test.ts lib/unlogInterpretation/__tests__/stabilizationSnapshot.test.ts --testTimeout=120000)
+          cp lib/unlogInterpretation/__tests__/judgmentQualityCapture.test.ts .stabilization-baseline/lib/unlogInterpretation/__tests__/
+          export UNLOG_QUALITY_CAPTURE="$PWD/stabilization-results/quality/before.json"
+          (cd .stabilization-baseline && ./node_modules/.bin/vitest run lib/unlogInterpretation/__tests__/judgmentQualityCapture.test.ts --testTimeout=120000)
+          mkdir -p stabilization-results/typescript
+          (cd .stabilization-baseline && ./node_modules/.bin/next typegen)
+          set +e
+          (cd .stabilization-baseline && ./node_modules/.bin/tsc --noEmit --pretty false --incremental false) > stabilization-results/typescript/before.txt 2>&1
+          code=$?
+          set -e
+          printf '%s\n' "$code" > stabilization-results/typescript/before.exit
+          cat stabilization-results/typescript/before.txt
+          rm -rf .stabilization-baseline
+          export UNLOG_QUALITY_CAPTURE="$PWD/stabilization-results/quality/after.json"
+          ./node_modules/.bin/vitest run lib/unlogInterpretation/__tests__/judgmentQualityCapture.test.ts lib/unlogInterpretation/__tests__/judgmentQuality.test.ts lib/unlogInterpretation/__tests__/finalCriteria.test.ts lib/unlogInterpretation/__tests__/finalCriteriaBackground.test.ts lib/unlogInterpretation/__tests__/finalClosure.test.ts --testTimeout=120000
+          export UNLOG_PHASE1A_REPORT_DIR="$PWD/stabilization-results/after"
+          export UNLOG_STABILIZATION_SNAPSHOT="$PWD/stabilization-results/after-snapshot.json"
+          ./node_modules/.bin/vitest run lib/unlogInterpretation/__tests__/evidenceAdapter.test.ts lib/unlogInterpretation/__tests__/stabilizationSnapshot.test.ts --testTimeout=120000
+          node scripts/verify-phase1b-regression.mjs
+      - name: Execute Phase 1C actual narrative plans and counterexamples
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        env:
+          UNLOG_NARRATIVE_REPORT_DIR: stabilization-results/narrative
+        run: npx vitest run lib/unlogInterpretation/__tests__/narrativePlanner.test.ts --testTimeout=120000
+      - name: Compare exact baseline and produce actual narrative audit
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: node scripts/verify-phase1c-narrative.mjs
+      - name: Verify context matrix and boundary contracts
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: npx vitest run lib/unlogInterpretation/__tests__/phase1aFinalAudit.test.ts lib/unlogInterpretation/__tests__/phase1aBoundaryDiagnostics.test.ts lib/unlogInterpretation/__tests__/canonicalIntegrity.test.ts --testTimeout=120000
+      - name: Verify original copy and generate real component fixtures
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        env:
+          UNLOG_FINAL_REVIEW_DIR: stabilization-results
+        run: npx vitest run lib/unlogInterpretation/__tests__/finalRegressionCopyReview.test.ts components/saju/phase1aManseLayout.test.tsx --testTimeout=120000
+      - name: Execute Phase 1B rule and Golden Case contracts
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        env:
+          UNLOG_PHASE1B_REPORT_DIR: stabilization-results/phase1b
+        run: npx vitest run lib/unlogInterpretation/__tests__/interpretationEngine.test.ts --testTimeout=120000
+      - name: Run existing regression tests
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: npx vitest run --reporter=default --reporter=json --outputFile=stabilization-results/full-tests.json
+      - name: Verify exact existing failing IDs and assertions
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: node scripts/check-phase1b-existing-failures.mjs
+      - name: Verify TypeScript without emitting
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          mkdir -p stabilization-results/typescript
+          ./node_modules/.bin/next typegen
+          set +e
+          ./node_modules/.bin/tsc --noEmit --pretty false --incremental false 2>&1 | tee stabilization-results/typescript/after.txt
+          code=${PIPESTATUS[0]}
+          set -e
+          printf '%s\n' "$code" > stabilization-results/typescript/after.exit
+          exit "$code"
+      - name: Compare exact repository TypeScript diagnostics with frozen baseline
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          diff -u stabilization-results/typescript/before.txt stabilization-results/typescript/after.txt
+          cmp stabilization-results/typescript/before.exit stabilization-results/typescript/after.exit
+          echo "No added or changed TypeScript diagnostics; raw check exit is preserved."
+      - name: Build GitHub Pages from source
+        id: pages
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: node scripts/build-pages.mjs
+      - name: Check generated files
+        if: ${{ !cancelled() && steps.pages.outcome == 'success' }}
+        run: |
+          test -f out/.nojekyll
+          for route in house friends friends/relationship saju saju/detail saju/yearly compatibility charge today my; do
+            test -s "out/$route/index.html"
+          done
+          test -s out/index.html
+          grep -qF 'rounded-[20px]' out/saju/index.html
+          grep -qF 'margin-top:16px' out/saju/index.html
+          test -s out/image/home/home-outdoor.webp
+          test -s out/image/home/loghouse-interior.webp
+          test -s out/image/friends/friends_bgr_garden_v2.webp
+          while IFS= read -r -d '' file; do
+            cmp "$file" "out/${file#public/}"
+          done < <(find public/image public/font -type f -print0)
+      - name: Install isolated browser test tools
+        id: browser
+        if: ${{ !cancelled() && steps.pages.outcome == 'success' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/unlog-browser"
+          npm install --prefix "$RUNNER_TEMP/unlog-browser" --no-save --package-lock=false playwright@1.56.1
+          "$RUNNER_TEMP/unlog-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Mobile and desktop Pages smoke tests
+        if: ${{ !cancelled() && steps.pages.outcome == 'success' && steps.browser.outcome == 'success' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/unlog-preview"
+          ln -s "$PWD/out" "$RUNNER_TEMP/unlog-preview/unlog-web"
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$RUNNER_TEMP/unlog-preview" > "$RUNNER_TEMP/unlog-http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:4173/unlog-web/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/verify-pages-browser.mjs
+          node scripts/verify-yearly-manse-browser.mjs
+
+      - name: Upload stabilization observations
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: unlog-phase1c-narrative
+          path: |
+            stabilization-results/
+            audit-results/
+            evidence-phase1a/
+          if-no-files-found: error
+
