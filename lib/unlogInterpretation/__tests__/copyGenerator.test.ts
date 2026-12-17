@@ -85,9 +85,9 @@ describe("Phase 1D isolated actual copy contract",()=>{
   },120000);
   it("preserves material A C E differences in the actual text, not just IDs",()=>{
     const a=generateYearlyCopy(plan("A",2027)),c=generateYearlyCopy(plan("C",2027)),e=generateYearlyCopy(plan("E",2027));
-    expect(a.body).toContain("소모·제약 속");expect(a.body).toContain("골라");expect(a.body).not.toContain("공동 자원 배분");
-    expect(c.body).toContain("익힌 지식");expect(c.body).toContain("기반");expect(c.body).toContain("각자 몫");expect(c.body).toContain("새 연결");
-    expect(e.body).toContain("지원과 소모·제약이 공존");expect(e.body).toContain("만들고 완성");expect(e.body).toContain("공동 몫");
+    expect(a.body).toContain("부담이나 제약");expect(a.body).toContain("골라");expect(a.body).not.toContain("함께 쓸 자원");
+    expect(c.body).toContain("익힌 지식");expect(c.body).toContain("기반");expect(c.body).toContain("각자의 몫");expect(c.body).toContain("새로");expect(c.body).toContain("다시");
+    expect(e.body).toContain("힘을 얻고 쓰거나 제한받는");expect(e.body).toMatch(/만들(?:어|고) 완성/);expect(e.body).toContain("함께 쓸 자원");
     expect(new Set([a.title,c.title,e.title]).size).toBe(3);
   });
   it("retains distinct parallel scopes, direct pairs only and no forced single core",()=>{
@@ -96,6 +96,38 @@ describe("Phase 1D isolated actual copy contract",()=>{
     expect(r.traces[0].groupIds).toHaveLength(3);
     const q=plan("F01",2027),c=generateYearlyCopy(q);verify(q,c);
     expect(q.groups[0].units).toHaveLength(6);
+  });
+  it("uses authored connected prose and scopes each opportunity/burden to actual paths",()=>{
+    for(const id of ["A","C","E"]){
+      const p=plan(id,2027),r=generateYearlyCopy(p);verify(p,r);
+      expect(r.body).toMatch(/시간과 노력/);
+      expect(r.body).toMatch(/감당할 범위/);
+      expect(r.body).toMatch(/맞서는 힘/);
+      expect(r.body).not.toMatch(/제약 방향|장기 운이 매개|공동 몫|효과는 미정|활동·자원의 관계|기존 구조의 재연결|반대 방향|쪽은|읽혀요/);
+      expect(r.integrated.some(t=>t.scope==="same_path_perspectives")).toBe(true);
+      for(const integrated of r.integrated.filter(t=>t.scope==="same_path_perspectives")){
+        expect(p.groups.some(g=>g.units.some(u=>u.perspectives.samePathPairs.some(pair=>integrated.meaningIds.length===2&&integrated.meaningIds.includes(pair.opportunityMeaningId)&&integrated.meaningIds.includes(pair.burdenMeaningId))))).toBe(true);
+      }
+    }
+  });
+  it("separates existing and new participation without promoting an independent group",()=>{
+    const p=plan("F01",2027),r=generateYearlyCopy(p);verify(p,r);
+    expect(r.body).toMatch(/새로 나타날 수/);expect(r.body).toMatch(/다시 이어질 수/);
+    expect(r.body).toContain("각자의 몫");expect(r.body).toMatch(/골라 쓸/);
+    const transitions=p.expressions.filter(e=>e.role==="annual_transition");
+    for(const e of transitions)expect(r.traces.filter(t=>t.role!=="title_summary"&&t.expressionIds.includes(e.id))).toHaveLength(1);
+    const independent=generateYearlyCopy(plan("F04",2030));
+    expect(independent.traces.every(t=>!t.directConnectionIds.length)).toBe(true);
+  });
+  it("uses a permitted scene as illustration, and optional scene compression never loses mandatory meanings",()=>{
+    const neutral=generateYearlyCopy(plan("A",2027)),student=generateYearlyCopy(plan("A",2027,{career:"student"}));
+    expect(student.body).not.toBe(neutral.body);expect(student.body).toMatch(/학업|과제/);
+    expect(invariant(student)).toEqual(invariant(neutral));
+    for(const id of ["C","E"]){
+      const p=plan(id,2027,{career:"employed",love:"married"}),r=generateYearlyCopy(p);
+      verify(p,r);expect(invariant(r)).toEqual(invariant(generateYearlyCopy(plan(id,2027))));
+      expect(r.appliedScenes.every(s=>s.mode==="illustrative_only_not_event")).toBe(true);
+    }
   });
   it("fails closed for corrupted allowlist, expression, path, title, or restricted payload",()=>{
     const base=plan("A",2027);

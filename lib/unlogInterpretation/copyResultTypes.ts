@@ -33,7 +33,7 @@ export interface CopyResult {
   characters: { title: number; body: number };
   traces: CopyTrace[];
   appliedScenes: ScenePermission[];
-  omittedScenes: { scene: ScenePermission; reason: "no_contextual_scene" | "duplicate_axis_or_scene" | "not_used_at_qualification_scope" }[];
+  omittedScenes: { scene: ScenePermission; reason: "no_contextual_scene" | "duplicate_axis_or_scene" | "not_used_at_qualification_scope" | "publication_budget" }[];
   integrated: { expressionIds: string[]; meaningIds: string[]; scope: "shared_wording_only" | "same_path_perspectives" }[];
   omissions: NarrativePlan["omissions"];
   excluded: NarrativePlan["excluded"];
