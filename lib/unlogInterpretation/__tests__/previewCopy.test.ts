@@ -6,6 +6,7 @@ import {interpretEvidence} from "../interpretationEngine";
 import {planNarrative} from "../narrativePlanner";
 import {generateYearlyCopy} from "../copyGenerator";
 import {makePreviewScope,mayDefer,validatePreviewScope} from "../previewScope";
+import {validatePreviewClauses} from "../previewCopy";
 import type {NarrativePlan,NarrativeContext} from "../narrativePlanTypes";
 import type {PreviewCopyResult} from "../copyResultTypes";
 import type {YearlyCalculationProfile} from "../../yearly/types";
@@ -35,6 +36,7 @@ function verify(p:NarrativePlan,r:PreviewCopyResult){
   expect(r.previewScope.limitations).toEqual(p.limitations);
   expect(r.previewScope.ranking).toBe(p.source.ranking);
   expect(validatePreviewScope(p,r.traces,r.previewScope)).toEqual([]);
+  expect(validatePreviewClauses(p,r.traces)).toEqual([]);
   if(!p.body){
     expect(r.status).toEqual(p.state);expect(r.title).toBeNull();expect(r.body).toBeNull();expect(r.traces).toEqual([]);return;
   }
@@ -148,4 +150,28 @@ describe("Phase 1D B preview publication contract",()=>{
     expect(checked).toBe(1470);
     const dir=process.env.UNLOG_COPY_REPORT_DIR;if(dir){mkdirSync(dir,{recursive:true});writeFileSync(dir+"/context-copies.json",JSON.stringify({checked,examples,statuses},null,2));}
   },120000);
+});
+
+
+describe("Phase 1D story clause ownership",()=>{
+  it("requires actual authored clauses and rejects orphan, duplicate and forged code ownership",()=>{
+    const p=plan("C",2025),r=generateYearlyCopy(p);
+    const t=r.traces.find(x=>x.previewClauses?.length)!;
+    const a=structuredClone(r.traces),b=structuredClone(r.traces),c=structuredClone(r.traces);
+    a.find(x=>x.text===t.text)!.previewClauses![0].text="not present in the published sentence";
+    b.find(x=>x.text===t.text)!.previewClauses!.pop();
+    c.find(x=>x.text===t.text)!.previewClauses![0].codes=[];
+    expect(validatePreviewClauses(p,a)).toContain("preview_clause_text");
+    expect(validatePreviewClauses(p,b)).toContain("preview_clause_delivery");
+    expect(validatePreviewClauses(p,c)).toContain("preview_clause_codes");
+  });
+  it("distinguishes new and reconnected activity while expressing the cost of both in their own authorized scope",()=>{
+    const p=plan("F04",2030),r=generateYearlyCopy(p);
+    const clauses=r.traces.flatMap(t=>t.previewClauses??[]);
+    expect(clauses.some(c=>c.codes.includes("annual_connection_added")&&c.text.includes("새롭게"))).toBe(true);
+    expect(clauses.some(c=>c.codes.includes("existing_structure_reconnected")&&c.text.includes("다시"))).toBe(true);
+    expect(clauses.some(c=>c.codes.includes("output_consumption")&&c.codes.includes("resource_commitment_and_capacity")&&c.text.includes("시간")&&c.text.includes("노력"))).toBe(true);
+    expect(r.traces.every(t=>!t.directConnectionIds.length)).toBe(true);
+    expect(validatePreviewClauses(p,r.traces)).toEqual([]);
+  });
 });

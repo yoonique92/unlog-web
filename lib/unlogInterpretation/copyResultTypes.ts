@@ -9,6 +9,8 @@ export interface CopyTrace {
   meaningIds: string[];
   /** New preview trace: distinguish delivered meanings from closing/title references. */
   deliveryMeaningIds?: string[];
+  /** Actual authored clause ownership; not a claim of qualitative certification. */
+  previewClauses?: { text:string; meaningIds:string[]; codes:import("./judgmentCriteriaTypes").ClaimCode[] }[];
   claimIds: string[];
   groupIds: string[];
   unitIds: string[];
@@ -59,3 +61,4 @@ export interface CopyResult {
 export interface PreviewCopyResult extends CopyResult {
   previewScope: import("./previewScope").FreePreviewScope;
 }
+
