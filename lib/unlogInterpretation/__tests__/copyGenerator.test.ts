@@ -4,7 +4,8 @@ import {fixture,original} from "./phase1bFixtures";
 import {buildEvidenceBundle} from "../evidenceAdapter";
 import {interpretEvidence} from "../interpretationEngine";
 import {planNarrative} from "../narrativePlanner";
-import {generateYearlyCopy} from "../copyGenerator";
+// Keep the complete pre-B scope tests as the exact full-scope reference regression.
+import {generateFullScopeReferenceCopy as generateYearlyCopy} from "../copyGenerator";
 import type {NarrativePlan,NarrativeContext} from "../narrativePlanTypes";
 import type {CopyResult} from "../copyResultTypes";
 import type {YearlyCalculationProfile} from "../../yearly/types";
@@ -81,7 +82,7 @@ describe("Phase 1D isolated actual copy contract",()=>{
     expect(rows.filter(r=>r.copy.source.state==="composite")).toHaveLength(8);
     expect(rows.filter(r=>r.copy.source.state==="parallel")).toHaveLength(19);
     expect(rows.filter(r=>r.copy.status==="limited")).toHaveLength(7);
-    const dir=process.env.UNLOG_COPY_REPORT_DIR;
+    const dir=process.env.UNLOG_FULL_SCOPE_REFERENCE_REPORT_DIR;
     if(dir){mkdirSync(dir,{recursive:true});writeFileSync(dir+"/copy-results.json",JSON.stringify(rows,null,2));}
   },120000);
   it("preserves material A C E differences in the actual text, not just IDs",()=>{
@@ -168,6 +169,6 @@ describe("Phase 1D isolated actual copy contract",()=>{
       }
     }
     expect(checked).toBe(1470);
-    const dir=process.env.UNLOG_COPY_REPORT_DIR;if(dir){mkdirSync(dir,{recursive:true});writeFileSync(dir+"/context-copies.json",JSON.stringify({checked,examples:exampleRows},null,2));}
+    const dir=process.env.UNLOG_FULL_SCOPE_REFERENCE_REPORT_DIR;if(dir){mkdirSync(dir,{recursive:true});writeFileSync(dir+"/context-copies.json",JSON.stringify({checked,examples:exampleRows},null,2));}
   },120000);
 });

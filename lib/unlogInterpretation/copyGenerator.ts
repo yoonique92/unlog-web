@@ -418,7 +418,7 @@ function renderCopy(p: NarrativePlan, detail:ProseDetail, sceneBudget=Infinity, 
  * scope ownership. Selection is purely a publication-length/voice check.
  * If no alternative passes, return the most suitable complete realization
  * with its actual diagnostics, not a truncated or padded string. */
-export function generateYearlyCopy(p:NarrativePlan):CopyResult {
+export function generateFullScopeReferenceCopy(p:NarrativePlan):CopyResult {
   const standard=renderCopy(p,"standard");
   if(standard.status!=="needs_review")return standard;
   const alternatives=[renderCopy(p,"concise"),renderCopy(p,"explained")];
@@ -436,3 +436,7 @@ export function generateYearlyCopy(p:NarrativePlan):CopyResult {
   const distance=(r:CopyResult)=>Math.max(0,policy.body[0]-r.characters.body,r.characters.body-policy.body[1]);
   return [standard,...alternatives].filter(r=>r.status==="needs_review").sort((a,b)=>a.validation.errors.filter(e=>e!=="body_length").length-b.validation.errors.filter(e=>e!=="body_length").length||distance(a)-distance(b)||a.validation.voiceIssues.length-b.validation.voiceIssues.length||b.appliedScenes.length-a.appliedScenes.length)[0]??standard;
 }
+
+// New, separately approved publication contract; no service call sites changed.
+import { generatePreviewCopy } from "./previewCopy";
+export function generateYearlyCopy(p: NarrativePlan) { return generatePreviewCopy(p, checkPlan); }

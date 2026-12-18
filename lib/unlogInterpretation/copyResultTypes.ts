@@ -7,6 +7,8 @@ export interface CopyTrace {
   role: "title_summary" | "annual_flow" | "qualification" | "synthesis";
   expressionIds: string[];
   meaningIds: string[];
+  /** New preview trace: distinguish delivered meanings from closing/title references. */
+  deliveryMeaningIds?: string[];
   claimIds: string[];
   groupIds: string[];
   unitIds: string[];
@@ -50,4 +52,10 @@ export interface CopyResult {
     qualitativeReview: "required_not_certified";
   };
   reasons: string[];
+}
+
+/** Phase 1D B publication result. Full-scope reference output remains V1;
+ * the new scope has its own contract version and never edits NarrativePlan. */
+export interface PreviewCopyResult extends CopyResult {
+  previewScope: import("./previewScope").FreePreviewScope;
 }
