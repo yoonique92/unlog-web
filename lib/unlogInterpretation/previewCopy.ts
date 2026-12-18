@@ -112,6 +112,13 @@ function render(p:NarrativePlan,style:Style,withScenes:boolean):PreviewCopyResul
     const prefix=(first?year:family==="peer"?(p.state==="parallel"?"한편 ":"이와 함께 "):"또 ")+scene.text+" ";
     const multiple=pieces.length>1;
     let text=prefix+(multiple?pieces.join(" 여지와 "):pieces[0])+" 여지가 "+(multiple?"각각 ":"")+"보여요.";
+    if(family==="role"&&selective&&!established&&!multiple&&!brief&&withScenes&&!scene.scenes.length&&activity){
+      const illustrative=p.scenes.find(s=>!s.context&&s.axis==="learning_and_support"&&ms.some(m=>m.id===s.meaningId));
+      if(illustrative&&!sceneAxes.has(illustrative.axis)){
+        sceneAxes.add(illustrative.axis);sceneKeys.add(illustrative.genericScene);scene.scenes.push(illustrative);
+        text=year+"맡은 일을 할 때 자료나 설명을 참고하듯, "+pieces[0]+" 여지가 보여요.";
+      }
+    }
     if(family==="peer")text=prefix+(multiple?pieces.join(" 여지와 "):pieces[0])+" 여지가 있어, 스스로 해나갈 기반도 드러날 수 있어요.";
     if(family==="peer"&&brief)text=prefix+(multiple?pieces.join(" 여지와 "):pieces[0])+" 여지가 있어요.";
     add(n,text,withCodes(ms,[...roleCodes,"support_and_peer_basis",...knowledgeCodes,...transitions]),scene.scenes);
@@ -134,17 +141,28 @@ function render(p:NarrativePlan,style:Style,withScenes:boolean):PreviewCopyResul
   const activitySentence=(n:1|2,first:boolean)=>{
     if(!actUs.length)return;
     const ms=all(actUs),scene=pickScene(ms,"activity");
+    let illustration=false;
+    if(withScenes&&!scene.scenes.length&&creating){
+      const source=actUs.find(u=>has(u.ms,"creation_completion_activity"));
+      const permitted=p.scenes.find(s=>!s.context&&s.axis==="activity_and_output"&&source?.ms.some(m=>m.id===s.meaningId));
+      if(permitted&&!sceneAxes.has(permitted.axis)){sceneAxes.add(permitted.axis);sceneKeys.add(permitted.genericScene);scene.scenes.push(permitted);illustration=true;}
+    }
+    const phrase=(m:MeaningBinding[])=>illustration&&has(m,"creation_completion_activity")?
+      (has(m,"expression_improvement_activity")?"자료를 만들어 완성하거나 생각을 표현하고 작업물을 다듬은 결과를":"직접 만든 자료를 완성한 결과를"):
+      activityPhrase(m);
     // Preserve distinct new and recurring paths. Different activities with
     // the same time tag share wording, not a causal judgment.
     const clusters=new Map<string,Unit[]>();
     for(const u of actUs){const key=timeModifier(u.ms);clusters.set(key,[...(clusters.get(key)??[]),u]);}
     const pieces=[...clusters.values()].map(cluster=>{
       const m=all(cluster);
-      return activityPhrase(m)+" "+timeModifier(m)+"활용할 여지";
+      return phrase(m)+" "+timeModifier(m)+"활용할 여지";
     });
     const rooted=has(ms,"rooted_support_with_activity_resource_path");
-    const prefix=(first?year:p.state==="parallel"?"한편 ":"이와 함께 ")+(rooted?"본래 갖춘 기반으로 ":"")+(scene.scenes.length?scene.text+" ":"");
+    const prefix=(first?year:illustration?"":p.state==="parallel"?"한편 ":"이와 함께 ")+(illustration?"가령 ":"")+(rooted?"본래 갖춘 기반으로 ":"")+(scene.scenes.some(s=>s.context)?scene.text+" ":"");
+    const distinctFlavors=uniq([...clusters.values()].map(cluster=>phrase(all(cluster))));
     let text=pieces.length===1?prefix+pieces[0]+"가 "+(new Set(actUs.map(u=>u.groupId)).size>1?"여러 갈래에서 보이지만, ":"있지만, "):
+      distinctFlavors.length===1?prefix+distinctFlavors[0]+" 새롭게 활용할 여지와 다시 활용할 여지가 각각 있지만, ":
       prefix+pieces.join("가 있고, 별도로 ")+"도 있지만 각각 ";
     text+=(brief?"시간과 노력, 감당할 형편도 따르지요.":"그 일에 들일 시간과 노력, 감당할 형편도 따르지요.");
     add(n,text,withCodes(ms,[...activityCodes,...activityFlavors,...transitions,"rooted_support_with_activity_resource_path"]),scene.scenes);
@@ -156,20 +174,27 @@ function render(p:NarrativePlan,style:Style,withScenes:boolean):PreviewCopyResul
     if(!ms.length)return;
     const subjectUs=units.filter(u=>subjects.some(m=>m.groupId===u.groupId&&m.unitId===u.unitId));
     const scenes=pickScene(ms,"share");
+    if(withScenes&&!scenes.scenes.length&&subjects.length&&!creating){
+      const illustration=p.scenes.find(s=>s.axis==="shared_allocation"&&!s.context&&subjects.some(m=>m.id===s.meaningId));
+      if(illustration&&!sceneAxes.has(illustration.axis)){
+        sceneAxes.add(illustration.axis);sceneKeys.add(illustration.genericScene);
+        scenes.scenes.push(illustration);scenes.text="가령 공동 작업의 준비물처럼 함께 쓰는 것";
+      }
+    }
     const subjectTransitions=all(subjectUs);
     const separate=shareUs.length>0||new Set(subjectUs.map(u=>u.groupId)).size>1;
     const peerView=views.some(m=>peerUs.some(u=>u.groupId===m.groupId&&u.unitId===m.unitId));
     const clauses:string[]=[];
-    if(subjects.length)clauses.push((separate?"한편 ":"")+scenes.text+"을 "+timeModifier(subjectTransitions)+"나누고 조율할 일도");
+    if(subjects.length)clauses.push((separate?"한편 ":"")+scenes.text+"을 "+timeModifier(subjectTransitions)+"나누고 조율할 여지도");
     let text:string;
     if(subjects.length&&peerView)text=clauses[0]+" 있고, 자신의 일에도 함께 쓰는 몫이 걸려요.";
-    else if(subjects.length)text=clauses[0]+" 있어요.";
-    else if(peerView)text="자신의 일에도 함께 쓰는 몫을 조율하는 면이 있어요.";
-    else text="함께 쓰는 몫을 조율하는 면도 있어요.";
+    else if(subjects.length)text=clauses[0]+" 보여요.";
+    else if(peerView)text="자기 일에도 함께 쓰는 몫을 조율할 여지가 있어요.";
+    else text="함께 쓰는 몫을 조율할 여지도 보여요.";
     if(own.length){
       if(subjects.length&&peerView)text=brief?scenes.text+"을 "+timeModifier(subjectTransitions)+"나누고 자기 일에서도 조율할 여지가 있으며, 비슷한 역할이라도 각자의 몫은 남을 수 있지요.":clauses[0]+" 있고, 자신의 일에도 함께 쓰는 몫이 걸리지만 비슷한 역할이라도 각자의 몫은 남을 수 있지요.";
       else if(subjects.length)text=clauses[0]+" 있지만 비슷한 역할이라도 각자의 몫은 남을 수 있어요.";
-      else text="함께 쓰는 몫을 조율하는 면과 비슷한 역할끼리도 각자의 몫이 남는 면이 함께 있어요.";
+      else text="함께 쓰는 몫도 조율할 여지가 있고, 비슷한 역할이라도 각자의 몫은 남을 수 있어요.";
     }
     const shareTransition=withCodes(all(shareUs),transitions);
     add(n,text,[...ms,...shareTransition],scenes.scenes);

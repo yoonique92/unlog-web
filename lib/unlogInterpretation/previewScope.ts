@@ -28,6 +28,8 @@ export interface FreePreviewScope {
   groups: NarrativePlan["groups"];
   connections: NarrativePlan["connections"];
   originLedger: NarrativePlan["originLedger"];
+  connectionDeliveries: { connectionId: string; pathId: string; unitIds: [string,string]; sentenceIndicesByUnit: [number[],number[]]; meaningRelationship: "connected_coexisting_not_causal" }[];
+  originDeliveries: { originId: string; ownerExpressionId: string; sentenceIndices: number[]; disposition: "sentence_reference" | "retained_for_detail" | "missing" }[];
   limitations: string[];
   unresolved: string[];
   preserved: { requiredMeaning: boolean; independentGroups: boolean; connectedGroups: boolean; opportunityBurden: boolean; limitations: boolean };
@@ -61,10 +63,21 @@ export function makePreviewScope(plan: NarrativePlan, traces: CopyTrace[]): Free
       sentenceIndices,...(deferred?{deferredSource:structuredClone(m)}:{})};
   });
   const represented = new Set(deliveries.filter(d=>d.sentenceIndices.length>0).map(d=>d.meaningId));
-  const requiredMeaning=deliveries.every(d=>d.disposition!=="missing" &&
+  const connectionDeliveries:FreePreviewScope["connectionDeliveries"]=plan.connections.flatMap(c=>c.bindings.map(b=>{
+    const indices=(unitId:string)=>uniq(deliveries.filter(d=>d.unitId===unitId&&plan.meanings.some(m=>m.id===d.meaningId&&m.role==="annual_subject")).flatMap(d=>d.sentenceIndices));
+    return {connectionId:b.connectionId,pathId:b.pathId,unitIds:[...b.unitIds] as [string,string],
+      sentenceIndicesByUnit:[indices(b.unitIds[0]),indices(b.unitIds[1])] as [number[],number[]],
+      meaningRelationship:"connected_coexisting_not_causal" as const};
+  }));
+  const originDeliveries:FreePreviewScope["originDeliveries"]=plan.originLedger.map(o=>{
+    const owners=deliveries.filter(d=>d.expressionId===o.mentionOwnerExpressionId),sentenceIndices=uniq(owners.flatMap(d=>d.sentenceIndices));
+    return {originId:o.originId,ownerExpressionId:o.mentionOwnerExpressionId,sentenceIndices,
+      disposition:sentenceIndices.length?"sentence_reference":owners.length&&owners.every(d=>d.disposition==="deferred")?"retained_for_detail":"missing"};
+  });
+  const requiredMeaning=originDeliveries.every(o=>o.disposition!=="missing")&&deliveries.every(d=>d.disposition!=="missing" &&
     (d.disposition==="deferred"||d.sentenceIndices.length===1));
   const independentGroups=plan.groups.every(g=>g.units.every(u=>u.subjectMeaningIds.every(id=>represented.has(id))));
-  const connectedGroups=plan.connections.every(c=>c.bindings.every(b=>
+  const connectedGroups=connectionDeliveries.every(d=>d.sentenceIndicesByUnit.every(indices=>indices.length>0))&&plan.connections.every(c=>c.bindings.every(b=>
     plan.groups.some(g=>g.connectionIds.includes(b.connectionId)&&b.unitIds.every(id=>
       g.units.some(u=>u.unitId===id&&u.subjectMeaningIds.every(m=>represented.has(m)))))));
   const opportunityBurden=plan.groups.every(g=>g.units.every(u=>
@@ -74,7 +87,7 @@ export function makePreviewScope(plan: NarrativePlan, traces: CopyTrace[]): Free
   const limitations=plan.meanings.filter(m=>m.role==="opposing_direction"||m.role==="natal_condition"||m.role==="annual_transition").every(m=>represented.has(m.id));
   return {version:PREVIEW_SCOPE_VERSION,state:plan.state,ranking:plan.source.ranking,selectionAuthority:"approved_publication_scope_only",
     deliveries,groups:structuredClone(plan.groups),connections:structuredClone(plan.connections),
-    originLedger:structuredClone(plan.originLedger),limitations:[...plan.limitations],unresolved:[...plan.unresolved],
+    originLedger:structuredClone(plan.originLedger),connectionDeliveries,originDeliveries,limitations:[...plan.limitations],unresolved:[...plan.unresolved],
     preserved:{requiredMeaning,independentGroups,connectedGroups,opportunityBurden,limitations}};
 }
 
@@ -94,6 +107,9 @@ export function validatePreviewScope(plan: NarrativePlan, traces: CopyTrace[], s
     req((t.deliveryMeaningIds??[]).every(id=>t.meaningIds.includes(id)),"preview_delivery_references");
     req(same(t.claimIds,uniq(ms.flatMap(m=>m.claimIds))),"preview_sentence_claims");
     req(same(t.directPathIds,uniq(ms.flatMap(m=>m.directPathIds))),"preview_sentence_paths");
+    req(same(t.directFactIds,uniq(ms.flatMap(m=>m.provenance.flatMap(ref=>ref.originalClaimFactIds)))),"preview_sentence_direct_facts");
+    req(t.scenes.every(s=>plan.scenes.some(candidate=>JSON.stringify(candidate)===JSON.stringify(s))),"preview_scene_permission");
+    req(uniq(t.deliveryMeaningIds??[]).length===(t.deliveryMeaningIds??[]).length,"preview_delivery_duplicate");
     req(same(t.groupIds,uniq(ms.map(m=>m.groupId)))&&same(t.unitIds,uniq(ms.map(m=>m.unitId))),"preview_sentence_groups");
     req(t.directConnectionIds.every(id=>plan.connections.some(c=>c.bindings.some(b=>b.connectionId===id&&b.unitIds.every(u=>t.unitIds.includes(u))))),"preview_sentence_connection");
   }
