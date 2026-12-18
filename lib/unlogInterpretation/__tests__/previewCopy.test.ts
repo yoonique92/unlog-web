@@ -154,6 +154,14 @@ describe("Phase 1D B preview publication contract",()=>{
 
 
 describe("Phase 1D story clause ownership",()=>{
+  it("keeps the authorized generic illustration when no context is specified",()=>{
+    const p=plan("A",2025),r=generateYearlyCopy(p);
+    const scene=r.appliedScenes.find(s=>s.axis==="activity_and_output"&&!s.context);
+    expect(scene).toBeDefined();
+    expect(p.scenes).toContainEqual(scene);
+    expect(r.body).toContain("작업물을 수정");
+    expect(validatePreviewClauses(p,r.traces)).toEqual([]);
+  });
   it("requires actual authored clauses and rejects orphan, duplicate and forged code ownership",()=>{
     const p=plan("C",2025),r=generateYearlyCopy(p);
     const t=r.traces.find(x=>x.previewClauses?.length)!;

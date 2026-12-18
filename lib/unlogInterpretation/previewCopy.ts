@@ -192,7 +192,8 @@ function render(p:NarrativePlan,style:Style,withScenes:boolean):PreviewCopyResul
     const groups=groupBy(actUs,u=>transitionWords(u.ms));
     const sharedParts:Clause[]=[],activityScenes:ScenePermission[]=[];
     groups.forEach((group,i)=>{
-      const ms=all(group),scene=pickScene(ms,"activity",true),newWork=has(ms,"creation_completion_activity"),improve=has(ms,"expression_improvement_activity");
+      const ms=all(group),newWork=has(ms,"creation_completion_activity"),improve=has(ms,"expression_improvement_activity");
+      const scene=pickScene(ms,"activity",newWork&&!brief);
       const genericScene=scene.scenes[0]&&!scene.scenes[0].context;
       const illustration=genericScene&&!brief&&newWork;
       const context=scene.scenes.some(s=>s.context)?scene.text+" ":"";
@@ -227,7 +228,7 @@ function render(p:NarrativePlan,style:Style,withScenes:boolean):PreviewCopyResul
     const subjectUs=units.filter(u=>has(u.ms,"shared_resource_allocation")),subject=withCodes(all(subjectUs),["shared_resource_allocation","shared_resource_allocation_perspective"]);
     const peerView=withCodes(all(peerUs),["shared_resource_allocation_perspective"]);
     const ownMs=withCodes(ms,["similar_role_independent_share"]);
-    const sc=pickScene(ms,"share",true);
+    const sc=pickScene(ms,"share",subject.length>0&&!brief);
     const genericScene=sc.scenes[0]&&!sc.scenes[0].context;
     const resource=sc.scenes.some(s=>s.context)?sc.text:genericScene&&!brief?"공동 준비물처럼 함께 쓸 몫":"함께 쓸 몫";
     const t=transitionWords(all(subjectUs));
@@ -292,9 +293,14 @@ function render(p:NarrativePlan,style:Style,withScenes:boolean):PreviewCopyResul
         "예를 들어 의견을 정리하거나 기존 작업물을 수정한 결과를 활용하는 모습으로 생각해 볼 수 있어요.";
       explain(2,text,closingSubjects,relevant.context?[]:[relevant]);
     }else{
-      // Same approved condition, not filler or a new event.
-      const text=role?"맡은 일의 요구에 맞는 내용을 찾아 실제로 적용하는 데 의미가 있습니다.":"의견이나 작업의 결과를 활용하는 일에는 그만큼의 시간과 노력도 필요하다는 뜻이에요.";
-      explain(2,text,closingSubjects);
+      // An already mentioned scene can be explained further without claiming
+      // another scene or repeating the cost clause just to reach the length.
+      const existing=p.scenes.find(s=>s.axis===axis&&p.meanings.some(m=>m.id===s.meaningId));
+      if(existing){
+        const text=role?(roleEstablished&&roleSelective?"예를 들어 배운 방법을 새로 적용할 때와 필요한 자료를 다시 참고할 때가 구분됩니다.":"가령 맡은 일을 처리할 때 필요한 자료나 설명을 참고하는 식이에요."):
+          "예를 들어 의견을 정리하거나 작업물을 수정한 결과를 활용하는 경우를 생각해 볼 수 있어요.";
+        explain(2,text,closingSubjects);
+      }
     }
   }
   closing(2);
