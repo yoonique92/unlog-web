@@ -204,7 +204,10 @@ function render(p:NarrativePlan,style:Style,withScenes:boolean):PreviewCopyResul
       const transition=transitionWords(ms);
       const root=has(ms,"rooted_support_with_activity_resource_path")?"본래 갖춘 기반으로 ":"";
       const independent=distinct.length>1||new Set(group.map(u=>u.groupId)).size>1;
-      const core=prefix+root+(independent&&groups.length===1?"서로 다른 활동에서도 ":"")+verbs+" 결과를 "+(transition?transition+" ":"");
+      const hasPartialCreation=newWork&&improve&&group.some(u=>!has(u.ms,"creation_completion_activity"));
+      const scopedActivity=hasPartialCreation?(illustration?"일부에서 자료를 만들어 완성한 결과와 여러 활동에서 표현하고 다듬은 결과를 ":"일부에서 만들어 완성한 결과와 여러 활동에서 표현하고 다듬은 결과를 "):
+        (independent&&groups.length===1?"서로 다른 활동에서도 ":"")+verbs+" 결과를 ";
+      const core=prefix+root+scopedActivity+(transition?transition+" ":"");
       const mainCodes:ClaimCode[]=["activity_to_resource_path",...activityFlavors,...transitions,"rooted_support_with_activity_resource_path"];
       const costCodes:ClaimCode[]=["output_consumption","resource_commitment_and_capacity"];
       const permission=scene.scenes.filter(s=>s.context||illustration);
@@ -235,7 +238,13 @@ function render(p:NarrativePlan,style:Style,withScenes:boolean):PreviewCopyResul
     const parts:Clause[]=[];
     if(subject.length){
       const last=resource.charCodeAt(resource.length-1),particle=(last-44032)%28===0?"를":"을";
-      parts.push(clause((p.state==="parallel"&&!role?"별도로 ":"")+resource+particle+" "+(t?t+" ":"")+"나누고 조율할 "+(peerView.length?"수 있으며, ":"수 있어요."),[...subject,...withCodes(all(shareUs),transitions)],[...shareCodes,...transitions]));
+      // Sharing is a facet of some activity units, not automatically a
+      // separate annual event or a property of every activity.
+      const sharedActivities=actUs.filter(u=>subjectUs.some(x=>x.unitId===u.unitId&&x.groupId===u.groupId));
+      const sharingLocus=!role&&actUs.length>1&&sharedActivities.length>0?
+        (sharedActivities.length===actUs.length?"각 활동에서는 ":"일부 활동에서는 "):
+        (p.state==="parallel"&&!role?"별도로 ":"");
+      parts.push(clause(sharingLocus+resource+particle+" "+(t?t+" ":"")+"나누고 조율할 "+(peerView.length?"수 있으며, ":"수 있어요."),[...subject,...withCodes(all(shareUs),transitions)],[...shareCodes,...transitions]));
     }
     if(peerView.length)parts.push(clause((subject.length?"자기 일에도 배분 조율이 따릅니다.":"자기 일을 할 때는 "+(sc.scenes.some(s=>s.context)?sc.text+"의 몫을":"공동으로 쓸 몫을")+" 조율할 수 있어요."),peerView,["shared_resource_allocation_perspective"]));
     if(ownMs.length)parts.push(clause(" 비슷한 역할이라도 각자의 몫은 남을 수 있지요.",ownMs,["similar_role_independent_share"]));

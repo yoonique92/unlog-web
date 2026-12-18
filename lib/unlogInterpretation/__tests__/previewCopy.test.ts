@@ -162,6 +162,15 @@ describe("Phase 1D story clause ownership",()=>{
     expect(r.body).toContain("작업물을 수정");
     expect(validatePreviewClauses(p,r.traces)).toEqual([]);
   });
+  it("distinguishes partial and all-group allocation without inventing a new annual event",()=>{
+    for(const id of ["C","E"]){
+      const partial=generateYearlyCopy(plan(id,2025)),all=generateYearlyCopy(plan(id,2026));
+      expect(partial.body).toContain("일부 활동에서는");
+      expect(all.body).toContain("각 활동에서는");
+      expect(partial.status).toBe("generated");
+      expect(all.status).toBe("generated");
+    }
+  });
   it("requires actual authored clauses and rejects orphan, duplicate and forged code ownership",()=>{
     const p=plan("C",2025),r=generateYearlyCopy(p);
     const t=r.traces.find(x=>x.previewClauses?.length)!;
