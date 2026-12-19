@@ -22,7 +22,7 @@ export function checkAnnualRolePlan(p:NarrativePlan):string[]{
  const a=p.annualRolePreview;if(!a)return [];
  const ids=new Set(a.candidates.map(c=>c.id));
  if(a.version!==ANNUAL_ROLE_PREVIEW_VERSION||a.sourceVersion!=="UNLOG_ANNUAL_ROLE_EXTENSION_V1"||a.lifestyle!=="approved_conditional_examples_v1"||JSON.stringify(a.mandatory)!==JSON.stringify(["function","counter"])||ids.size!==a.candidates.length)return ["annual_extension_plan_contract"];
- if(a.candidates.some(c=>c.effect!=="not_determined"||c.status!=="conditional"||!["P1-S","P1-F","P2"].includes(c.kind)||!c.directPaths.length||!c.originalClaimIds.every(id=>p.allowedClaimIds.includes(id))||!p.groups.some(g=>g.groupId===c.groupId&&c.unitIds.every(u=>g.units.some(v=>v.unitId===u)))||c.kind==="P2"&&!c.counterPaths.some(x=>x.memberIds.length===3&&x.annualAnchorIds.length>0)))return ["annual_extension_plan_scope"];
+ if(a.candidates.some(c=>c.effect!=="not_determined"||c.status!=="conditional"||!["P1-S","P1-F","P2"].includes(c.kind)||!c.directPaths.length||!c.originalClaimIds.every(id=>p.allowedClaimIds.includes(id))||!c.originalReferences.length||!c.originalReferences.every(ref=>p.pathLedger.some(t=>t.findingReferences.some(x=>JSON.stringify(x)===JSON.stringify(ref))&&c.directPaths.some(x=>JSON.stringify(x)===JSON.stringify(t.path))))||!p.groups.some(g=>g.groupId===c.groupId&&c.unitIds.every(u=>g.units.some(v=>v.unitId===u)))||c.kind==="P2"&&!c.counterPaths.some(x=>x.memberIds.length===3&&x.annualAnchorIds.length>0)))return ["annual_extension_plan_scope"];
  return [];
 }
 export function makeAnnualRoleDelivery(p:NarrativePlan,traces:CopyTrace[]):AnnualRoleDelivery|undefined{

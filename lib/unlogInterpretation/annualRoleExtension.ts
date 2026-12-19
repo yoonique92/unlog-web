@@ -34,7 +34,7 @@ export interface AnnualRoleCandidate {
 }
 export interface AnnualRoleExtension {
  version:typeof ANNUAL_ROLE_EXTENSION_VERSION;flags:Flags;targetYear:number;calculationBaseCommit:string;
- surfaceObservations:SurfaceObservation[];absence:{family:Role;reason:"no_annual_surface_participation"}[];
+ surfaceObservations:SurfaceObservation[];absence:{family:Role;reason:"no_annual_surface_participation";familyBackground:SurfaceObservation["familyBackground"]}[];
  candidates:AnnualRoleCandidate[];
  decisions:{kind:Kind;status:"applied"|"held"|"not_applicable"|"disabled";reason:string}[];
  ranking:"not_established_by_extension";effect:"not_determined";
@@ -74,7 +74,7 @@ export function buildAnnualRoleExtension(b:EvidenceBundle,r:InterpretationResult
   return {annualMemberId:m.id,subtype:m.tenGod!,family:roleOf(m)!,subtypeBackground,familyBackground,factIds:facts,originIds:originIds(facts),temporalHidden:"not_available",effect:"not_determined"};
  };
  const observations=visible.filter(m=>m.scope==="annual").map(observe);
- if(flags.p1s){e.surfaceObservations=observations;e.absence=roles.filter(role=>!observations.some(m=>m.family===role)).map(family=>({family,reason:"no_annual_surface_participation"}));}
+ if(flags.p1s){e.surfaceObservations=observations;e.absence=roles.filter(role=>!observations.some(m=>m.family===role)).map(family=>({family,reason:"no_annual_surface_participation",familyBackground:bg(z=>roleOf(z)===family)}));}
  const groupFor=(id:string)=>s.coreJudgment.groups.find(g=>g.unitIds.includes(id));
  const eligible=(rule:"R16"|"R17",code:ClaimCode)=>{
   const f=r.findings.find(f=>f.id===rule&&f.status==="candidate");

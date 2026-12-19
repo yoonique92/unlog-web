@@ -44,6 +44,15 @@ const contextPhrases:Record<string,{role:string;activity:string;peer:string;shar
   existing_joint_preparations_or_resources:{role:"맡은 일을 해나갈 때",activity:"일을 해나가며",peer:"자기 일을 해나갈 때",share:"공동 준비에 필요한 것"},
   shared_household_resources_or_plans:{role:"맡은 일을 해나갈 때",activity:"일을 해나가며",peer:"자기 일을 해나갈 때",share:"함께 쓰는 생활비나 공동 준비물"},
 };
+const compactRoleScene:Record<string,string>={
+  study_and_assignments:"과제와 공부에",preparation_and_learning:"취업 준비에",current_work_and_responsibilities:"업무에",current_work_and_preparation:"일과 준비에",
+  projects_and_existing_work:"프로젝트에",household_tasks_and_resources:"집안일에",daily_activities_and_existing_commitments:"일상에"
+};
+const compactShareScene:Record<string,string>={
+  shared_plans_or_resources:"공동 비용",existing_joint_preparations_or_resources:"공동 준비 비용",shared_household_resources_or_plans:"공동 생활비",
+  study_and_assignments:"공동 준비물",preparation_and_learning:"공동 준비물",current_work_and_responsibilities:"공동 업무 물품",current_work_and_preparation:"공동 준비물",
+  projects_and_existing_work:"공동 작업 물품",household_tasks_and_resources:"공동 생활 물품",daily_activities_and_existing_commitments:"공동 물품"
+};
 const generic={role:"맡은 일에",activity:"해온 일에서",peer:"스스로 해나갈 일에도",share:"함께 쓰는 것"};
 
 function render(p:NarrativePlan,style:Style,withScenes:boolean):PreviewCopyResult {
@@ -153,7 +162,7 @@ function render(p:NarrativePlan,style:Style,withScenes:boolean):PreviewCopyResul
     // Summary names only functions present in the actual scoped plan.
     if(p1&&p2)title="자신의 방식으로 결과를 만들며 그에 따르는 요구도 살피는 해";
     else if(p1&&newRole)title="쌓아 온 실력을 활용하며 결과에 따른 기준도 새롭게 살피는 해";
-    else if(p1)title="해온 일을 표현하고 다듬으며 결과에 따르는 책임도 살피는 해";
+    else if(p1)title=share?"작업 결과에 따르는 책임과 공동 비용을 함께 살피는 해":"해온 일을 표현하고 다듬으며 결과에 따르는 책임도 살피는 해";
     else if(p2)title="작업 방식이 요구에 대응할 수 있고 결과의 부담도 함께 있는 해";
     else if(newRole)title="익힌 지식을 활용하며 기준과 요구의 새로운 측면이 나타나는 해";
   }
@@ -278,7 +287,7 @@ function render(p:NarrativePlan,style:Style,withScenes:boolean):PreviewCopyResul
     const ownMs=withCodes(ms,["similar_role_independent_share"]);
     const sc=pickScene(ms,"share",subject.length>0&&!brief);
     const genericScene=sc.scenes[0]&&!sc.scenes[0].context;
-    const resource=expanded?(sc.scenes.some(s=>s.context)?sc.text:brief?"공동 비용이나 물품":"함께 쓰는 비용이나 물품"):sc.scenes.some(s=>s.context)?sc.text:genericScene&&!brief?"공동 준비물처럼 함께 쓸 몫":"함께 쓸 몫";
+    const resource=expanded?(sc.scenes.some(s=>s.context)?(brief?compactShareScene[sc.scenes[0].context!.scene]??sc.text:sc.text):brief?"공동 비용이나 물품":"함께 쓰는 비용이나 물품"):sc.scenes.some(s=>s.context)?sc.text:genericScene&&!brief?"공동 준비물처럼 함께 쓸 몫":"함께 쓸 몫";
     const t=transitionWords(all(subjectUs));
     const parts:Clause[]=[];
     if(subject.length){
@@ -289,7 +298,7 @@ function render(p:NarrativePlan,style:Style,withScenes:boolean):PreviewCopyResul
       const sharingLocus=!role&&actUs.length>1&&sharedActivities.length>0?
         (sharedActivities.length===actUs.length?"각 활동에서는 ":"일부 활동에서는 "):
         (p.state==="parallel"&&!role?"별도로 ":"");
-      parts.push(clause(sharingLocus+resource+particle+" "+(t?t+" ":"")+"나누고 조율할 "+(peerView.length?"수 있으며, ":"수 있어요."),[...subject,...withCodes(all(shareUs),transitions)],[...shareCodes,...transitions]));
+      parts.push(clause(sharingLocus+resource+particle+" "+(t?t+" ":"")+(expanded&&brief?"배분할 ":"나누고 조율할 ")+(peerView.length?"수 있으며, ":"수 있어요."),[...subject,...withCodes(all(shareUs),transitions)],[...shareCodes,...transitions]));
     }
     if(peerView.length)parts.push(clause((subject.length?"자기 일에도 배분 조율이 따릅니다.":"자기 일을 할 때는 "+(sc.scenes.some(s=>s.context)?sc.text+"의 몫을":"공동으로 쓸 몫을")+" 조율할 수 있어요."),peerView,["shared_resource_allocation_perspective"]));
     if(ownMs.length)parts.push(clause(expanded?" 비슷한 역할에서도 각자의 몫은 남을 수 있지요.":" 비슷한 역할이라도 각자의 몫은 남을 수 있지요.",ownMs,["similar_role_independent_share"]));
@@ -355,22 +364,23 @@ function render(p:NarrativePlan,style:Style,withScenes:boolean):PreviewCopyResul
     const rs=pickScene(rm,"role"),as=pickScene(am,"activity");
     const origin=withCodes(p.meanings,["support_under_control_or_drain_context","support_and_drain_control_context"]);
     const parts:Clause[]=[];
-    if(origin.length)parts.push(clause(mixed?"본래 지원과 부담이 함께 있어, ":"본래 요구와 부담이 있는 사주로, ",origin,conditions));
+    if(origin.length)parts.push(clause(mixed?(p2.length&&brief?"본래 도움과 부담이 함께 있어, ":"본래 지원과 부담이 함께 있어, "):"본래 요구와 부담이 있는 사주로, ",origin,conditions));
     const root=has(am,"rooted_support_with_activity_resource_path");
     if(root)parts.push(clause("본래 갖춘 기반 위에서 ",am,["rooted_support_with_activity_resource_path"]));
-    const chosen=roleEstablished&&roleSelective?"배운 방법과 필요한 조언을 골라 ":roleEstablished?"배워 둔 방법을 ":p2.length&&brief?"필요한 조언을 골라 ":"필요한 조언이나 요령을 골라 ";
+    const chosen=roleEstablished&&roleSelective?"배운 방법과 필요한 조언을 골라 ":roleEstablished?"배워 둔 방법을 ":p2.length&&brief?"조언을 골라 ":"필요한 조언이나 요령을 골라 ";
     const roleTime=transitionWords(rm),actTime=transitionWords(am);
-    const situation=rs.scenes.some(s=>s.context)?rs.text+" ":"";
-    parts.push(clause((origin.length||root?"올해는 ":year)+situation+chosen+(roleTime?roleTime+" ":"")+"활용할 수 있지만, ",rm,[...roleCodes,...knowledgeCodes,...transitions]));
+    const situation=rs.scenes.some(s=>s.context)?(brief?compactRoleScene[rs.scenes[0].context!.scene]??rs.text:rs.text)+" ":"";
+    const lead=origin.length||root?(situation&&brief?"":"올해는 "):year;
+    parts.push(clause(lead+situation+chosen+(roleTime?(brief&&roleTime==="새롭게"?"새로 ":roleTime+" "):"")+(brief?"쓸 수 있지만, ":"활용할 수 있지만, "),rm,[...roleCodes,...knowledgeCodes,...transitions]));
     const limitedSupport=withCodes(rm,["support_with_control_direction"]);
     if(limitedSupport.length)parts.push(clause(brief&&p2.length?"도움도 제약받아요.":"도움에도 제약이 있어요.",limitedSupport,["support_with_control_direction"]));
     else parts.push({text:"그 작용의 결과는 미확정이에요.",ms:[]});
     add(1,parts,rs.scenes);
     const start:Clause[]=[];
     const work=creating?(has(am,"expression_improvement_activity")?"결과물을 만들고 작업을 다듬어":"만든 결과물을"):has(am,"expression_improvement_activity")?"생각을 표현하고 작업을 다듬어":"해온 일을";
-    const activityContext=as.scenes.some(s=>s.context)?as.text+" ":"";
+    const activityContext=as.scenes.some(s=>s.context)?(brief?compactRoleScene[as.scenes[0].context!.scene]??as.text:as.text)+" ":"";
     start.push(clause(activityContext+work+" "+(actTime?actTime+" ":"")+"활용할 수 있고, ",am,["activity_to_resource_path",...activityFlavors,...transitions]));
-    const roleLink=sf.length?(sf.every(c=>c.surface?.familyBackground.status==="hidden_known_to_annual_surface"||c.surface?.familyBackground.status==="absent_in_known_background_surface")?"올해는 그 결과에 따르는 기준과 책임도 운에 새로 나타나요. ":"그 결과에 따른 요구의 새로운 측면도 운에 나타나요. "):p2.length&&brief?"결과에 따르는 기준과 책임도 걸려요. ":"그 결과에 따르는 기준과 책임도 함께 걸려요. ";
+    const roleLink=sf.length?(sf.every(c=>c.surface?.familyBackground.status==="hidden_known_to_annual_surface"||c.surface?.familyBackground.status==="absent_in_known_background_surface")?"올해는 그 결과에 따르는 기준과 책임도 운에 새로 나타나요. ":"그 결과에 따른 요구의 새로운 측면도 운에 나타나요. "):p2.length&&brief?"결과의 기준과 책임도 걸려요. ":"그 결과에 따르는 기준과 책임도 함께 걸려요. ";
     const relation=expandedClause(roleLink,[],[],pf,"function");
     if(sf.length)relation.extension=[...(relation.extension??[]),...extensionParts(roleLink,sf,"function")];
     start.push(relation);
@@ -378,12 +388,12 @@ function render(p:NarrativePlan,style:Style,withScenes:boolean):PreviewCopyResul
     // Preserve direct counter vs counter-path: P1 tension is not a causal
     // assertion; P2 alternative and input restraint remain explicit.
     const resourceRestriction=p2.some(c=>c.counterPaths.some(q=>q.edges.some(edge=>edge.effect==="wealth"&&q.memberIds.at(-1)===c.directPaths.find(z=>z.memberIds.length===2)?.memberIds[0])));
-    const opposition=p2.length?(brief?"활동과 요구가 부딪칠 수 있고 결과가 요구를 뒷받침"+(resourceRestriction?"하며 지식도 제작을 제약해요. ":"할 수 있어요. "):"다만 활동과 요구가 부딪칠 수 있고, 결과가 요구를 뒷받침"+(resourceRestriction?"하며 지식이 제작을 제약하는 면도 있어요. ":"하는 면도 있어요. ")):"활동과 요구가 부딪칠 수도 있어, ";
+    const opposition=p2.length?(brief?"활동과 요구가 부딪칠 수 있고 결과가 요구를 뒷받침"+(resourceRestriction?"하거나 배운 방법이 제작을 제약할 수도 있어요. ":"할 수 있어요. "):"다만 활동과 요구가 부딪칠 수 있고, 결과가 요구를 뒷받침"+(resourceRestriction?"하며 지식이 제작을 제약하는 면도 있어요. ":"하는 면도 있어요. ")):"활동과 요구가 부딪칠 수도 있어, ";
     const op=expandedClause(opposition,[],[],pf,"counter");
     if(p2.length)op.extension=[...(op.extension??[]),...extensionParts(opposition,p2,"counter")];
     if(sf.length)op.extension=[...(op.extension??[]),...extensionParts(opposition,sf,"counter")];
     start.push(op);
-    start.push(clause(p2.length&&brief?"시간·수고와 감당 범위도 따릅니다.":"시간과 수고가 들고 감당할 범위도 따릅니다.",am,["output_consumption","resource_commitment_and_capacity"]));
+    start.push(clause(p2.length&&brief?"시간과 수고, 감당 범위도 따릅니다.":"시간과 수고가 들고 감당할 범위도 따릅니다.",am,["output_consumption","resource_commitment_and_capacity"]));
     add(2,start,as.scenes);
     sharing(2);
     const cs=withCodes(p.meanings,["annual_counter_direction"]);

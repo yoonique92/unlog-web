@@ -33,7 +33,7 @@ describe("P1/P2 isolated structural semantics",()=>{
  });
  it("separates daeun-only, absent annual officer, direct but unanchored and limited cases",()=>{
   const f=interpretEvidence(actual("F01",2027),flags).annualRoleExtension!;
-  expect(f.absence.some(x=>x.family==="officer")).toBe(true);expect(f.candidates).toEqual([]);
+  expect(f.absence.find(x=>x.family==="officer")?.familyBackground.status).toBe("daeun_surface_only");expect(f.candidates).toEqual([]);
   // Build a genuine comparison population from the existing F01 evidence:
   // when the annual role participates, the background family remains daeun-only.
   const b=actual("F01",2027);
