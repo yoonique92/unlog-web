@@ -6,7 +6,7 @@ on:
 permissions: {}
 jobs:
   compare:
-    if: github.run_attempt == 1 && github.repository == 'yoonique92/unlog-web' && github.event.before == 'be6a4fc2d7a1ba25f4b2a5be3c927e10d6bd4520'
+    if: github.run_attempt == 1 && github.repository == 'yoonique92/unlog-web' && github.event.before == 'a66cc3f44ba15f7554f1b2e6663392f71c0275b6'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -17,13 +17,14 @@ jobs:
           node <<'NODE'
           const crypto=require('node:crypto'), fs=require('node:fs')
           const instructions=`운로그의 한국어 신년 사주 풀이 작가. 주어진 명리 단서의 조합에서 한 사람에게 고유한 일상의 갈림길을 읽어라. 현실적인 구체성 70%, 다정한 공감 30%. 사주를 처음 접하는 독자가 자신을 알아본 듯한 자연스러운 말맛, 부드러운 해요체. 사주 용어는 전체에서 이해를 도울 때 한두 번만 짧게 풀어 쓰고 십성 나열 금지. 누구에게나 맞는 조언집, 성공담, 보고서가 되지 않게 한다. 성별 직업 연애 상태 과거 경험 단정 금지. 구체적인 생활 예는 조건부. 효과와 우열 미확정. 새 사건, 결과, 소득, 건강, 투자, 이별 등 예측 금지. 한 주제를 모든 분야에 반복하지 말고 각 분야의 서로 다른 긴장과 즐거움을 풀어낸다. 제목은 구체적이고 선명하게. 첫 두 문단만 읽어도 올해의 사주 풀이로 완결되고 다음 문단에서 자연스럽게 더 깊어지게 한다. 해금 유도 문구 금지. 심리와 생활 해석은 전통 풀이에 따른 가능성으로만. 한국어 띄어쓰기 포함 글자수. 순수 JSON으로만 써라. title 25~40자, overview 배열 5문단 합계 600~800자(맨 앞 두 문단 합계 180~250자), money, work(직업·학업), love(연애·결혼) 각각 400~600자, people 300~500자, rhythm 300~400자, months 배열 정확히 12개 각 150~250자, closing 200~300자. overview와 months만 문자열 배열. 나머지는 문자열, 긴 글은 빈 줄로 문단 구별. months는 절기 순, 각 문자열 첫 줄은 짧고 인상적인 소제목, 다음 줄은 본문. 절기명과 분야명은 화면에서 붙이므로 쓰지 않는다.`
-          const input='2027년. 원국 신강, 식신 반복과 상관 공존. 월지와 일지에 같은 기운이 반복되고 올해 세운 지지와 양쪽 모두 충. 대운 정관·겁재, 세운 편인·비견. 기존 도움을 선별해 다시 쓰는 기회와 제약 공존, 실제 부담 완화 미정. 충은 변화에 관한 긴장으로만, 사건으로 단정하지 않는다. 입춘부터 월운 순서 정재정관/편재편관/정관겁재(대운과 같은 간지)/편관정인/정인편인/편인비견(세운과 같은 간지)/겁재상관/비견식신/상관겁재/식신정재/정재편재/편재비견.'
+          const input='JSON 형식. 2027년. 원국 신강, 식신 반복과 상관 공존. 월지와 일지에 같은 기운이 반복되고 올해 세운 지지와 양쪽 모두 충. 대운 정관·겁재, 세운 편인·비견. 기존 도움을 선별해 다시 쓰는 기회와 제약 공존, 실제 부담 완화 미정. 충은 변화에 관한 긴장으로만, 사건으로 단정하지 않는다. 입춘부터 월운 순서 정재정관/편재편관/정관겁재(대운과 같은 간지)/편관정인/정인편인/편인비견(세운과 같은 간지)/겁재상관/비견식신/상관겁재/식신정재/정재편재/편재비견.'
           async function main(){
-           const body=JSON.stringify({model:'gpt-5.4',store:false,max_output_tokens:10500,instructions,input,text:{format:{type:'json_object'}}})
+           const str={type:'string'}, list=n=>({type:'array',items:str,minItems:n,maxItems:n}), properties={title:str,overview:list(5),money:str,work:str,love:str,people:str,rhythm:str,months:list(12),closing:str}
+           const body=JSON.stringify({model:'gpt-5.4',store:false,max_output_tokens:10500,instructions,input,text:{format:{type:'json_schema',name:'annual',strict:true,schema:{type:'object',properties,required:Object.keys(properties),additionalProperties:false}}}})
            if(!process.env.OPENAI_API_KEY||Buffer.byteLength(body)>6000)throw Error('preflight')
            const start=Date.now()
            const r=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+process.env.OPENAI_API_KEY,'Content-Type':'application/json'},body,redirect:'error',signal:AbortSignal.timeout(420000)})
-           if(!r.ok)throw Error('HTTP '+r.status)
+           if(!r.ok)throw Error('HTTP '+r.status+' '+(await r.json()).error?.code)
            const data=await r.json(),key=crypto.randomBytes(32),iv=crypto.randomBytes(12),cipher=crypto.createCipheriv('aes-256-gcm',key,iv)
            const output=Buffer.concat([cipher.update(JSON.stringify({ms:Date.now()-start,data})),cipher.final()])
            const wrapped=crypto.publicEncrypt({key:`-----BEGIN PUBLIC KEY-----
