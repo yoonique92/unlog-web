@@ -35,7 +35,8 @@ function project({plan,copy,targetYear}) {
  assert(!/natal\.|daeun\.|hidden:|[\u3400-\u9fff]|birth|profile|email/i.test(compact(input)))
  return {input,keys:claims.map((_,i)=>'m'+(i+1))}
 }
-const instruction=`운로그에서 승인한 해석을 한국어 신년운세로 써요. 독자는 사주를 처음 접해요. 생년월일이나 직업, 관계를 추측하지 마세요. 판단 추가, 강도·우열·길흉 확정, 승진·취업·금전·연애 사건 예측 금지. 각 group은 독립적이며 다른 그룹으로 조건이나 제약을 옮기지 마세요. unit 간 인과는 extra에 명시된 경우만. items는 의미 ID, 의미, 기존 문단 번호. extra는 의미 ID, 기능, 연결 unit, 표면 변화 상태. 모든 의미와 반대 방향을 읽는 사람이 이해하도록 전달하고 같은 뜻은 합쳐요.
+const instruction=`제목은 ‘쌓아 온 실력을 보여 줄 기회와 책임이 함께 찾아와요’처럼 올해의 개인별 두 흐름을 일상어로 선명하게 보여 주세요. 예시 문구는 복사하지 마세요. 본문은 현실적인 풀이에 가벼운 공감을 섞고 사주 용어는 생략하세요. 첫 문장에서 올해 흐름을 말하고 실제로 떠올릴 만한 생활 장면을 통해 기회와 부담을 풀어 주세요. 독자의 경험·감정을 단정하지 말고 제약을 반복 나열하지 마세요. 지원과 결과의 효과는 미확정. 신규 기회나 책임 증가를 꾸며내지 마세요. 
+운로그에서 승인한 해석을 한국어 신년운세로 써요. 독자는 사주를 처음 접해요. 생년월일이나 직업, 관계를 추측하지 마세요. 판단 추가, 강도·우열·길흉 확정, 승진·취업·금전·연애 사건 예측 금지. 각 group은 독립적이며 다른 그룹으로 조건이나 제약을 옮기지 마세요. unit 간 인과는 extra에 명시된 경우만. items는 의미 ID, 의미, 기존 문단 번호. extra는 의미 ID, 기능, 연결 unit, 표면 변화 상태. 모든 의미와 반대 방향을 읽는 사람이 이해하도록 전달하고 같은 뜻은 합쳐요.
 requirements_and_support는 맡은 일, support_and_self_direction은 스스로 하는 일. 선택적 지원은 필요한 조언만, 기존 지식은 익힌 방법으로. 신규 연결은 새롭게 적용, 재연결은 다시 활용. 표현·개선은 글이나 설명을 다듬는 예시, 제작·완성이 있을 때만 완성. 소모와 여력은 들일 시간과 수고. 공동 배분은 함께 쓰는 예산이나 물품, 개인 몫은 similar_role_independent_share에만. 제약과 반대 방향은 가능한 한 해당 장면 안에서 표현해요. P1-S는 올해 운에서 책임이라는 기준이 새로 드러남. 실제 역할 증가나 최초 발생 아님. P1-F는 결과에 따르는 기준과 책임, 내 방식과 요구가 어긋날 가능성. P2는 내 기술로 요구에 맞출 수도 있지만 완성작이 요구 기준이 되거나 배운 방식이 제작을 제한할 수 있음. 해결이나 부담 감소 보장 금지.
 제목 25~40자. 부드러운 존댓말. 각 문단은 한 장면으로 이어져야 해요. 구체적인 예시는 조건형으로. 내부 코드, 상투적 면책, 제목 되풀이, 불필요한 조언 금지. 각 문장에는 본문에 실제로 담은 의미 ID만 연결해요. 문장 사이 공백 1개, 문단 사이 줄바꿈 2개 포함.`
 const str={type:'string'}, arr=items=>({type:'array',items}), obj=properties=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false})
@@ -91,11 +92,16 @@ assert(process.env.OPENAI_API_KEY,'Missing server credential')
 const fd=fs.openSync('pilot-results.jsonl','wx',0o600)
 let spent=0
 for(const job of jobs){
+ if(job!==jobs[0]) await new Promise(resolve=>setTimeout(resolve,1500))
  const ceiling=reserve(job,spent)
  const {id,model,style,mode}=job,start=Date.now()
  const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',redirect:'error',signal:AbortSignal.timeout(90000),
  headers:{Authorization:'Bearer '+process.env.OPENAI_API_KEY,'Content-Type':'application/json'},body:compact(request(job))})
- if(!response.ok) throw Error('Stopped at HTTP '+response.status)
+ if(!response.ok){
+   const detail=(await response.json().catch(()=>({}))).error
+   const label=['insufficient_quota','invalid_api_key','rate_limit_exceeded','model_not_found','billing_hard_limit_reached','invalid_json_schema','unsupported_parameter','insufficient_permissions','missing_scope'].find(c=>c===detail?.code||c===detail?.type)
+   throw Error('Stopped at HTTP '+response.status+' '+(label??'unclassified'))
+ }
  const {usage,output,status}=await response.json()
  const ms=Date.now()-start,usd=cost(model,usage.input_tokens,usage.output_tokens)
  spent+=usd
