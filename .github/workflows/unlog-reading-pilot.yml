@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   compare:
-    if: github.run_attempt == 1 && github.repository == 'yoonique92/unlog-web' && github.event.before == 'ce0b3de8eec0a82b7338c87415641c485b7557e5'
+    if: github.run_attempt == 1 && github.repository == 'yoonique92/unlog-web' && github.event.before == 'ac739db9f6ce681952e3a1cff0700fc0d87b0041'
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
@@ -26,26 +26,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for n in $(seq 1 80); do
-            if gh api 'repos/yoonique92/unlog-web/contents/experiments/annual-trial-04.b64?ref=feat%2F2026-12-19-reading-model-pilot' -H 'Accept: application/vnd.github.raw+json' > request.txt 2>/dev/null; then exit 0; fi
+            if gh api 'repos/yoonique92/unlog-web/contents/experiments/annual-trial-05.b64?ref=feat%2F2026-12-19-reading-model-pilot' -H 'Accept: application/vnd.github.raw+json' > request.txt 2>/dev/null; then exit 0; fi
             sleep 6
           done
           exit 1
-      - name: One independent interpretation
+      - name: Compare high effort direct and separated composition
         env:
           OPENAI_API_KEY: ${{ secrets.UNLOG_PILOT_OPENAI_API_KEY }}
         run: |
           node <<'NODE'
           const c=require('crypto'),fs=require('fs'),read=p=>fs.readFileSync(p)
           const pub=`-----BEGIN PUBLIC KEY-----
-          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA76VJClXH4vrp3VpfBsSF
-          PyVoo8dr3W1sAlrv6l95TRSqOwKIXCwC3jG0yQSP9gcQdeh0TV+1h+BY79PLv0gM
-          aqW6NcDENk64AFPW2NLWuAetWFIHZZbnhaM+UPWZNYAhjMlouGmJZ8cK4AM8Lvnf
-          abw0B8qJJEUzaWv1bwepwGfD4Zbkfx9A6jLR/o8bmvWe+u1JBHdCruWGzmVRxKor
-          XnGywfLroIICXaAq6AaiKKLt2gf1D0+HnJlcMZMbfGMIKEt6dZpz9hkHw9r3gzhs
-          q1Pqfceab3MKeHvt+e3d2YrJD44AXexpCdzS1dTIEL9OzABvsU4mLd1Jbs4Ddwrt
-          +b4+drCwGudAb1G423Vln7+IFauu9S7eA/W+pb049w+xmKfAC8khHMnYYFWPFJAW
-          aLGUzzD4+ZmfS1PYbyopekJIfuLxM/kV1LHJQ7bsE1DKSvcbXIIYdqoIuaw89LN1
-          4Svpg6cvuqNP8V0OYHsCuoVMI37CrxlCe3e27SSaLNEDAgMBAAE=
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAvJH9C7IOYnK37EZPHKtq
+          yidP1dhftStIdYPs+Ox5WIBglyW1qzZQYUD5wUdveBKma1OKZHpsGFP5Tvow68Ob
+          JcK2ZDgHKd9Jv4+XbrkCYZjEKCfyox4To2gxx+iSbbAylkxtziPJnV1wGOXSyQx3
+          sqMPdQXQTiQqx5b2EESAMQZs3IzQ/xPPxJPoRLBy6OF96APzg+kcnoOWWjAa1R/T
+          TIBYvzqa1hnGdMmDCpzEi5JmadZaKBqT3cgro3hwkkZ6QrgRGPa+fRHbqvpPLdHM
+          WBCvuzQddKX/sXiWH9v1LMpGBF0Ozd5eH0JDnsgFXWTVx70dvMzz6May6qcSwElo
+          2hetUvcY+ARAxTiKzMT6QoYawDrF4PU1db0MTX03JRtv+tPIQPlj5ZHXthFUlDsH
+          nXc1Dy8LzVUF9z1nPc175cYY6485ysEnDos6KfB3f5pJ0eck42DHBArgH0FV9ool
+          UJhsbLTBuWJwNZHnyVu1ZSSnzgtfqrV8AR1jy+REMnw7AgMBAAE=
           -----END PUBLIC KEY-----`
           const enc=(s)=>{const k=c.randomBytes(32),v=c.randomBytes(12),z=c.createCipheriv('aes-256-gcm',k,v),p=Buffer.concat([z.update(s),z.final()]);return Buffer.concat([c.publicEncrypt({key:pub,oaepHash:'sha256'},k),v,z.getAuthTag(),p])}
           async function main(){
@@ -56,18 +56,22 @@ jobs:
           if(c.createHash('sha256').update(msg).digest('hex')!=='41befc7b2d86b7e6ff92635cc3519961763c9f2e2b1be4987532481d67ef54b8'||!process.env.OPENAI_API_KEY)throw Error()
           const {chart,style,guide}=JSON.parse(msg),logs=[]
           const schema={type:'object',properties:{title:{type:'string',minLength:25,maxLength:40},body:{type:'array',items:{type:'string'},minItems:5,maxItems:5}},required:['title','body'],additionalProperties:false}
-          let draft
-          {
+          let brief
+          const props=Object.fromEntries(['natal','decade','annual','opportunity','tension','limits','lifeExample'].map(k=>[k,{type:'string'}]))
+          const summary={type:'object',properties:props,required:Object.keys(props),additionalProperties:false}
+          for(const stage of ['direct','interpret','write']){
           const start=Date.now()
-          const instructions=guide+' 문체 견본은 리듬과 구체성만 참고. 견본의 제목, 이야기 결론, 비유, 사례와 문장 복제 금지. 올해의 의미는 계산값에서 독립적으로 도출.'
-          const body=JSON.stringify({model:'gpt-5.4',store:false,max_output_tokens:2400,instructions,input:JSON.stringify({chart,style}),text:{format:{type:'json_schema',name:'annual',schema,strict:true}}})
+          const base=guide+' 문체 견본은 리듬과 구체성만 참고. 견본의 제목, 이야기 결론, 비유, 사례와 문장 복제 금지. 올해의 의미는 계산값에서 독립적으로 도출.'
+          const analyze=stage==='interpret'
+          const instructions=analyze?'전통 명리 관점에서 제공된 만세력 계산값만으로 2027년 종합 해석 요약을 작성한다. 각 항목에 구체적인 계산 근거와 해석 결론을 간결히 담는다. 원국의 기질과 재능, 대운 맥락, 해당 연도의 고유한 작용, 기회, 긴장, 상반된 해석과 한계, 가능성을 보여주는 일상 장면. 개인 정보와 과거사 추정, 사건·효과 단정, 합화 확정, 임의 서열 금지.':base+(stage==='write'?' 이번에는 이미 계산값으로 작성된 해석 요약만 의미 근거로 삼아 집필한다. 견본에서 결론을 가져오지 말고 원래 재능이 올해 어떤 순간에 장점이나 고민이 되는지 실감 나게 들려준다. 새로운 명리적 판단 금지.':'')
+          const body=JSON.stringify({model:'gpt-5.4',store:false,reasoning:{effort:'high'},max_output_tokens:9600,instructions,input:JSON.stringify(analyze?{chart}:stage==='direct'?{chart,style}:{brief,style}),text:{format:{type:'json_schema',name:analyze?'reading':'annual',schema:analyze?summary:schema,strict:true}}})
           if(Buffer.byteLength(body)>24000)throw Error()
-          const r=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+process.env.OPENAI_API_KEY,'Content-Type':'application/json'},body,redirect:'error',signal:AbortSignal.timeout(180000)})
+          const r=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+process.env.OPENAI_API_KEY,'Content-Type':'application/json'},body,redirect:'error',signal:AbortSignal.timeout(300000)})
           const data=await r.json()
-          logs.push({ms:Date.now()-start,data})
+          logs.push({stage,ms:Date.now()-start,data})
           fs.writeFileSync('trial.bin',enc(JSON.stringify(logs)))
           if(!r.ok||data.status!=='completed')throw Error()
-          draft=JSON.parse(data.output.flatMap(o=>o.content||[]).find(x=>x.type==='output_text').text)
+          if(analyze)brief=JSON.parse(data.output.flatMap(o=>o.content||[]).find(x=>x.type==='output_text').text)
           }
           }
           main().catch(()=>{process.exitCode=1})
