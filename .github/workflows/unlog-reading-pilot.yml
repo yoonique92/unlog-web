@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 18c8c273aa4a5d0a25760f15159f6f5a187855e6
+          ref: 3bcc3e386d3cd15d82d237ae99c2ca295a29140f
           persist-credentials: false
       - name: Verify reviewed fixture and run offline checks
         env:
@@ -22,7 +22,10 @@ jobs:
           gh api repos/yoonique92/unlog-web/actions/artifacts/17303776180/zip > source.zip
           echo '4bed8aca91325da1ce17e0876d7c113048e9badf3ce83a2f3f118281a0b56097  source.zip' | sha256sum -c -
           unzip -p source.zip stabilization-results/p1p2/cases.json > pilot.json
-          node scripts/story.mjs pilot.json
+          gh api repos/yoonique92/unlog-web/actions/artifacts/17310106224/zip > drafts.zip
+          echo '5ce66c1ba819d6f3c0a1d24bc45d09d3189bfc5d10d331803d3e1c70dff3b7f5  drafts.zip' | sha256sum -c -
+          unzip -p drafts.zip pilot-results.jsonl > first.jsonl
+          node scripts/editStory.mjs pilot.json
       - name: Run revised free scope and selected C voice once with dedicated key
         if: github.run_attempt == 1 && github.repository == 'yoonique92/unlog-web'
         env:
@@ -33,7 +36,7 @@ jobs:
             echo 'Offline checks only. No external results.' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          node scripts/story.mjs pilot.json --live
+          node scripts/editStory.mjs pilot.json --live
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('pilot-results.jsonl') != ''
         with:
