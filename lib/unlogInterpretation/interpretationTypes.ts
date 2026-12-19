@@ -70,6 +70,7 @@ export interface JudgmentHandoff {
  prohibitedInferences:readonly string[];
 }
 export interface InterpretationResult {
+ annualRoleExtension?:import("./annualRoleExtension").AnnualRoleExtension;
  schemaVersion:"UNLOG_INTERPRETATION_V1";mode:"isolated_trial";evidenceSchemaVersion:EvidenceBundle["schemaVersion"];calculationBaseCommit:string;rulebookVersion:string;targetYear:number;
  verification:{userTrialApproved:true;documentaryStatus:"prior_review_not_independently_reverified";expertVerified:false;predictionValidated:false};
  trialRuleIds:readonly TrialRuleId[];appliedRuleIds:TrialRuleId[];structuralRuleIds:EvidenceBundle["structuralRuleIds"];
@@ -78,3 +79,4 @@ export interface InterpretationResult {
  exclusions:Exclusion[];observedFactIds:string[];judgmentFactIds:string[];usedFactIds:string[];usedOriginIds:string[];unusedFactIds:string[];
  missingEvidence:EvidenceIssue[];invalidEvidence:EvidenceIssue[];ambiguousEvidence:EvidenceIssue[];limitations:string[];unresolved:string[];
 }
+

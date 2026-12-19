@@ -106,6 +106,7 @@ export interface ScenePermission {
   mode: "illustrative_only_not_event";
 }
 export interface NarrativePlan {
+  annualRolePreview?:import("./annualRolePreview").AnnualRolePreview;
   version: "UNLOG_NARRATIVE_PLAN_V1";
   contentKind: "free_yearly";
   source: {
@@ -170,3 +171,4 @@ export interface NarrativePlan {
   excluded: { claimId: string; reason: "not_authorized" | "source_restricted" }[];
   omissions: { bindingId: string; claimIds: string[]; reason: "repeat_meaning_within_unit_full_provenance_retained" | "shared_wording_only_distinct_scopes_retained" }[];
 }
+

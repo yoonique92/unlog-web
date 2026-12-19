@@ -1,3 +1,5 @@
+import {validateAnnualRoleExtension} from "./annualRoleExtension";
+import {makeAnnualRolePreview} from "./annualRolePreview";
 import { UNLOG_READING_POLICY } from "../fortuneCopy/readingPolicy";
 import type { EvidenceBundle } from "./types";
 import type { InterpretationResult, EvidencePath } from "./interpretationTypes";
@@ -82,7 +84,7 @@ function scenesFor(bindings: MeaningBinding[], context: NarrativeContext): Scene
 /** Isolated Phase 1C. Only the semantic contract assigns meaning and priority.
  * The old handoff is used for path/facet provenance, never for selecting a theme.
  * This function returns a plan; it does not produce a user-facing string. */
-export function planNarrative(result: InterpretationResult, bundle: EvidenceBundle, context: NarrativeContext = {}): NarrativePlan {
+export function planNarrative(result: InterpretationResult, bundle: EvidenceBundle, context: NarrativeContext = {}, publication: {annualRolePreview?:boolean} = {}): NarrativePlan {
   const s=result.semanticJudgment;
   invariant(s?.version==="UNLOG_SEMANTIC_JUDGMENT_V1" && result.schemaVersion==="UNLOG_INTERPRETATION_V1","contract version");
   invariant(bundle.schemaVersion===result.evidenceSchemaVersion && bundle.targetYear===result.targetYear && bundle.calculationBaseCommit===result.calculationBaseCommit && bundle.rulebookVersion===result.rulebookVersion,"evidence bundle identity");
@@ -102,6 +104,10 @@ export function planNarrative(result: InterpretationResult, bundle: EvidenceBund
     limitations:uniq([...result.limitations,...s.limitations,...s.claims.flatMap(c=>c.limitations)]),
     unresolved:uniq(result.unresolved),excluded:[],omissions:[],
   };
+  if(publication.annualRolePreview){
+    invariant(!!result.annualRoleExtension && !validateAnnualRoleExtension(bundle,result).length,"annual role extension source");
+    base.annualRolePreview=makeAnnualRolePreview(result.annualRoleExtension!);
+  }
   const allowed=new Set(s.allowedClaims);
   invariant(allowed.size===s.allowedClaims.length,"duplicate allowed claim");
   const restricted=s.coreJudgment.status==="limited"||s.coreJudgment.status==="blocked";
@@ -308,3 +314,4 @@ export function planNarrative(result: InterpretationResult, bundle: EvidenceBund
     compression:"express_each_task_once_combine_only_shared_wording_keep_scope_qualifiers",detailedPathEnumeration:"reference_only_not_required_in_prose",evidenceNarration:"mention_origin_once_reuse_qualifiers_without_repeating_evidence",sceneNarration:"one_illustrative_scene_per_shared_axis_where_relevant",closingAddsNewMeaning:false};
   return base;
 }
+

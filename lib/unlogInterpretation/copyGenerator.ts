@@ -48,7 +48,7 @@ const sceneText: Record<string,string> = {
 };
 
 function checkPlan(p: NarrativePlan): string[] {
-  const errors: string[] = [];
+  const errors: string[] = checkAnnualRolePlan(p);
   const req = (ok: unknown, code: string) => { if (!ok) errors.push(code); };
   req(p.version === "UNLOG_NARRATIVE_PLAN_V1" && p.source.semanticVersion === "UNLOG_SEMANTIC_JUDGMENT_V1" && p.contentKind === "free_yearly", "version");
   req(p.policy.readingVersion === UNLOG_READING_POLICY.version && p.policy.voiceAuthority === UNLOG_READING_POLICY.voiceAuthority && p.policy.voiceContentKind === "yearly_section" && JSON.stringify(p.policy.headlineCharacters) === JSON.stringify(policy.headline) && JSON.stringify(p.policy.bodyCharacters) === JSON.stringify(policy.body) && p.policy.paragraphs === policy.paragraphs && p.policy.expressionOrderIsPriority === false, "policy");
@@ -438,5 +438,7 @@ export function generateFullScopeReferenceCopy(p:NarrativePlan):CopyResult {
 }
 
 // New, separately approved publication contract; no service call sites changed.
+import {checkAnnualRolePlan} from "./annualRolePreview";
 import { generatePreviewCopy } from "./previewCopy";
 export function generateYearlyCopy(p: NarrativePlan) { return generatePreviewCopy(p, checkPlan); }
+

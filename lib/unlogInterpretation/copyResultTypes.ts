@@ -2,6 +2,7 @@ import type { NarrativePlan, ScenePermission } from "./narrativePlanTypes";
 import type { FortuneVoiceIssue } from "../fortuneCopy/voiceValidation";
 
 export interface CopyTrace {
+  annualRoleClauses?:import("./annualRolePreview").AnnualRoleClause[];
   text: string;
   paragraph: 0 | 1 | 2;
   role: "title_summary" | "annual_flow" | "qualification" | "synthesis";
@@ -61,4 +62,5 @@ export interface CopyResult {
 export interface PreviewCopyResult extends CopyResult {
   previewScope: import("./previewScope").FreePreviewScope;
 }
+
 

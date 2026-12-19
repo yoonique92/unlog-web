@@ -1,3 +1,4 @@
+import {makeAnnualRoleDelivery,validateAnnualRoleDelivery,type AnnualRoleDelivery} from "./annualRolePreview";
 import type { ClaimCode } from "./judgmentCriteriaTypes";
 import type { NarrativePlan, MeaningBinding } from "./narrativePlanTypes";
 import type { CopyTrace } from "./copyResultTypes";
@@ -19,6 +20,7 @@ export interface PreviewMeaningDelivery {
   deferredSource?: MeaningBinding;
 }
 export interface FreePreviewScope {
+  annualRoleExtension?:AnnualRoleDelivery;
   version: typeof PREVIEW_SCOPE_VERSION;
   state: NarrativePlan["state"];
   ranking: NarrativePlan["source"]["ranking"];
@@ -85,7 +87,8 @@ export function makePreviewScope(plan: NarrativePlan, traces: CopyTrace[]): Free
     u.perspectives.samePathPairs.every(pair=>traces.some(t=>deliveryTrace(t)&&
       (t.deliveryMeaningIds??t.meaningIds).includes(pair.opportunityMeaningId)&&(t.deliveryMeaningIds??t.meaningIds).includes(pair.burdenMeaningId)))));
   const limitations=plan.meanings.filter(m=>m.role==="opposing_direction"||m.role==="natal_condition"||m.role==="annual_transition").every(m=>represented.has(m.id));
-  return {version:PREVIEW_SCOPE_VERSION,state:plan.state,ranking:plan.source.ranking,selectionAuthority:"approved_publication_scope_only",
+  const extension=makeAnnualRoleDelivery(plan,traces);
+  return {...(extension?{annualRoleExtension:extension}:{}),version:PREVIEW_SCOPE_VERSION,state:plan.state,ranking:plan.source.ranking,selectionAuthority:"approved_publication_scope_only",
     deliveries,groups:structuredClone(plan.groups),connections:structuredClone(plan.connections),
     originLedger:structuredClone(plan.originLedger),connectionDeliveries,originDeliveries,limitations:[...plan.limitations],unresolved:[...plan.unresolved],
     preserved:{requiredMeaning,independentGroups,connectedGroups,opportunityBurden,limitations}};
@@ -113,5 +116,6 @@ export function validatePreviewScope(plan: NarrativePlan, traces: CopyTrace[], s
     req(same(t.groupIds,uniq(ms.map(m=>m.groupId)))&&same(t.unitIds,uniq(ms.map(m=>m.unitId))),"preview_sentence_groups");
     req(t.directConnectionIds.every(id=>plan.connections.some(c=>c.bindings.some(b=>b.connectionId===id&&b.unitIds.every(u=>t.unitIds.includes(u))))),"preview_sentence_connection");
   }
-  return uniq(errors);
+  return uniq([...errors,...validateAnnualRoleDelivery(plan,traces,scope.annualRoleExtension)]);
 }
+

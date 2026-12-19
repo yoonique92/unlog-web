@@ -2,6 +2,7 @@ import type {EvidenceBundle} from "./types";
 import {TRIAL_RULE_IDS,type InterpretationResult} from "./interpretationTypes";
 import {EvidenceIndex,carrier,unique} from "./interpretationEvidence";
 import {buildSemanticJudgment} from "./judgmentCriteria";
+import {validateAnnualRoleExtension} from "./annualRoleExtension";
 import {buildJudgmentHandoff} from "./judgmentHandoff";
 // Validate link integrity, including the actual directional edge and
 // annual role carriers. This checks software contracts, not prediction.
@@ -94,5 +95,6 @@ export function validateInterpretation(b:EvidenceBundle,r:InterpretationResult):
   if(g.membershipStatus==="ambiguous")check(g.confirmedMemberIds.length===0,"ambiguous_member_promotion");
  }
  if(b.natal.birthTimeUnknown)check(r.usedFactIds.every(id=>!id.startsWith("natal.hour.")),"unknown_hour_leak");
- return unique(errors);
+ return unique([...errors,...validateAnnualRoleExtension(b,r)]);
 }
+
