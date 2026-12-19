@@ -148,6 +148,30 @@ jobs:
       - name: Verify exact existing failing IDs and assertions
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: node scripts/check-phase1b-existing-failures.mjs
+      - name: Checkout exact third improvement for unlock test diagnostic
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        uses: actions/checkout@v4
+        with:
+          ref: 13b8997f9f04305ab0ee2d36a7497e431e933339
+          path: .unlock-exact-baseline
+          persist-credentials: false
+      - name: Diagnose unchanged unlock test independently on both commits
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          trap 'rm -rf .unlock-exact-baseline' EXIT
+          mkdir -p stabilization-results/unlock-diagnostic
+          cmp components/saju/YearlyFortuneUnlock.test.tsx .unlock-exact-baseline/components/saju/YearlyFortuneUnlock.test.tsx
+          ln -s "$PWD/node_modules" .unlock-exact-baseline/node_modules
+          export UNLOG_DIAG="$PWD/stabilization-results/unlock-diagnostic"
+          set +e
+          (cd .unlock-exact-baseline && ./node_modules/.bin/vitest run components/saju/YearlyFortuneUnlock.test.tsx --reporter=default --reporter=json --outputFile="$UNLOG_DIAG/baseline.json")
+          baseline=$?
+          ./node_modules/.bin/vitest run components/saju/YearlyFortuneUnlock.test.tsx --reporter=default --reporter=json --outputFile="$UNLOG_DIAG/current.json"
+          current=$?
+          set -e
+          printf 'baseline=%s current=%s\n' "$baseline" "$current" | tee "$UNLOG_DIAG/exit.txt"
+          test "$baseline" = 0 && test "$current" = 0
       - name: Verify TypeScript without emitting
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |

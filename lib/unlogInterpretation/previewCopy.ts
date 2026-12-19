@@ -259,7 +259,7 @@ function render(p:NarrativePlan,style:Style,withScenes:boolean):PreviewCopyResul
         if(scopedP2.length){
           // The wealth-to-officer alternative and actual resource-to-food control must both be verbalized when present.
           const constrained=scopedP2.some(c=>c.counterPaths.some(q=>q.edges.some(edge=>edge.effect==="wealth"&&q.memberIds.at(-1)===c.directPaths.find(z=>z.memberIds.length===2)?.memberIds[0])));
-          components.push(expandedClause(constrained?"다만 결과가 요구를 뒷받침하고 지식이 제작을 제약하는 면도 있어요. ":"다만 결과가 요구를 뒷받침하는 면도 있어요. ",[],[],scopedP2,"counter"));
+          components.push(expandedClause(constrained?"다만 결과가 요구를 뒷받침할 수 있고 지식도 제작을 제약할 수 있어요. ":"다만 결과가 요구를 뒷받침할 수도 있어요. ",[],[],scopedP2,"counter"));
         }
         if(scopedP1.length)components.push(expandedClause("활동과 요구가 부딪힐 수도 있어요. ",[],[],scopedP1,"counter"));
         components.push(clause("그만큼 시간과 수고가 들고 감당할 범위도 따릅니다.",ms,costCodes));
@@ -355,7 +355,7 @@ function render(p:NarrativePlan,style:Style,withScenes:boolean):PreviewCopyResul
     const allP2Creation=actUs.filter(u=>has(u.ms,"creation_completion_activity")).every(u=>p2.some(c=>c.unitIds.includes(u.unitId)));
     parts.push(expandedClause((allP2Creation?"그 만드는 방식은":"그중 일부 제작 방식은")+" 요구에 대응할 수도 있지만, ",[],[],p2,"function"));
     const restriction=p2.some(c=>c.counterPaths.some(q=>q.edges.some(edge=>edge.effect==="wealth"&&q.memberIds.at(-1)===c.directPaths.find(z=>z.memberIds.length===2)?.memberIds[0])));
-    parts.push(expandedClause("결과가 요구를 뒷받침"+(restriction?"하고 지식이 제작을 제약하는 면도 있어요. ":"하는 면도 있어요. "),[],[],p2,"counter"));
+    parts.push(expandedClause("결과가 요구를 뒷받침"+(restriction?"할 수 있고 지식도 제작을 제약할 수 있어요. ":"할 수도 있어요. "),[],[],p2,"counter"));
     parts.push(clause("각 활동에 시간과 수고가 들고 감당할 범위도 따릅니다.",am,["output_consumption","resource_commitment_and_capacity"]));
     add(1,parts,sc.scenes);
     sharing(2);
@@ -388,7 +388,7 @@ function render(p:NarrativePlan,style:Style,withScenes:boolean):PreviewCopyResul
     // Preserve direct counter vs counter-path: P1 tension is not a causal
     // assertion; P2 alternative and input restraint remain explicit.
     const resourceRestriction=p2.some(c=>c.counterPaths.some(q=>q.edges.some(edge=>edge.effect==="wealth"&&q.memberIds.at(-1)===c.directPaths.find(z=>z.memberIds.length===2)?.memberIds[0])));
-    const opposition=p2.length?(brief?"활동과 요구가 부딪칠 수 있고 결과가 요구를 뒷받침"+(resourceRestriction?"하거나 배운 방법이 제작을 제약할 수도 있어요. ":"할 수 있어요. "):"다만 활동과 요구가 부딪칠 수 있고, 결과가 요구를 뒷받침"+(resourceRestriction?"하며 지식이 제작을 제약하는 면도 있어요. ":"하는 면도 있어요. ")):"활동과 요구가 부딪칠 수도 있어, ";
+    const opposition=p2.length?(brief?"활동과 요구가 부딪칠 수 있고 결과가 요구를 뒷받침"+(resourceRestriction?"할 수 있고 지식도 제작을 제약할 수 있어요. ":"할 수 있어요. "):"다만 활동과 요구가 부딪칠 수 있고, 결과가 요구를 뒷받침"+(resourceRestriction?"할 수 있고 지식도 제작을 제약할 수 있어요. ":"할 수도 있어요. ")):"활동과 요구가 부딪칠 수도 있어, ";
     const op=expandedClause(opposition,[],[],pf,"counter");
     if(p2.length)op.extension=[...(op.extension??[]),...extensionParts(opposition,p2,"counter")];
     if(sf.length)op.extension=[...(op.extension??[]),...extensionParts(opposition,sf,"counter")];
