@@ -3,47 +3,78 @@ on:
   push:
     branches: [feat/2026-12-19-reading-model-pilot]
     paths: [.github/workflows/unlog-reading-pilot.yml]
-permissions: {}
+permissions:
+  contents: read
 jobs:
   compare:
-    if: github.run_attempt == 1 && github.repository == 'yoonique92/unlog-web' && github.event.before == 'a66cc3f44ba15f7554f1b2e6663392f71c0275b6'
+    if: github.run_attempt == 1 && github.repository == 'yoonique92/unlog-web' && github.event.before == '88d2a6f5908266c59d02e18f38ae83925664aefd'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 18
     steps:
-      - name: Single blind annual editorial sample
+      - name: Prepare transient transport
+        run: |
+          umask 077
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out /tmp/key 2>/dev/null
+          openssl pkey -in /tmp/key -pubout > transport.pem
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transport
+          path: transport.pem
+          retention-days: 1
+      - name: Await sealed fixture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(seq 1 80); do
+            if gh api 'repos/yoonique92/unlog-web/contents/experiments/annual-trial-03.b64?ref=feat%2F2026-12-19-reading-model-pilot' -H 'Accept: application/vnd.github.raw+json' > request.txt 2>/dev/null; then exit 0; fi
+            sleep 6
+          done
+          exit 1
+      - name: Three editorial variants
         env:
           OPENAI_API_KEY: ${{ secrets.UNLOG_PILOT_OPENAI_API_KEY }}
         run: |
           node <<'NODE'
-          const crypto=require('node:crypto'), fs=require('node:fs')
-          const instructions=`운로그의 한국어 신년 사주 풀이 작가. 주어진 명리 단서의 조합에서 한 사람에게 고유한 일상의 갈림길을 읽어라. 현실적인 구체성 70%, 다정한 공감 30%. 사주를 처음 접하는 독자가 자신을 알아본 듯한 자연스러운 말맛, 부드러운 해요체. 사주 용어는 전체에서 이해를 도울 때 한두 번만 짧게 풀어 쓰고 십성 나열 금지. 누구에게나 맞는 조언집, 성공담, 보고서가 되지 않게 한다. 성별 직업 연애 상태 과거 경험 단정 금지. 구체적인 생활 예는 조건부. 효과와 우열 미확정. 새 사건, 결과, 소득, 건강, 투자, 이별 등 예측 금지. 한 주제를 모든 분야에 반복하지 말고 각 분야의 서로 다른 긴장과 즐거움을 풀어낸다. 제목은 구체적이고 선명하게. 첫 두 문단만 읽어도 올해의 사주 풀이로 완결되고 다음 문단에서 자연스럽게 더 깊어지게 한다. 해금 유도 문구 금지. 심리와 생활 해석은 전통 풀이에 따른 가능성으로만. 한국어 띄어쓰기 포함 글자수. 순수 JSON으로만 써라. title 25~40자, overview 배열 5문단 합계 600~800자(맨 앞 두 문단 합계 180~250자), money, work(직업·학업), love(연애·결혼) 각각 400~600자, people 300~500자, rhythm 300~400자, months 배열 정확히 12개 각 150~250자, closing 200~300자. overview와 months만 문자열 배열. 나머지는 문자열, 긴 글은 빈 줄로 문단 구별. months는 절기 순, 각 문자열 첫 줄은 짧고 인상적인 소제목, 다음 줄은 본문. 절기명과 분야명은 화면에서 붙이므로 쓰지 않는다.`
-          const input='JSON 형식. 2027년. 원국 신강, 식신 반복과 상관 공존. 월지와 일지에 같은 기운이 반복되고 올해 세운 지지와 양쪽 모두 충. 대운 정관·겁재, 세운 편인·비견. 기존 도움을 선별해 다시 쓰는 기회와 제약 공존, 실제 부담 완화 미정. 충은 변화에 관한 긴장으로만, 사건으로 단정하지 않는다. 입춘부터 월운 순서 정재정관/편재편관/정관겁재(대운과 같은 간지)/편관정인/정인편인/편인비견(세운과 같은 간지)/겁재상관/비견식신/상관겁재/식신정재/정재편재/편재비견.'
+          const c=require('crypto'),fs=require('fs'),read=p=>fs.readFileSync(p)
+          const pub=`-----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAsJAdk0hBNoWFBpeVo+RR
+          rDxNzqCEwRZTTDmrNcwMUPKdleIHx/NuMMscPxGBA1c8/rx4DlaazKl8Wiq5keDu
+          DOYynibsuEEGsMppD5XdTDmOuQMwdUd7LU82FMsLppt1SffZ7hCX8oPy3P/qMMs6
+          u3EmIfj0bePTpV4Nfkgln3PbZ/RM65iwMfzWjeh1k2o+7nmftz+R523jAuVRwXSo
+          cKVW9QjoAGt6NKxSnYmDoJkB4bbHmKHpNHVoGUxrECgVuxcPJTUDPI0MxEZjcvMt
+          dKXAB+HUFWgChQHrRKkpW8K5g7Z/FG7mFFWnNXTz7cDvuu2Fh4G662pXMto65tUd
+          C4WmJeTjSaTvZemiN0tjLwtnRsN8IX/gwMUAg7gO7z+ksk4xz7rkp0IiRnQPOva+
+          swWaBB0NGlEvnstBFtxsXrJ2dDaes/SfB2QK4wtT806Onlr7a756GYcxTh5FWSN/
+          lh+tz2e5Fx4HcAP9UfZh0yCn6EgTP1B9cw9zYtIe0ReLAgMBAAE=
+          -----END PUBLIC KEY-----`
+          const enc=(s)=>{const k=c.randomBytes(32),v=c.randomBytes(12),z=c.createCipheriv('aes-256-gcm',k,v),p=Buffer.concat([z.update(s),z.final()]);return Buffer.concat([c.publicEncrypt({key:pub,oaepHash:'sha256'},k),v,z.getAuthTag(),p])}
           async function main(){
-           const str={type:'string'}, list=n=>({type:'array',items:str,minItems:n,maxItems:n}), properties={title:str,overview:list(5),money:str,work:str,love:str,people:str,rhythm:str,months:list(12),closing:str}
-           const body=JSON.stringify({model:'gpt-5.4',store:false,max_output_tokens:10500,instructions,input,text:{format:{type:'json_schema',name:'annual',strict:true,schema:{type:'object',properties,required:Object.keys(properties),additionalProperties:false}}}})
-           if(!process.env.OPENAI_API_KEY||Buffer.byteLength(body)>6000)throw Error('preflight')
-           const start=Date.now()
-           const r=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+process.env.OPENAI_API_KEY,'Content-Type':'application/json'},body,redirect:'error',signal:AbortSignal.timeout(420000)})
-           if(!r.ok)throw Error('HTTP '+r.status+' '+(await r.json()).error?.code)
-           const data=await r.json(),key=crypto.randomBytes(32),iv=crypto.randomBytes(12),cipher=crypto.createCipheriv('aes-256-gcm',key,iv)
-           const output=Buffer.concat([cipher.update(JSON.stringify({ms:Date.now()-start,data})),cipher.final()])
-           const wrapped=crypto.publicEncrypt({key:`-----BEGIN PUBLIC KEY-----
-          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAoGrHMh1ZjuSqQrcCvA5I
-          soQxs1IIDmJnsgNiSYinYxjGznGeseMOPkjlhKAGciH0j7LraI2dY5lXF4rCCE3u
-          L/30zc1WDo1cXiP+almSxxpBnTJCJxyoJi5LJs6bNCaV6beJfXTvx+Nag1sAwXvM
-          I3zsbO6/brYRAuqX6urt4EYBN3O36bsqGQknpojGmmfyu9gZ3QxLBFiavn4PfdGa
-          qIxDjZD+jVWnY+xMgnb+l1HTg5F4U8a6wvtFGS0wlsc374YBTeFoY2Dgh9snLhyd
-          WqxzVQ1z2gAVRKPPiIIzLONv0v1RUXk/0M8zw4cL3W5Bse7hL2it9CzJh6pTsM1K
-          j89bd7PJkqBfx7yny1TcgDSnPZXOtkmw6TYgFEszWfZCHWMIb0z85W/IGdW5FO+6
-          YZ+fUR2HU516LLNUJl/xEOSXQ8yCygPu99Bt33oQ0maTDDmIznv1xtXGOAMXwmQq
-          TEfN3TR+pOy0ECfCStLAgAqUyHNbtHOvshdlS7QvpLGlAgMBAAE=
-          -----END PUBLIC KEY-----`,oaepHash:'sha256'},key)
-           fs.writeFileSync('sample.bin',Buffer.concat([wrapped,iv,cipher.getAuthTag(),output]))
+          const b=Buffer.from(read('request.txt').toString(),'base64')
+          const k=c.privateDecrypt({key:read('/tmp/key'),oaepHash:'sha256'},b.subarray(0,384)),z=c.createDecipheriv('aes-256-gcm',k,b.subarray(384,396))
+          z.setAuthTag(b.subarray(396,412))
+          const msg=Buffer.concat([z.update(b.subarray(412)),z.final()])
+          if(c.createHash('sha256').update(msg).digest('hex')!=='8347a01342ff4ccff06349aaa084a76201a6734ed4d9ab01eba979aaf7d82d33'||!process.env.OPENAI_API_KEY)throw Error()
+          const {chart,style,guide}=JSON.parse(msg),logs=[]
+          const schema={type:'object',properties:{title:{type:'string',minLength:25,maxLength:40},body:{type:'array',items:{type:'string'},minItems:5,maxItems:5}},required:['title','body'],additionalProperties:false}
+          let draft
+          for(let i=1;i<=3;i++){
+          const start=Date.now()
+          const instructions=guide+(i>1?' 문체 견본은 리듬과 구체성만 참고. 견본의 제목, 이야기 결론, 비유, 사례와 문장 복제 금지. 올해의 의미는 계산값에서 독립적으로 도출.':'')+(i===3?' 당신은 최종 편집자. 초고의 근거, 분량, 어색한 표현, 반복을 점검하고 보완하라. 흔히 하는 말 대신 왜 이 사람에게 올해 이런 마음이 드는지 명확하게. 완성본만 반환.':'')
+          const body=JSON.stringify({model:'gpt-5.4',store:false,max_output_tokens:2400,instructions,input:JSON.stringify({chart,style:i>1?style:undefined,draft:i===3?draft:undefined}),text:{format:{type:'json_schema',name:'annual',schema,strict:true}}})
+          if(Buffer.byteLength(body)>24000)throw Error()
+          const r=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+process.env.OPENAI_API_KEY,'Content-Type':'application/json'},body,redirect:'error',signal:AbortSignal.timeout(180000)})
+          const data=await r.json()
+          logs.push({ms:Date.now()-start,data})
+          fs.writeFileSync('trial.bin',enc(JSON.stringify(logs)))
+          if(!r.ok||data.status!=='completed')throw Error()
+          draft=JSON.parse(data.output.flatMap(o=>o.content||[]).find(x=>x.type==='output_text').text)
           }
-          main().catch(e=>{console.error(e.message);process.exitCode=1})
+          }
+          main().catch(()=>{process.exitCode=1})
           NODE
       - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('trial.bin') != ''
         with:
-          name: encrypted-sample
-          path: sample.bin
+          name: readings
+          path: trial.bin
           retention-days: 1
