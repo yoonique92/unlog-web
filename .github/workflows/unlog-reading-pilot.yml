@@ -23,7 +23,7 @@ jobs:
           echo '4bed8aca91325da1ce17e0876d7c113048e9badf3ce83a2f3f118281a0b56097  source.zip' | sha256sum -c -
           unzip -p source.zip stabilization-results/p1p2/cases.json > pilot.json
           node scripts/unlog-reading-pilot.mjs pilot.json
-      - name: One initial run only with server key
+      - name: Run funded comparison once with dedicated key
         if: github.run_attempt == 1 && github.repository == 'yoonique92/unlog-web'
         env:
           OPENAI_API_KEY: ${{ secrets.UNLOG_PILOT_OPENAI_API_KEY }}
