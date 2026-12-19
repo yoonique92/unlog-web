@@ -1,0 +1,42 @@
+name: UNLOG isolated reading pilot
+on:
+  push:
+    branches: [feat/2026-12-19-reading-model-pilot]
+    paths: [.github/workflows/unlog-reading-pilot.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3179456cc19258ecb721d415e8ec382091fb0638
+          persist-credentials: false
+      - name: Verify reviewed fixture and run offline checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/yoonique92/unlog-web/actions/artifacts/17303776180/zip > source.zip
+          echo '4bed8aca91325da1ce17e0876d7c113048e9badf3ce83a2f3f118281a0b56097  source.zip' | sha256sum -c -
+          unzip -p source.zip stabilization-results/p1p2/cases.json > pilot.json
+          node scripts/unlog-reading-pilot.mjs pilot.json
+      - name: One initial run only with server key
+        if: github.run_attempt == 1 && github.repository == 'yoonique92/unlog-web'
+        env:
+          OPENAI_API_KEY: ${{ secrets.UNLOG_PILOT_OPENAI_API_KEY || secrets.OPENAI_API_KEY }}
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo '::warning::No pilot credential. Offline only, no calls.'
+            echo 'Offline checks only. No external results.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          node scripts/unlog-reading-pilot.mjs pilot.json --live
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('pilot-results.jsonl') != ''
+        with:
+          name: unlog-research-only
+          path: pilot-results.jsonl
+          retention-days: 7
