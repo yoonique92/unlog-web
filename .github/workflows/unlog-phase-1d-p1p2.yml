@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feat/2026-12-19-phase-1d-p1p2
+      - feat/2026-12-19-personal-reading
 permissions:
   contents: read
 jobs:
@@ -128,7 +129,7 @@ jobs:
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         env:
           UNLOG_P1P2_REPORT_DIR: stabilization-results/p1p2
-        run: npx vitest run lib/unlogInterpretation/__tests__/annualRoleExtension.test.ts --testTimeout=120000
+        run: npx vitest run lib/unlogInterpretation/__tests__/annualRoleExtension.test.ts lib/unlogInterpretation/__tests__/personalReading.test.ts --testTimeout=120000
       - name: Verify context matrix and boundary contracts
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: npx vitest run lib/unlogInterpretation/__tests__/phase1aFinalAudit.test.ts lib/unlogInterpretation/__tests__/phase1aBoundaryDiagnostics.test.ts lib/unlogInterpretation/__tests__/canonicalIntegrity.test.ts --testTimeout=120000
