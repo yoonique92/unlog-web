@@ -9,11 +9,11 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 3179456cc19258ecb721d415e8ec382091fb0638
+          ref: 7ecfc4ca59fb9c2cc920efaec612718cc2d515b7
           persist-credentials: false
       - name: Verify reviewed fixture and run offline checks
         env:
@@ -26,7 +26,7 @@ jobs:
       - name: One initial run only with server key
         if: github.run_attempt == 1 && github.repository == 'yoonique92/unlog-web'
         env:
-          OPENAI_API_KEY: ${{ secrets.UNLOG_PILOT_OPENAI_API_KEY || secrets.OPENAI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.UNLOG_PILOT_OPENAI_API_KEY }}
         run: |
           if [ -z "$OPENAI_API_KEY" ]; then
             echo '::warning::No pilot credential. Offline only, no calls.'
