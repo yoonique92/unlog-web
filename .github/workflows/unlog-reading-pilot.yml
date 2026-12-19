@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: e7607dc5037a4c8f5e44d4cae95031311660298d
+          ref: f84d86637bc132dc9a83bf3697a065eda47a1112
           persist-credentials: false
       - name: Verify reviewed fixture and run offline checks
         env:
@@ -22,8 +22,8 @@ jobs:
           gh api repos/yoonique92/unlog-web/actions/artifacts/17303776180/zip > source.zip
           echo '4bed8aca91325da1ce17e0876d7c113048e9badf3ce83a2f3f118281a0b56097  source.zip' | sha256sum -c -
           unzip -p source.zip stabilization-results/p1p2/cases.json > pilot.json
-          node scripts/unlog-voice-pilot.mjs pilot.json
-      - name: Run voice V1 pilot once with dedicated key
+          node scripts/unlog-slot-pilot.mjs pilot.json
+      - name: Run five constrained voice samples once with dedicated key
         if: github.run_attempt == 1 && github.repository == 'yoonique92/unlog-web'
         env:
           OPENAI_API_KEY: ${{ secrets.UNLOG_PILOT_OPENAI_API_KEY }}
@@ -33,7 +33,7 @@ jobs:
             echo 'Offline checks only. No external results.' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          node scripts/unlog-voice-pilot.mjs pilot.json --live
+          node scripts/unlog-slot-pilot.mjs pilot.json --live
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('pilot-results.jsonl') != ''
         with:
