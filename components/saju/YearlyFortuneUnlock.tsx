@@ -36,6 +36,29 @@ type ErrorResponse = {
   code?: string;
 };
 
+async function readResponse(response: Response, show: (part: Partial<Detail>) => void) {
+  if (!response.headers?.get("content-type")?.includes("application/x-ndjson") || !response.body) {
+    return { status: response.status, final: await response.json() };
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) throw Error("연결이 끊겼어요. 다시 불러와 주세요.");
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop()!;
+      for (const line of lines) {
+        const event = JSON.parse(line);
+        if (event.final) return event;
+        if (event.partial?.overview) show(event.partial);
+      }
+    }
+  } finally { reader.releaseLock(); }
+}
+
 type StatusPhase = "loading" | "ready" | "error";
 type UnlockPhase = "idle" | "unlocking" | "insufficient" | "error";
 
@@ -56,6 +79,7 @@ export default function YearlyFortuneUnlock({
   const [unlocked, setUnlocked] = useState(false);
   const [unlockId, setUnlockId] = useState<string | null>(null);
   const [detail, setDetail] = useState<Detail>();
+  const [partial, setPartial] = useState<Partial<Detail>>();
   const query = new URLSearchParams({ year: String(year), ...situation }).toString();
   const [interpretation, setInterpretation] =
     useState<YearlyInterpretation | null>(null);
@@ -71,18 +95,29 @@ export default function YearlyFortuneUnlock({
 
   useEffect(() => {
     const controller = new AbortController();
+    const stream = new URLSearchParams(query).has("career");
 
     async function loadYearlyFortune() {
       try {
         const response = await fetch(
           `/api/saju/yearly?${query}`,
-          { cache: "no-store", signal: controller.signal }
+          { cache: "no-store", signal: controller.signal,
+            ...(stream ? { headers: { Accept: "application/x-ndjson" } } : {}) }
         );
-        const data = (await response.json()) as
+        const event = await readResponse(response, part => {
+          if (controller.signal.aborted) return;
+          setPartial(part);
+          setUnlocked(true);
+          setProfileReady(true);
+          setStatusPhase("ready");
+        });
+        if (controller.signal.aborted) return false;
+        setPartial(undefined);
+        const data = event.final as
           | YearlyFortuneResponse
           | ErrorResponse;
 
-        if (response.status === 401) {
+        if (event.status === 401) {
           handleUnauthorized();
           return false;
         }
@@ -116,6 +151,8 @@ export default function YearlyFortuneUnlock({
         setStatusPhase("ready");
         return true;
       } catch (error) {
+        if (controller.signal.aborted) return false;
+        setPartial(undefined);
         if (error instanceof DOMException && error.name === "AbortError") {
           return false;
         }
@@ -201,6 +238,7 @@ export default function YearlyFortuneUnlock({
 
       setWalletBalance(data.walletBalance);
       setUnlockId(data.unlockId);
+      setUnlocked(true);
       setUnlockPhase("idle");
       requestIdRef.current = null;
       setStatusPhase("loading");
@@ -224,7 +262,7 @@ export default function YearlyFortuneUnlock({
         className="mt-6 rounded-[24px] bg-white px-5 py-10 text-center shadow-[0_8px_24px_rgba(78,62,137,0.07)]"
       >
         <p className="text-[13px] font-medium text-[#8C8598]">
-          신년운세 이용 상태를 확인하고 있어요.
+          {unlocked && situation ? "운석으로 해금했어요. 종합운부터 준비하고 있어요." : "신년운세 이용 상태를 확인하고 있어요."}
         </p>
       </section>
     );
@@ -267,11 +305,12 @@ export default function YearlyFortuneUnlock({
     );
   }
 
-  if (unlocked && detail) {
+  const shown = partial ?? detail;
+  if (unlocked && shown) {
     return (
       <article data-unlock-id={unlockId ?? undefined} className="mt-6 rounded-[24px] bg-white px-5 py-7 text-[#30286D]">
         {Object.entries(sectionNames).map(([key, label]) => {
-          const text = detail[key as keyof typeof sectionNames];
+          const text = shown[key as keyof typeof sectionNames];
           return text && (
             <section key={key} className="mb-6">
               <h3 className="font-bold">{label}</h3>
@@ -279,10 +318,13 @@ export default function YearlyFortuneUnlock({
             </section>
           );
         })}
-        {detail.months.some(Boolean) && <h3 className="font-bold">월별 운세</h3>}
-        {detail.months.map((text, i) => text && (
+        {shown.months?.some(Boolean) && <h3 className="font-bold">월별 운세</h3>}
+        {shown.months?.map((text, i) => text && (
           <p key={i} className="mt-3 break-keep text-[15px] leading-[1.8]"><strong>{i+1}월</strong> {text}</p>
         ))}
+        {partial && <p role="status" className="text-sm text-[#7057D8]">
+          {"career" in partial ? "월별 운세를 이어서 준비하고 있어요." : "직업과 연애, 인간관계 풀이를 이어서 준비하고 있어요."}
+        </p>}
       </article>
     );
   }

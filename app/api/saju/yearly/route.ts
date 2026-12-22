@@ -1,3 +1,4 @@
+import type { YearlyFortuneReadResult } from "../../../../lib/stones/yearlyFortuneReadService";
 import { parseYearlyReadingContext } from "../../../../lib/yearlyReadingContext";
 import { NextResponse } from "next/server";
 
@@ -36,28 +37,58 @@ export async function GET(request: Request) {
     return errorResponse(400, "조회 연도가 올바르지 않아요.", "INVALID_CONTENT");
   }
 
+  if (context && request.headers.get("accept") === "application/x-ndjson") {
+    let open = true;
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      async start(controller) {
+        function send(event: object) {
+          if (open && !request.signal.aborted) controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
+        }
+        try {
+          const result = await getYearlyFortuneForUser(sessionUser.id, year,
+            { love: context.love, career: context.career }, partial => send({ partial }));
+          const response = publicResponse(result);
+          send({ final: await response.json(), status: response.status });
+        } catch {
+          send({ final: { success: false }, status: 500 });
+        } finally {
+          if (open) controller.close();
+        }
+      },
+      cancel() { open = false; },
+    });
+    return new Response(stream, { headers: {
+      "Content-Type": "application/x-ndjson; charset=utf-8",
+      "Cache-Control": "private, no-store, no-transform", "X-Accel-Buffering": "no",
+    } });
+  }
+
   try {
     const result = context
       ? await getYearlyFortuneForUser(sessionUser.id, year, { love: context.love, career: context.career })
       : await getYearlyFortuneForUser(sessionUser.id, year);
-    if (!result.found) {
-      return errorResponse(401, "로그인이 필요합니다.");
-    }
-    if (!result.profileReady) {
-      return NextResponse.json({ success: true, profileReady: false });
-    }
-
-    return NextResponse.json({
-      success: true,
-      profileReady: true,
-      walletBalance: result.walletBalance,
-      unlocked: result.unlocked,
-      unlockId: result.unlockId,
-      interpretation: result.interpretation,
-      ...(result.unlocked && result.detail ? { detail: result.detail } : {}),
-    });
-  } catch (error) {
-    console.error("신년운세 조회 실패:", error);
+    return publicResponse(result);
+  } catch {
     return errorResponse(500, "신년운세를 불러오지 못했어요.");
   }
+}
+
+function publicResponse(result: YearlyFortuneReadResult) {
+  if (!result.found) {
+    return errorResponse(401, "로그인이 필요합니다.");
+  }
+  if (!result.profileReady) {
+    return NextResponse.json({ success: true, profileReady: false });
+  }
+
+  return NextResponse.json({
+    success: true,
+    profileReady: true,
+    walletBalance: result.walletBalance,
+    unlocked: result.unlocked,
+    unlockId: result.unlockId,
+    interpretation: result.interpretation,
+    ...(result.unlocked && result.detail ? { detail: result.detail } : {}),
+  });
 }

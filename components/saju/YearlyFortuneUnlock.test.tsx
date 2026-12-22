@@ -316,3 +316,31 @@ describe("YearlyFortuneUnlock", () => {
     await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/login"));
   });
 });
+
+it("reveals paid sections before the last response, even across split Korean bytes", async () => {
+  const encoder = new TextEncoder();
+  let controller!: ReadableStreamDefaultController<Uint8Array>;
+  const stream = new ReadableStream<Uint8Array>({start(c){controller=c;}});
+  const http=vi.fn().mockResolvedValueOnce(yearlyStateResponse()).mockResolvedValueOnce(unlockResponse())
+    .mockResolvedValueOnce(new Response(stream,{headers:{"content-type":"application/x-ndjson"}}));
+  vi.stubGlobal("fetch",http);
+  const part={overview:"연간 첫 응답",money:"재물 첫 응답"};
+  try {
+    render(<YearlyFortuneUnlock year={2027} situation={{career:"student",love:"dating"}} />);
+    fireEvent.click(await screen.findByRole("button",{name:/운석/}));
+    await waitFor(()=>expect(http).toHaveBeenCalledTimes(3));
+    const bytes=encoder.encode(JSON.stringify({partial:part})+"\n");
+    controller.enqueue(bytes.slice(0,27));
+    controller.enqueue(bytes.slice(27));
+    expect(await screen.findByText(part.overview)).toBeTruthy();
+    expect(screen.queryByText("월별 운세")).toBeNull();
+    const next={...part,career:"두 번째 응답"};
+    controller.enqueue(encoder.encode(JSON.stringify({partial:next})+"\n"));
+    expect(await screen.findByText(next.career)).toBeTruthy();
+    controller.enqueue(encoder.encode(JSON.stringify({status:200,final:{success:true,profileReady:true,
+      unlocked:true,detail:{...next,months:["달별 응답"]},walletBalance:0,unlockId:"ok",interpretation:null}})+"\n"));
+    controller.close();
+    expect(await screen.findByText("월별 운세")).toBeTruthy();
+    expect(screen.getByText(part.overview)).toBeTruthy();
+  } finally {cleanup();vi.unstubAllGlobals();}
+});

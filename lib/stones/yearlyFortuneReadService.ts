@@ -37,7 +37,8 @@ export type YearlyFortuneReadResult =
 export async function getYearlyFortuneForUser(
   userId: string,
   year: number,
-  situation?: Situation
+  situation?: Situation,
+  publish?: (detail: Partial<Detail>) => void
 ): Promise<YearlyFortuneReadResult> {
   const policy = resolveStoneContentPolicy({ kind: "yearlyFortune", year });
   if (!policy) return { found: true, profileReady: false };
@@ -55,7 +56,7 @@ export async function getYearlyFortuneForUser(
 
   if (stoneState.unlocked && situation && !profile.birthTimeUnknown) {
     try {
-      const detail = await yearlyReader(userId, year, situation, profile).readPaid();
+      const detail = await yearlyReader(userId, year, situation, profile).readPaid(publish);
       return { found: true, profileReady: true, ...stoneState, interpretation: null, detail };
     } catch {
       console.warn("Yearly detail unavailable, using legacy reading");

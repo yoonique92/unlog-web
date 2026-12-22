@@ -22,16 +22,19 @@ const cases = ["1995-09-18", "2002-05-10"].flatMap((birthDate, i) =>
 const preview = {
   title: "올해의 질문을 확인하기 위해 만든 테스트 전용 제목",
   hashtags: ["#점검","#테스트","#형식"],
-  paragraphs: ["미리보기 첫 문단입니다. ".repeat(8).trim(),
-    "둘째 문단을 점검합니다. ".repeat(6)+"어떤 점을 먼저 확인할까요?"],
+  paragraphs: [
+    "배우는 데서 즐거움을 찾는 분이라 올해는 쌓아 둔 지식을 직접 시험해 볼 때 흥미가 커져요. 익숙했던 분야에서 새로운 접근법을 찾는 과정이 자신의 강점을 확인하는 계기가 될 수 있어요.",
+    "속도를 내고 싶은 마음과 주변의 기대가 겹치면 중요한 선택을 서두르기 쉬워요. 시간과 비용이 모두 한정돼 있다면 어떤 목표부터 따져 보는 것이 좋을까요?",
+  ],
 };
 const paid = {
   overview: "질문의 답을 확인합니다.", comparison:"연도 비교", money:"재물",
   career:"진로", love:"연애", relationships:"관계", opportunities:"기회",
-  months:Array.from({length:12},(_,i)=>`${i+1}월 점검`),
+  months:Array.from({length:12},(_,i)=>String(i+1)),
 };
 
 function fixturePart(format: { name: string; schema: { properties: object } }) {
+  if (format.name === "yearly_plan") return {theme:"주제",strength:"강점",burden:"부담"};
   if (format.name === "yearly_preview") return preview;
   return Object.fromEntries(Object.entries(paid).filter(([key]) => key in format.schema.properties));
 }
@@ -100,9 +103,9 @@ describe("yearly AI server", () => {
       }
       expect(http).toHaveBeenCalledTimes(16);
     } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
-  });
+  }, 90000);
 
-  // Opt in only on a throwaway local database with migrations 001–006.
+  // Opt in only on a throwaway local database with migrations 001–007.
   it.skipIf(process.env.UNLOG_TEST_YEARLY_DB !== "1")("persists, isolates and reuses readings after entitlement", async () => {
     if (new URL(process.env.DATABASE_URL!).hostname !== "127.0.0.1") throw Error("Local DB required");
     const sql = getPostgresClient();
@@ -111,6 +114,12 @@ describe("yearly AI server", () => {
     if (live && !process.env.OPENAI_API_KEY) throw Error("Missing key");
     const http = vi.fn(async (_url:unknown, init: RequestInit) => {
       const data = JSON.parse(JSON.parse(String(init.body)).input);
+      if (JSON.parse(String(init.body)).text.format.name === "yearly_plan") {
+        expect(data).not.toHaveProperty("love");
+        expect(data).not.toHaveProperty("career");
+      } else {
+        expect(data.plan.theme).toBe("주제");
+      }
       if (data.preview) {
         expect(data.preview).toEqual(preview);
         expect(data.wolun).toHaveLength(12);
@@ -154,7 +163,8 @@ describe("yearly AI server", () => {
         expect(await sql`select basis from public.yearly_readings where user_id=${id} and love=${situation.love} and basis is not null`).toHaveLength(2);
       }
       if (!live) {
-        expect(http).toHaveBeenCalledTimes(16);
+        expect(http).toHaveBeenCalledTimes(18);
+        expect(await sql`select kind from public.yearly_readings where user_id in ${sql([cases[0].profile.userId,cases[2].profile.userId])} and kind='plan'`).toHaveLength(2);
         vi.stubGlobal("fetch",async()=>new Response("unavailable",{status:503}));
         const id=cases[0].profile.userId;
         const other={love:"engaged",career:"homemaker"} as const;
@@ -165,3 +175,52 @@ describe("yearly AI server", () => {
     } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); await closePostgresClient(); }
   }, 900000);
 });
+
+it("retries only token truncation once and passes the larger budget", async () => {
+  vi.stubEnv("OPENAI_API_KEY", "mock-only");
+  const http = vi.fn(async (_url:unknown, init:RequestInit) => {
+    expect(JSON.parse(String(init.body)).max_output_tokens).toBe(http.mock.calls.length === 1 ? 4600 : 6800);
+    return Response.json({status:"incomplete",incomplete_details:{reason:"max_output_tokens"}});
+  });
+  vi.stubGlobal("fetch",http);
+  try {
+    await expect(generateReading("preview",{})).rejects.toThrow("Incomplete reading");
+    expect(http).toHaveBeenCalledTimes(2);
+  } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
+});
+
+it("revises only the offending stage once and records residual styles without blocking publication", async () => {
+  vi.stubEnv("OPENAI_API_KEY","mock-only");
+  const calls:string[]=[];
+  const warnings=vi.spyOn(console,"warn").mockImplementation(()=>{});
+  const parts:object[]=[];
+  vi.stubGlobal("fetch",async (_url:unknown, init:RequestInit) => {
+    const body=JSON.parse(String(init.body));
+    const stage=body.text.format.name;
+    const data=JSON.parse(body.input);
+    calls.push(stage);
+    if(calls.length===3) expect(data.revision.violations).toContainEqual(expect.stringContaining("명사 기준 4회"));
+    const result=fixturePart(body.text.format);
+    if(stage==="yearly_year")Object.assign(result,{overview:"기준에 기준을 기준과"});
+    if(stage==="yearly_life")Object.assign(result,{career:"기준이 달라요."});
+    return Response.json({object:"response",status:"completed",output:[{type:"message",content:[{type:"output_text",
+      text:JSON.stringify({...result,basis:["근거"]})}]}]});
+  });
+  try {
+    const detail=await generateReading("paid",{},p=>parts.push(p));
+    expect(calls).toEqual(["yearly_year","yearly_life","yearly_life","yearly_calendar"]);
+    expect(parts).toHaveLength(2);
+    expect(parts[0]).not.toHaveProperty("career");
+    expect(JSON.stringify(parts)).not.toContain("basis");
+    expect(detail.result).toMatchObject({career:"기준이 달라요."});
+    expect(warnings).toHaveBeenCalledWith("yearly.style.remaining","life",expect.any(Array));
+  } finally {warnings.mockRestore();vi.unstubAllGlobals();vi.unstubAllEnvs();}
+},40000);
+
+it("checks all four openings and guessed education or job details",async()=>{
+  const { auditReading } = await import("./yearlyVoiceAudit");
+  const results=await auditReading({paragraphs:["원래 교수님", "다만 팀장"]});
+  expect(results).toEqual(["도입 1 원래","도입 2 다만","세부 추측 교수","세부 추측 팀장"]);
+  expect(await auditReading({overview:"올해는 공부",comparison:"지난해가 시작"}))
+    .toEqual(["도입 1 올해는","도입 2 지난해가"]);
+},30000);

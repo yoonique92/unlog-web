@@ -132,3 +132,37 @@ describe("GET /api/saju/yearly", () => {
     }
   });
 });
+
+it("only delivers a locked status on the progressive path until entitlement",async()=>{
+  mocks.getSessionUser.mockResolvedValue({id:userId});
+  mocks.getYearlyFortuneForUser.mockResolvedValue({found:true,profileReady:true,unlocked:false,
+    detail:{overview:"비공개"},interpretation:null,walletBalance:0,unlockId:null});
+  const req=request("year=2027&love=dating&career=employed");
+  req.headers.set("accept","application/x-ndjson");
+  const res=await GET(req);
+  expect(res.headers.get("cache-control")).toContain("no-store");
+  const result=JSON.parse(await res.text());
+  expect(result.final.unlocked).toBe(false);
+  expect(result.final).not.toHaveProperty("detail");
+});
+
+it("streams the first validated section before the final JSON and withholds internals", async () => {
+  mocks.getSessionUser.mockResolvedValue({id:userId});
+  let finish!: () => void;
+  const pause = new Promise<void>(resolve => { finish = resolve; });
+  mocks.getYearlyFortuneForUser.mockImplementationOnce(async (_user, _year, _labels, publish) => {
+    publish({overview:"첫 답"});
+    await pause;
+    return {found:true,profileReady:true,unlocked:true,detail:{overview:"첫 답",months:["월별"]},
+      plan:{theme:"내부 주제"},basis:["내부 근거"],walletBalance:0,unlockId:"id",interpretation:null};
+  });
+  const req=request("year=2027&love=dating&career=employed");
+  req.headers.set("accept","application/x-ndjson");
+  const reader = (await GET(req)).body!.getReader();
+  const decoder = new TextDecoder();
+  expect(JSON.parse(decoder.decode((await reader.read()).value))).toEqual({partial:{overview:"첫 답"}});
+  finish();
+  const final = decoder.decode((await reader.read()).value);
+  expect(final).not.toMatch(/내부|basis|plan/);
+  expect(JSON.parse(final).final.detail.months).toEqual(["월별"]);
+});
