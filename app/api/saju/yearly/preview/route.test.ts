@@ -39,7 +39,8 @@ describe("GET /api/saju/yearly/preview", () => {
     expect(response.status).toBe(200);
     expect(mocks.getYearlyFortunePreviewForUser).toHaveBeenCalledWith(
       userId,
-      year
+      year,
+      { love: "dating", career: "employed" }
     );
     expect(body).toEqual({
       success: true,

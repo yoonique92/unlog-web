@@ -1,4 +1,6 @@
 import "server-only";
+import { yearlyReader } from "./yearlyReadingAI";
+import type { Situation, Detail } from "../yearlyReading";
 
 import { findSajuProfileByUserId } from "../db/repositories/userRepository";
 import { findStoneContentStateForUser } from "../db/repositories/stoneReadRepository";
@@ -24,6 +26,7 @@ export type YearlyFortuneReadResult =
       unlocked: boolean;
       unlockId: string | null;
       interpretation: YearlyInterpretation | null;
+      detail?: Detail;
     };
 
 /**
@@ -33,7 +36,8 @@ export type YearlyFortuneReadResult =
  */
 export async function getYearlyFortuneForUser(
   userId: string,
-  year: number
+  year: number,
+  situation?: Situation
 ): Promise<YearlyFortuneReadResult> {
   const policy = resolveStoneContentPolicy({ kind: "yearlyFortune", year });
   if (!policy) return { found: true, profileReady: false };
@@ -48,6 +52,15 @@ export async function getYearlyFortuneForUser(
 
   if (!stoneState) return { found: false };
   if (!profile) return { found: true, profileReady: false };
+
+  if (stoneState.unlocked && situation && !profile.birthTimeUnknown) {
+    try {
+      const detail = await yearlyReader(userId, year, situation, profile).readPaid();
+      return { found: true, profileReady: true, ...stoneState, interpretation: null, detail };
+    } catch {
+      console.warn("Yearly detail unavailable, using legacy reading");
+    }
+  }
 
   let yearlyInput: Parameters<typeof getYearlyInterpretation>[0];
   try {

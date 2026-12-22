@@ -20,6 +20,11 @@ describe("YearlyFortunePreview", () => {
     navigation.replace.mockReset();
     fetchMock.mockReset();
     fetchMock.mockResolvedValue({
+      ok: true, status: 200,
+      json: async () => ({ success: true, profileReady: true, unlocked: false,
+        walletBalance: 1, unlockId: null, interpretation: null }),
+    });
+    fetchMock.mockResolvedValueOnce({
       ok: true,
       status: 200,
       json: async () => ({
@@ -71,20 +76,12 @@ describe("YearlyFortunePreview", () => {
     expect(screen.queryByText("dating")).toBeNull();
     expect(screen.queryByText("employed")).toBeNull();
     expect(screen.getByText("✦ 나의 만세력")).toBeTruthy();
-    for (const label of [
-      "전체 흐름",
-      "연애운",
-      "금전운",
-      "건강운",
-      "커리어운",
-      "학업운",
-    ]) {
-      expect(screen.getByText(label)).toBeTruthy();
-    }
-    const unlock = screen.getByRole("button", {
-      name: "운석 1개로 전체 운세 보기",
-    });
-    expect(unlock.hasAttribute("disabled")).toBe(true);
+    const unlock = await screen.findByRole("button", { name: "운석 1개 사용해서 보기" });
+    expect(unlock.hasAttribute("disabled")).toBe(false);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/saju/yearly?year=2027&love=dating&career=employed",
+      expect.objectContaining({ cache: "no-store" })
+    );
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/saju/yearly/preview?year=2027&love=dating&career=employed",
       expect.objectContaining({ cache: "no-store" })
@@ -96,7 +93,7 @@ describe("YearlyFortunePreview", () => {
   });
 
   it("redirects an unauthenticated response to login", async () => {
-    fetchMock.mockResolvedValue({
+    fetchMock.mockReset().mockResolvedValue({
       ok: false,
       status: 401,
       json: async () => ({ success: false, error: "로그인이 필요합니다." }),

@@ -36,7 +36,7 @@ it("requires one mood, supports mood-only saving, opens today's history on reope
   fireEvent.click(screen.getByRole("button", { name: "기록 팝업 닫기" }));
   fireEvent.click(screen.getByRole("button", { name: "記録を開く" }));
   expect(screen.getByRole("tab", { name: "지난 기록" }).getAttribute("aria-selected")).toBe("true");
-  fireEvent.click(screen.getByRole("button", { name: "삭제", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: /^삭제$/ }));
   expect(screen.getByText("감정만 기록해둔 상태야")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "삭제하기" }));
   expect(screen.getByText("아직 기록되지 않은 하루야")).toBeTruthy();
@@ -48,7 +48,7 @@ it("edits a prior date without changing its date or duplicating entries", async 
   fireEvent.click(screen.getByRole("tab", { name: "지난 기록" }));
   fireEvent.click(screen.getByRole("button", { name: "가상 예시 불러오기" }));
   fireEvent.click(screen.getByRole("button", { name: /2026년 12월 8일.*기록 있음/ }));
-  fireEvent.click(screen.getByRole("button", { name: "수정", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: /^수정$/ }));
   fireEvent.change(screen.getByRole("textbox", { name: /오늘의 이야기/ }), { target: { value: "한글 테스트\n둘째 줄" } });
   fireEvent.click(screen.getByRole("radio", { name: "평온해" }));
   await save();

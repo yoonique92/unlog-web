@@ -4,6 +4,7 @@ import { Gem } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { sectionNames, type Situation, type Detail } from "../../lib/yearlyReading";
 import YearlyCard from "../YearlyCard";
 import type { YearlyInterpretation } from "../../lib/yearlyInterpretation";
 
@@ -19,6 +20,7 @@ type YearlyFortuneResponse =
       unlocked: boolean;
       unlockId: string | null;
       interpretation: YearlyInterpretation | null;
+      detail?: Detail;
     };
 
 type StoneUnlockResponse = {
@@ -39,9 +41,11 @@ type UnlockPhase = "idle" | "unlocking" | "insufficient" | "error";
 
 export default function YearlyFortuneUnlock({
   year,
+  situation,
   onInitialStatusSettled,
 }: {
   year: number;
+  situation?: Situation;
   onInitialStatusSettled?: () => void;
 }) {
   const router = useRouter();
@@ -51,6 +55,8 @@ export default function YearlyFortuneUnlock({
   const [profileReady, setProfileReady] = useState<boolean | null>(null);
   const [unlocked, setUnlocked] = useState(false);
   const [unlockId, setUnlockId] = useState<string | null>(null);
+  const [detail, setDetail] = useState<Detail>();
+  const query = new URLSearchParams({ year: String(year), ...situation }).toString();
   const [interpretation, setInterpretation] =
     useState<YearlyInterpretation | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
@@ -69,7 +75,7 @@ export default function YearlyFortuneUnlock({
     async function loadYearlyFortune() {
       try {
         const response = await fetch(
-          `/api/saju/yearly?year=${year}`,
+          `/api/saju/yearly?${query}`,
           { cache: "no-store", signal: controller.signal }
         );
         const data = (await response.json()) as
@@ -95,7 +101,9 @@ export default function YearlyFortuneUnlock({
           setStatusPhase("ready");
           return true;
         }
-        if (data.unlocked && !data.interpretation) {
+        if (controller.signal.aborted) return false;
+        setDetail(data.detail);
+        if (data.unlocked && !data.interpretation && !data.detail) {
           throw new Error("신년운세 상세를 불러오지 못했어요. 다시 시도해 주세요.");
         }
 
@@ -122,7 +130,7 @@ export default function YearlyFortuneUnlock({
 
     void loadYearlyFortune();
     return () => controller.abort();
-  }, [handleUnauthorized, statusReloadKey, year]);
+  }, [handleUnauthorized, statusReloadKey, query]);
 
   useEffect(() => {
     if (statusPhase === "loading" || initialStatusReportedRef.current) return;
@@ -259,6 +267,26 @@ export default function YearlyFortuneUnlock({
     );
   }
 
+  if (unlocked && detail) {
+    return (
+      <article data-unlock-id={unlockId ?? undefined} className="mt-6 rounded-[24px] bg-white px-5 py-7 text-[#30286D]">
+        {Object.entries(sectionNames).map(([key, label]) => {
+          const text = detail[key as keyof typeof sectionNames];
+          return text && (
+            <section key={key} className="mb-6">
+              <h3 className="font-bold">{label}</h3>
+              <p className="mt-2 whitespace-pre-line break-keep text-[15px] leading-[1.8]">{text}</p>
+            </section>
+          );
+        })}
+        {detail.months.some(Boolean) && <h3 className="font-bold">월별 운세</h3>}
+        {detail.months.map((text, i) => text && (
+          <p key={i} className="mt-3 break-keep text-[15px] leading-[1.8]"><strong>{i+1}월</strong> {text}</p>
+        ))}
+      </article>
+    );
+  }
+
   if (unlocked && interpretation) {
     return (
       <div data-unlock-id={unlockId ?? undefined}>
@@ -275,6 +303,8 @@ export default function YearlyFortuneUnlock({
         <Gem size={24} strokeWidth={1.8} className="text-[#6656C9]" />
       </div>
       <p className="mt-4 break-keep text-[12px] font-medium leading-5 text-[#8C8598]">
+        {situation && "종합운 · 지난해와의 차이 · 재물 · 직업과 학업 · 연애와 결혼 · 인간관계 · 기회와 주의사항 · 월별 운세"}
+        {situation && <br />}
         운석 1개로 {year}년 신년운세 전체를 확인할 수 있어요.
       </p>
 

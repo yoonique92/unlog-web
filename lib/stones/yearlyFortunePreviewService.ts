@@ -1,4 +1,6 @@
 import "server-only";
+import { yearlyReader } from "./yearlyReadingAI";
+import type { Situation, Preview } from "../yearlyReading";
 
 import { findSajuProfileByUserId } from "../db/repositories/userRepository";
 import { getSaju } from "../saju";
@@ -6,14 +8,24 @@ import { getYearlyInterpretation } from "../yearlyInterpretation";
 
 export type YearlyFortunePreviewResult =
   | { profileReady: false }
-  | { profileReady: true; preview: { year: number; text: string } };
+  | { profileReady: true; preview: { year: number; text: string; ai?: Preview } };
 
 export async function getYearlyFortunePreviewForUser(
   userId: string,
-  year: number
+  year: number,
+  situation?: Situation
 ): Promise<YearlyFortunePreviewResult> {
   const profile = await findSajuProfileByUserId(userId);
   if (!profile) return { profileReady: false };
+
+  if (situation && !profile.birthTimeUnknown) {
+    try {
+      const ai = await yearlyReader(userId, year, situation, profile).readPreview();
+      return { profileReady: true, preview: { year, text: ai.paragraphs.join("\n\n"), ai } };
+    } catch {
+      console.warn("Yearly preview unavailable, using legacy reading");
+    }
+  }
 
   try {
     const saju = getSaju(

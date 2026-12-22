@@ -1,3 +1,4 @@
+import { parseYearlyReadingContext } from "../../../../lib/yearlyReadingContext";
 import { NextResponse } from "next/server";
 
 import { getSessionUser } from "../../../../lib/auth/session";
@@ -27,13 +28,18 @@ export async function GET(request: Request) {
     return errorResponse(401, "로그인이 필요합니다.");
   }
 
-  const year = parseYear(new URL(request.url).searchParams);
+  const params = new URL(request.url).searchParams;
+  const current = new Date().getFullYear();
+  const context = parseYearlyReadingContext(params, current - 30, current + 30);
+  const year = context?.year ?? parseYear(params);
   if (year === null) {
     return errorResponse(400, "조회 연도가 올바르지 않아요.", "INVALID_CONTENT");
   }
 
   try {
-    const result = await getYearlyFortuneForUser(sessionUser.id, year);
+    const result = context
+      ? await getYearlyFortuneForUser(sessionUser.id, year, { love: context.love, career: context.career })
+      : await getYearlyFortuneForUser(sessionUser.id, year);
     if (!result.found) {
       return errorResponse(401, "로그인이 필요합니다.");
     }
@@ -48,6 +54,7 @@ export async function GET(request: Request) {
       unlocked: result.unlocked,
       unlockId: result.unlockId,
       interpretation: result.interpretation,
+      ...(result.unlocked && result.detail ? { detail: result.detail } : {}),
     });
   } catch (error) {
     console.error("신년운세 조회 실패:", error);

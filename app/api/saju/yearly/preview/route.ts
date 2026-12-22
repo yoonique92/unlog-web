@@ -28,7 +28,8 @@ export async function GET(request: Request) {
   try {
     const result = await getYearlyFortunePreviewForUser(
       sessionUser.id,
-      context.year
+      context.year,
+      { love: context.love, career: context.career }
     );
     if (!result.profileReady) {
       return NextResponse.json({ success: true, profileReady: false });

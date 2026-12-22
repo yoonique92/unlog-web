@@ -123,4 +123,12 @@ describe("GET /api/saju/yearly", () => {
 
     expect((await GET(request())).status).toBe(401);
   });
+
+  it("passes the validated context and rejects missing or duplicated fields", async () => {
+    expect((await GET(request(`year=${year}&love=dating&career=employed`))).status).toBe(200);
+    expect(mocks.getYearlyFortuneForUser).toHaveBeenCalledWith(userId,year,{love:"dating",career:"employed"});
+    for (const query of ["love=dating","career=student&love=bad","love=dating&love=married&career=student"]) {
+      expect((await GET(request(`year=${year}&${query}`))).status).toBe(400);
+    }
+  });
 });

@@ -104,11 +104,13 @@ export function getSaju(
   calendar: "solar" | "lunar",
   gender: "female" | "male",
   birthTimeUnknown = false,
+  targetYear?: number,
 ) {
   const policyResult = calculateSajuWithBoundaryPolicies({
     birthDate,
     birthHour: Number(hour),
     birthMinute: Number(minute),
+    ...(targetYear === undefined ? {} : { targetYear }),
     calendar,
     gender,
     birthTimeUnknown,
