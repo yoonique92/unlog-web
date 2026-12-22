@@ -1,0 +1,45 @@
+name: UNLOG one-time yearly sample check
+on:
+  push:
+    branches: [test/2026-12-22-yearly-eight-861962c]
+permissions:
+  contents: read
+jobs:
+  yearly:
+    if: github.run_attempt == 1 && github.repository == 'yoonique92/unlog-web' && github.event.before == '861962ca7b93a162678937bbd73d280210693515'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare approved main and run offline checks
+        run: |
+          test "$(git rev-parse HEAD^)" = '861962ca7b93a162678937bbd73d280210693515' || git fetch --no-tags --depth=1 origin 861962ca7b93a162678937bbd73d280210693515
+          git diff --exit-code 861962ca7b93a162678937bbd73d280210693515 HEAD -- lib package.json package-lock.json vitest.config.mts
+          npm ci --ignore-scripts --no-audit --no-fund
+          node_modules/.bin/vitest run lib/stones/yearlyReadingAI.test.ts
+      - name: Four synthetic pairs, no retries
+        env:
+          OPENAI_API_KEY: ${{ secrets.UNLOG_PILOT_OPENAI_API_KEY || secrets.OPENAI_API_KEY }}
+        run: |
+          test -n "$OPENAI_API_KEY" || { echo 'Missing API key'; exit 1; }
+          node_modules/.bin/vitest run dec22.test.ts --reporter=verbose
+      - name: Protect sample output
+        if: always()
+        run: |
+          if test -s dec22.json; then
+            openssl cms -encrypt -binary -aes-256-cbc -in dec22.json -outform DER -out samples.cms dec22.crt
+            sha256sum samples.cms
+            rm dec22.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: yearly-samples
+          path: samples.cms
+          retention-days: 2
