@@ -31,6 +31,11 @@ const paid = {
   months:Array.from({length:12},(_,i)=>`${i+1}월 점검`),
 };
 
+function fixturePart(format: { name: string; schema: { properties: object } }) {
+  if (format.name === "yearly_preview") return preview;
+  return Object.fromEntries(Object.entries(paid).filter(([key]) => key in format.schema.properties));
+}
+
 describe("yearly AI server", () => {
   it("keeps distinct day masters, prior year and solar-term month order independent of labels", () => {
     const inputs = cases.map(({profile, situation}) => {
@@ -73,7 +78,15 @@ describe("yearly AI server", () => {
       expect(body.reasoning.effort).toBe("medium");
       expect(body.store).toBe(false);
       const data = JSON.parse(body.input);
-      const result = data.preview ? paid : preview;
+      const result = fixturePart(body.text.format);
+      if (data.preview) {
+        const stage = body.text.format.name;
+        expect(data.previous.result).toEqual(stage === "yearly_year" ? {} :
+          stage === "yearly_life" ? {overview:paid.overview,comparison:paid.comparison,money:paid.money} :
+          {...paid,months:undefined});
+        expect(data.previous.basis.length).toBe(["yearly_year","yearly_life","yearly_calendar"].indexOf(stage));
+        expect(init.signal).toBeDefined();
+      }
       return new Response(JSON.stringify({object:"response",status:"completed",output:[{type:"message",
         content:[{type:"output_text",text:JSON.stringify({...result,basis:["검증 근거"]})}]}]}),
         {headers:{"content-type":"application/json"}});
@@ -85,7 +98,7 @@ describe("yearly AI server", () => {
         expect((await generateReading("preview",input)).result).toEqual(preview);
         expect((await generateReading("paid",{...input,...paidPeriods(),preview})).result).toEqual(paid);
       }
-      expect(http).toHaveBeenCalledTimes(8);
+      expect(http).toHaveBeenCalledTimes(16);
     } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
   });
 
@@ -104,7 +117,7 @@ describe("yearly AI server", () => {
         expect(data.previousSeyun.year).toBe(2026);
       }
       return Response.json({object:"response",status:"completed",output:[{type:"message",content:[{type:"output_text",
-        text:JSON.stringify({...(data.preview ? paid : preview),basis:["내부 근거"]})}]}]});
+        text:JSON.stringify({...fixturePart(JSON.parse(String(init.body)).text.format),basis:["내부 근거"]})}]}]});
     });
     if (!live) {
       vi.stubEnv("OPENAI_API_KEY","mock-only");
@@ -141,7 +154,7 @@ describe("yearly AI server", () => {
         expect(await sql`select basis from public.yearly_readings where user_id=${id} and love=${situation.love} and basis is not null`).toHaveLength(2);
       }
       if (!live) {
-        expect(http).toHaveBeenCalledTimes(8);
+        expect(http).toHaveBeenCalledTimes(16);
         vi.stubGlobal("fetch",async()=>new Response("unavailable",{status:503}));
         const id=cases[0].profile.userId;
         const other={love:"engaged",career:"homemaker"} as const;

@@ -23,16 +23,18 @@ export async function savedReading<T>(
   if (cached?.result) return parse(cached.result);
   if (!process.env.OPENAI_API_KEY) throw Error("Missing generation configuration");
   const id = randomUUID();
+  // Paid may include a cold preview (90s) followed by three sequential 60s calls.
+  const leaseSeconds = kind === "paid" ? 300 : 120;
   const reserved = await sql`
     INSERT INTO public.yearly_readings AS r
       (user_id, year, love, career, profile_key, kind, lease_id, lease_until)
-    VALUES (${userId},${year},${love},${career},${profileKey},${kind},${id},now()+interval '120 seconds')
+    VALUES (${userId},${year},${love},${career},${profileKey},${kind},${id},now()+make_interval(secs => ${leaseSeconds}::int))
     ON CONFLICT (user_id,year,love,career,profile_key,kind) DO UPDATE
     SET lease_id=excluded.lease_id, lease_until=excluded.lease_until
     WHERE r.result IS NULL AND r.lease_until <= now()
     RETURNING lease_id`;
   if (!reserved.length) {
-    for (let n = 0; n < 90; n++) {
+    for (let n = 0; n < leaseSeconds - 30; n++) {
       const row = await lookup();
       if (row?.result) return parse(row.result);
       if (!row?.lease_id) break;

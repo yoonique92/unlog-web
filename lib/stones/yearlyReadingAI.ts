@@ -3,7 +3,7 @@ import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
 import { savedReading } from "../db/repositories/yearlyReadingRepository";
-import { previewInstructions, paidInstructions } from "../prompts/yearlyReading";
+import { previewInstructions, paidInstructions, paidStages } from "../prompts/yearlyReading";
 import { readingSource } from "./yearlyReadingInput";
 import type { Situation } from "../yearlyReading";
 
@@ -20,7 +20,9 @@ const paid = z.strictObject({
 const basis = z.array(z.string()).min(1);
 const formats = {
   preview: zodTextFormat(preview.extend({ basis }), "yearly_preview"),
-  paid: zodTextFormat(paid.extend({ basis }), "yearly_paid"),
+  year: zodTextFormat(paid.pick({ overview: true, comparison: true, money: true }).extend({ basis }), "yearly_year"),
+  life: zodTextFormat(paid.pick({ career: true, love: true, relationships: true, opportunities: true }).extend({ basis }), "yearly_life"),
+  calendar: zodTextFormat(paid.pick({ months: true }).extend({ basis }), "yearly_calendar"),
 };
 
 const examples = previewInstructions.split("### ① 입력")[1];
@@ -73,21 +75,40 @@ function parsePaid(value: unknown) {
   return result;
 }
 
-export async function generateReading(kind: keyof typeof formats, data: object) {
-  const client = new OpenAI({ timeout: 90000, maxRetries: 0 });
+async function requestPart(client: OpenAI, kind: keyof typeof formats, data: object) {
+  const free = kind === "preview";
   const response = await client.responses.create({
     model: process.env.OPENAI_YEARLY_MODEL || "gpt-5.4",
     reasoning: { effort: "medium" }, store: false,
-    instructions: kind === "preview" ? previewInstructions : paidInstructions,
+    instructions: free ? previewInstructions : [
+      paidInstructions, paidStages[kind], "basis는 이 부분의 핵심 근거와 제약만 항목마다 한 줄로 압축한다.",
+    ].join("\n"),
     input: JSON.stringify(data),
     text: { format: formats[kind] },
-    max_output_tokens: kind === "preview" ? 4000 : 10000,
-  });
+    max_output_tokens: free ? 4000 : 3200,
+  }, free ? {} : { timeout: 59000, signal: AbortSignal.timeout(59500) });
   if (response.status !== "completed") throw Error("Incomplete reading");
-  const { basis: evidence, ...result } = JSON.parse(response.output_text);
+  const { basis: evidence, ...result } = formats[kind].$parseRaw(response.output_text);
   const checked = basis.parse(evidence);
   if (checked.some(s => !s.trim())) throw Error("Empty basis");
   return { result, basis: checked };
+}
+
+export async function generateReading(kind: "paid" | "preview", data: object) {
+  const client = new OpenAI({ timeout: 90000, maxRetries: 0 });
+  if (kind === "preview") return requestPart(client, kind, data);
+
+  const result: Record<string, unknown> = {};
+  const evidence: string[] = [];
+  for (const stage of ["year", "life", "calendar"] as const) {
+    const part = await requestPart(client, stage, {
+      ...data, previous: { result, basis: evidence },
+    });
+    validateVoice(Object.values(part.result).flat());
+    Object.assign(result, part.result);
+    evidence.push(...part.basis);
+  }
+  return { result: parsePaid(result), basis: evidence };
 }
 
 export function yearlyReader(userId: string, year: number, situation: Situation,
