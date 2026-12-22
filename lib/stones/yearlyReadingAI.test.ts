@@ -224,3 +224,15 @@ it("checks all four openings and guessed education or job details",async()=>{
   expect(await auditReading({overview:"올해는 공부",comparison:"지난해가 시작"}))
     .toEqual(["도입 1 올해는","도입 2 지난해가"]);
 },30000);
+
+it("keeps simultaneous noun counts isolated by reading", async () => {
+  const { auditReading } = await import("./yearlyVoiceAudit");
+  const [a,b,c] = await Promise.all([
+    auditReading({money:"마음이 마음을 마음과 마음에"}),
+    auditReading({money:"마음은 마음과 마음을"}),
+    auditReading({months:["기준을"]},{overview:"기준이 기준과 기준은"}),
+  ]);
+  expect(a).toEqual(["명사 마음 4회 (앞부분 0회)"]);
+  expect(b).toEqual([]);
+  expect(c).toEqual(["명사 기준 4회 (앞부분 3회)"]);
+}, 20000);
