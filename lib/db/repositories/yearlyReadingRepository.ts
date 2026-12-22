@@ -8,12 +8,14 @@ type Row = { result: unknown; lease_id: string | null };
 
 // Reserve a generation across server instances without holding a connection during inference.
 export async function savedReading<T>(
-  key: Key, kind: "preview" | "paid",
+  key: Key, kind: "preview" | "paid" | "plan",
   parse: (value: unknown) => T,
   generate: () => Promise<{ result: T; basis: string[] }>,
 ) {
   const sql = getPostgresClient();
-  const { userId, year, love, career, profileKey } = key;
+  const { userId, year, profileKey } = key;
+  const love = kind === "plan" ? "" : key.love;
+  const career = kind === "plan" ? "" : key.career;
   const where = sql`user_id=${userId} AND year=${year} AND love=${love}
     AND career=${career} AND profile_key=${profileKey} AND kind=${kind}`;
   const lookup = async () => (await sql<Row[]>`
@@ -23,8 +25,8 @@ export async function savedReading<T>(
   if (cached?.result) return parse(cached.result);
   if (!process.env.OPENAI_API_KEY) throw Error("Missing generation configuration");
   const id = randomUUID();
-  // Paid may include a cold preview (90s) followed by three sequential 60s calls.
-  const leaseSeconds = kind === "paid" ? 300 : 120;
+  // Independent leases: up to one length retry and one revision per stage.
+  const leaseSeconds = { plan: 210, preview: 330, paid: 660 }[kind];
   const reserved = await sql`
     INSERT INTO public.yearly_readings AS r
       (user_id, year, love, career, profile_key, kind, lease_id, lease_until)

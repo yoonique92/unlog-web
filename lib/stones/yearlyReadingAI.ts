@@ -3,9 +3,10 @@ import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
 import { savedReading } from "../db/repositories/yearlyReadingRepository";
-import { previewInstructions, paidInstructions, paidStages } from "../prompts/yearlyReading";
+import { auditReading } from "./yearlyVoiceAudit";
+import { planInstructions, previewInstructions, paidInstructions, paidStages } from "../prompts/yearlyReading";
 import { readingSource } from "./yearlyReadingInput";
-import type { Situation } from "../yearlyReading";
+import type { Detail, Situation } from "../yearlyReading";
 
 const preview = z.strictObject({
   title: z.string(), hashtags: z.array(z.string()).length(3),
@@ -18,7 +19,11 @@ const paid = z.strictObject({
   opportunities: optionalSection, months: z.array(optionalSection).length(12),
 });
 const basis = z.array(z.string()).min(1);
+const plan = z.strictObject({
+  theme: z.string().min(1), strength: z.string().min(1), burden: z.string().min(1), basis,
+});
 const formats = {
+  plan: zodTextFormat(plan, "yearly_plan"),
   preview: zodTextFormat(preview.extend({ basis }), "yearly_preview"),
   year: zodTextFormat(paid.pick({ overview: true, comparison: true, money: true }).extend({ basis }), "yearly_year"),
   life: zodTextFormat(paid.pick({ career: true, love: true, relationships: true, opportunities: true }).extend({ basis }), "yearly_life"),
@@ -75,38 +80,64 @@ function parsePaid(value: unknown) {
   return result;
 }
 
-async function requestPart(client: OpenAI, kind: keyof typeof formats, data: object) {
-  const free = kind === "preview";
-  const response = await client.responses.create({
-    model: process.env.OPENAI_YEARLY_MODEL || "gpt-5.4",
-    reasoning: { effort: "medium" }, store: false,
-    instructions: free ? previewInstructions : [
-      paidInstructions, paidStages[kind], "basis는 이 부분의 핵심 근거와 제약만 항목마다 한 줄로 압축한다.",
-    ].join("\n"),
-    input: JSON.stringify(data),
-    text: { format: formats[kind] },
-    max_output_tokens: free ? 4000 : 3200,
-  }, free ? {} : { timeout: 59000, signal: AbortSignal.timeout(59500) });
-  if (response.status !== "completed") throw Error("Incomplete reading");
-  const { basis: evidence, ...result } = formats[kind].$parseRaw(response.output_text);
-  const checked = basis.parse(evidence);
-  if (checked.some(s => !s.trim())) throw Error("Empty basis");
-  return { result, basis: checked };
+type Stage = keyof typeof formats;
+type Progress = (detail: Partial<Detail>) => void;
+const clientForReading = () => new OpenAI({ timeout: 90000, maxRetries: 0 });
+
+async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Record<string, unknown> = {}) {
+  const instructions = kind === "plan" ? planInstructions : kind === "preview" ? previewInstructions :
+    [paidInstructions, paidStages[kind], "basis는 이 부분의 핵심 근거와 제약만 항목마다 한 줄로 압축한다."].join("\n");
+  const timeout = kind === "preview" || kind === "plan" ? 90000 : 59000;
+  let limit = kind === "preview" ? 4600 : 3700;
+  let expanded = false;
+  let revision: { draft: object; violations: string[] } | undefined;
+  for (;;) {
+    const response = await client.responses.create({
+      model: process.env.OPENAI_YEARLY_MODEL || "gpt-5.4",
+      reasoning: { effort: "medium" }, store: false, instructions,
+      input: JSON.stringify({ ...data, revision }),
+      text: { format: formats[kind] }, max_output_tokens: limit,
+    }, { timeout, signal: AbortSignal.timeout(timeout + 500) });
+    if (response.status === "incomplete" && response.incomplete_details?.reason === "max_output_tokens" && !expanded) {
+      limit += 2200;
+      expanded = true;
+      continue;
+    }
+    if (response.status !== "completed") throw Error("Incomplete reading");
+    const { basis: evidence, ...result } = formats[kind].$parseRaw(response.output_text);
+    if (evidence.some(s => !s.trim())) throw Error("Empty basis");
+    if (kind === "plan") return { result, basis: evidence };
+
+    const violations = await auditReading(result, prior);
+    // Existing format and safety constraints still apply after a style revision.
+    try {
+      if (kind === "preview") parsePreview(result);
+      else validateVoice(Object.values(result).flat());
+    } catch (error) {
+      if (revision) throw error;
+      violations.push("형식 또는 말투 오류. 분량, 문단, 마지막 질문, 금지 표현과 예시 복사를 확인하세요.");
+    }
+    if (violations.length && !revision) {
+      revision = { draft: result, violations };
+      continue;
+    }
+    if (violations.length) console.warn("yearly.style.remaining", kind, violations);
+    return { result, basis: evidence };
+  }
 }
 
-export async function generateReading(kind: "paid" | "preview", data: object) {
-  const client = new OpenAI({ timeout: 90000, maxRetries: 0 });
+export async function generateReading(kind: "paid" | "preview", data: object, publish?: Progress) {
+  const client = clientForReading();
   if (kind === "preview") return requestPart(client, kind, data);
-
   const result: Record<string, unknown> = {};
   const evidence: string[] = [];
   for (const stage of ["year", "life", "calendar"] as const) {
     const part = await requestPart(client, stage, {
       ...data, previous: { result, basis: evidence },
-    });
-    validateVoice(Object.values(part.result).flat());
+    }, result);
     Object.assign(result, part.result);
     evidence.push(...part.basis);
+    if (stage !== "calendar") publish?.({ ...result });
   }
   return { result: parsePaid(result), basis: evidence };
 }
@@ -114,19 +145,29 @@ export async function generateReading(kind: "paid" | "preview", data: object) {
 export function yearlyReader(userId: string, year: number, situation: Situation,
   profile: Parameters<typeof readingSource>[0]) {
   const { input, paidPeriods, profileKey } = readingSource(profile, year, situation);
-  const key = { userId, year, ...situation, profileKey };
-  const readPreview = () => savedReading(key, "preview", parsePreview, async () => {
-    const generated = await generateReading("preview", input);
-    return { result: parsePreview(generated.result), basis: generated.basis };
+  const { love, career, ...chart } = input;
+  const key = { userId, year, ...situation, profileKey: "v2:" + profileKey };
+  const readPlan = () => savedReading(key, "plan", value => plan.parse(value), async () => {
+    const part = await requestPart(clientForReading(), "plan", chart);
+    return { result: plan.parse({ ...part.result, basis: part.basis }), basis: part.basis };
   });
+  const readPreview = async () => {
+    const fixed = await readPlan();
+    return savedReading(key, "preview", parsePreview, async () => {
+      const part = await generateReading("preview", { year, plan: fixed, love, career });
+      return { result: parsePreview(part.result), basis: part.basis };
+    });
+  };
   return {
     readPreview,
-    readPaid: () => savedReading(key, "paid", parsePaid, async () => {
+    readPaid: async (publish?: Progress) => {
       const storedPreview = await readPreview();
-      const generated = await generateReading("paid", {
-        ...input, ...paidPeriods(), preview: storedPreview,
+      return savedReading(key, "paid", parsePaid, async () => {
+        const part = await generateReading("paid", {
+          year, plan: await readPlan(), love, career, dayMaster: input.dayMaster, seyun: input.seyun, ...paidPeriods(), preview: storedPreview,
+        }, publish);
+        return { result: parsePaid(part.result), basis: part.basis };
       });
-      return { result: parsePaid(generated.result), basis: generated.basis };
-    }),
+    },
   };
 }
