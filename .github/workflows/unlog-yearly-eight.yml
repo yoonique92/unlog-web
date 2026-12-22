@@ -1,0 +1,52 @@
+name: UNLOG one-time yearly sample check
+on:
+  push:
+    branches: [test/2026-12-22-yearly-two-stage-live]
+permissions:
+  contents: read
+jobs:
+  yearly:
+    if: github.run_attempt == 1 && github.repository == 'yoonique92/unlog-web' && github.event.before == 'b9dbe592e98751a46a065e13fa6f8c59589f6b74'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare review branch and run offline checks
+        run: |
+          test "$(git rev-parse HEAD^)" = 'b9dbe592e98751a46a065e13fa6f8c59589f6b74' || git fetch --no-tags --depth=1 origin b9dbe592e98751a46a065e13fa6f8c59589f6b74
+          git diff --exit-code b9dbe592e98751a46a065e13fa6f8c59589f6b74 HEAD -- lib package.json package-lock.json vitest.config.mts
+          npm ci --ignore-scripts --no-audit --no-fund
+          pip install -q -r requirements-yearly.txt
+          sudo systemctl start postgresql
+          DBPASS=$(openssl rand -hex 24)
+          echo "::add-mask::$DBPASS"
+          sudo -u postgres psql -c "alter user postgres password '$DBPASS'"
+          export DATABASE_URL="postgresql://postgres:$DBPASS@127.0.0.1:5432/postgres"
+          for f in db/migrations/00[1-7]*.sql; do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"; done
+          echo "DATABASE_URL=$DATABASE_URL" >> "$GITHUB_ENV"
+      - name: Four pairs with bounded failed stage retries
+        env:
+          OPENAI_API_KEY: ${{ secrets.UNLOG_PILOT_OPENAI_API_KEY || secrets.OPENAI_API_KEY }}
+        run: |
+          test -n "$OPENAI_API_KEY" || { echo 'Missing API key'; exit 1; }
+          node_modules/.bin/vitest run dec22.test.ts --reporter=verbose
+      - name: Protect sample output
+        if: always()
+        run: |
+          if test -s dec22.json; then
+            openssl cms -encrypt -binary -aes-256-cbc -in dec22.json -outform DER -out samples.cms dec22.crt
+            sha256sum samples.cms
+            rm dec22.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: yearly-samples
+          path: samples.cms
+          retention-days: 2
