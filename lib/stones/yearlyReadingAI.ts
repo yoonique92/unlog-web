@@ -4,7 +4,7 @@ import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
 import { savedReading } from "../db/repositories/yearlyReadingRepository";
 import { auditReading } from "./yearlyVoiceAudit";
-import { planInstructions, previewInstructions, paidInstructions, paidStages } from "../prompts/yearlyReading";
+import { approvedExamples, planInstructions, previewInstructions, paidInstructions, paidStages } from "../prompts/yearlyReading";
 import { readingSource } from "./yearlyReadingInput";
 import type { Detail, Situation } from "../yearlyReading";
 
@@ -13,9 +13,11 @@ const preview = z.strictObject({
   paragraphs: z.array(z.string()).length(2),
 });
 const optionalSection = z.string().nullable();
+const field = z.string().trim().min(1).regex(/^[^\r\n*]+$/);
+const topic = z.strictObject({ heading:field, change:field, action:field, reason:field, takeaway:field });
 const paid = z.strictObject({
-  overview: z.string(), comparison: optionalSection, money: optionalSection,
-  career: optionalSection, love: optionalSection, relationships: optionalSection,
+  overview: z.string(), comparison: optionalSection, health: z.string(), money: z.string(),
+  career: z.string(), love: z.string(), relationships: z.string(),
   opportunities: optionalSection, months: z.array(optionalSection).length(12),
 });
 const basis = z.array(z.string()).min(1);
@@ -25,18 +27,16 @@ const plan = z.strictObject({
 const formats = {
   plan: zodTextFormat(plan, "yearly_plan"),
   preview: zodTextFormat(preview.extend({ basis }), "yearly_preview"),
-  year: zodTextFormat(paid.pick({ overview: true, comparison: true, money: true }).extend({ basis }), "yearly_year"),
-  life: zodTextFormat(paid.pick({ career: true, love: true, relationships: true, opportunities: true }).extend({ basis }), "yearly_life"),
-  calendar: zodTextFormat(paid.pick({ months: true }).extend({ basis }), "yearly_calendar"),
+  year: zodTextFormat(z.strictObject({ overview:field, comparison:field, money:topic, health:topic, basis }), "yearly_year"),
+  life: zodTextFormat(z.strictObject({ career:topic, love:topic, relationships:topic, opportunities:field, basis }), "yearly_life"),
+  calendar: zodTextFormat(z.strictObject({months:z.array(field).length(12),basis}), "yearly_calendar"),
 };
 
-const examples = previewInstructions.split("### ① 입력")[1];
-const sampleLines = examples.split(/### [①②③] 출력/).slice(1)
-  .map(part => part.split(/### [②③] 입력/)[0]).join("\n").replace(/[*\x60]/g, "").split("\n")
-  .filter(s => s.startsWith("#### ") || /^[가-힣0-9]/.test(s) && !s.includes("·"))
-  .flatMap(s => s.replace(/^#### /, "").split(/(?<=[.!?])\s+/));
+const sampleLines = approvedExamples.replace(/[*\x60]/g,"").split("\n")
+  .filter(s=>s.startsWith("#### ") || /^[가-힣0-9]/.test(s))
+  .flatMap(s=>s.replace(/^#### /,"").split(/(?<=[.!?])\s+/));
 export function copiedExamples(text: string) {
-  return sampleLines.filter(s => s.length >= 12 && text.includes(s));
+  return sampleLines.filter(s => s.length >= 12 && text.replaceAll("**","").includes(s));
 }
 
 // Report shorter matching phrases separately, including common wording for human review.
@@ -57,7 +57,7 @@ export function matchingPhrases(text: string) {
 function validateVoice(lines: (string | null)[]) {
   for (const line of lines) {
     if (line === null) continue;
-    if (!line.trim() || /[\p{Script=Han}]|관인상생|축미충|식신생재|지장간|사주예요|있답니다|있겠어요|할 여지가 보여요|흐름이 연결돼요|감당할 범위가 따릅니다|결과를 단정하기 어려워요|대운|세운이|월운|일간이|식신제살|편관|정관이|원국|신강|신약|십성|\*\*/u.test(line)
+    if (!line.trim() || /[吉平凶]|사주예요|있답니다|있겠어요|할 여지가 보여요|흐름이 연결돼요|감당할 범위가 따릅니다|결과를 단정하기 어려워요/u.test(line)
       || copiedExamples(line).length) throw Error("Reading voice validation");
   }
 }
@@ -108,11 +108,18 @@ async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Rec
     if (evidence.some(s => !s.trim())) throw Error("Empty basis");
     if (kind === "plan") return { result, basis: evidence };
 
-    const violations = await auditReading(result, prior);
+    const visible = Object.fromEntries(Object.entries(result).map(([key,v]) => {
+      if (v && typeof v === "object" && !Array.isArray(v)) {
+        const t = topic.parse(v);
+        return [key, [t.heading, t.change+" **"+t.action+"**", t.reason+" **"+t.takeaway+"**"].join("\n\n")];
+      }
+      return [key,v];
+    })) as Record<string,string|string[]>;
+    const violations = await auditReading(visible, prior);
     // Existing format and safety constraints still apply after a style revision.
     try {
       if (kind === "preview") parsePreview(result);
-      else validateVoice(Object.values(result).flat());
+      else validateVoice(Object.values(visible).flat());
     } catch (error) {
       if (revision) throw error;
       violations.push("형식 또는 말투 오류. 분량, 문단, 마지막 질문, 금지 표현과 예시 복사를 확인하세요.");
@@ -122,7 +129,7 @@ async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Rec
       continue;
     }
     if (violations.length) console.warn("yearly.style.remaining", kind, violations);
-    return { result, basis: evidence };
+    return { result:visible, basis: evidence };
   }
 }
 
@@ -146,7 +153,13 @@ export function yearlyReader(userId: string, year: number, situation: Situation,
   profile: Parameters<typeof readingSource>[0]) {
   const { input, paidPeriods, profileKey } = readingSource(profile, year, situation);
   const { love, career, ...chart } = input;
-  const key = { userId, year, ...situation, profileKey: "v2:" + profileKey };
+  const greeting = (profile.name?.trim() || "").replace(/[{}*\r\n]/g,"");
+  function personalize(text:string) {
+    return text.replace(/\{\{name\}\}\s*님[,，]?\s*/g,()=>greeting ? greeting+" 님, " : "");
+  }
+  const forDisplay = (detail:Partial<Detail>) => detail.overview
+    ? {...detail,overview:personalize(detail.overview)} : detail;
+  const key = { userId, year, ...situation, profileKey: "v3:" + profileKey };
   const readPlan = () => savedReading(key, "plan", value => plan.parse(value), async () => {
     const part = await requestPart(clientForReading(), "plan", chart);
     return { result: plan.parse({ ...part.result, basis: part.basis }), basis: part.basis };
@@ -154,20 +167,24 @@ export function yearlyReader(userId: string, year: number, situation: Situation,
   const readPreview = async () => {
     const fixed = await readPlan();
     return savedReading(key, "preview", parsePreview, async () => {
-      const part = await generateReading("preview", { year, plan: fixed, love, career });
+      const part = await generateReading("preview", { ...input, plan: fixed });
       return { result: parsePreview(part.result), basis: part.basis };
     });
   };
   return {
-    readPreview,
+    readPreview: async () => {
+      const p = await readPreview();
+      return {...p, paragraphs:p.paragraphs.map(personalize)};
+    },
     readPaid: async (publish?: Progress) => {
       const storedPreview = await readPreview();
-      return savedReading(key, "paid", parsePaid, async () => {
+      const stored = await savedReading(key, "paid", parsePaid, async () => {
         const part = await generateReading("paid", {
-          year, plan: await readPlan(), love, career, dayMaster: input.dayMaster, seyun: input.seyun, ...paidPeriods(), preview: storedPreview,
-        }, publish);
+          ...input, plan: await readPlan(), ...paidPeriods(), preview: storedPreview,
+        }, part=>publish?.(forDisplay(part)));
         return { result: parsePaid(part.result), basis: part.basis };
       });
+      return {...stored,overview:personalize(stored.overview ?? "")};
     },
   };
 }

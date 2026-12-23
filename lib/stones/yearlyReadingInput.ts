@@ -1,4 +1,5 @@
 import "server-only";
+import { links } from "./yearlyGrades";
 import { createHash } from "node:crypto";
 import { getSaju } from "../saju";
 import type { findSajuProfileByUserId } from "../db/repositories/userRepository";
@@ -15,7 +16,14 @@ export function readingSource(profile: Profile, year: number, situation: Situati
   const n = saju.normalizedSaju;
   const seyun = n.seyun.find(p => p.year === year);
   if (!seyun || profile.birthTimeUnknown) throw Error("Insufficient chart");
+  const prior = calculate(year - 1).normalizedSaju;
+  const previousSeyun = n.seyun.find(p => p.year === year - 1) ?? prior.seyun.find(p => p.year === year - 1);
+  if (!previousSeyun) throw Error("Missing previous year");
   const input = {
+    previousSeyun, periodLinks: {
+      prior:links(n.pillars,previousSeyun), target:links(n.pillars,seyun),
+      decade:n.currentDaeun ? links(n.pillars,n.currentDaeun) : [],
+    },
     year, pillars: n.pillars, dayMaster: n.dayMaster, tenGods: n.tenGods,
     hiddenStems: n.hiddenStems, elements: n.elementDistribution,
     strength: saju.advanced.dayStrength.strength, relations: n.relations,
@@ -28,9 +36,6 @@ export function readingSource(profile: Profile, year: number, situation: Situati
     profile.calendarType, profile.gender,
   ])).digest("hex");
   function paidPeriods() {
-    const prior = calculate(year - 1).normalizedSaju;
-    const previousSeyun = n.seyun.find(p => p.year === year - 1)
-      ?? prior.seyun.find(p => p.year === year - 1);
     // ssaju numbers solar-term months from 寅 (February) to 丑 (following January).
     const wolun = Array.from({ length: 12 }, (_, i) => {
       const period = (i ? n : prior).wolun.find(p => p.month === (i || 12));
