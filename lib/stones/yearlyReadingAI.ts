@@ -62,7 +62,7 @@ function validateVoice(lines: (string | null)[]) {
   }
 }
 
-export function parsePreview(value: unknown) {
+export function parsePreview(value: unknown, stored = false) {
   const result = preview.parse(value);
   const { title, hashtags, paragraphs } = result;
   const length = [...paragraphs.join("\n\n")].length;
@@ -74,7 +74,7 @@ export function parsePreview(value: unknown) {
   if ([title,...paragraphs].some(p => /[\r\n]/.test(p) || p.trim() !== p)) errors.push("각 필드 내부 줄바꿈, 앞뒤 공백 제거");
   if (!paragraphs[1].endsWith("?")) errors.push("둘째 문단 마지막은 물음표");
   if (new Set(hashtags).size !== 3 || hashtags.some(tag=>!/^#[^#\s]+$/.test(tag))) errors.push("서로 다른 #태그 세 개, 공백 없이");
-  if (errors.length) throw Error("Invalid preview " + errors.join(", "));
+  if (!stored && errors.length) throw Error("Invalid preview " + errors.join(", "));
   return result;
 }
 function parsePaid(value: unknown) {
@@ -88,11 +88,11 @@ type Stage = keyof typeof formats;
 type Progress = (detail: Partial<Detail>) => void;
 const clientForReading = () => new OpenAI({ timeout: 90000, maxRetries: 0 });
 
-async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Record<string, unknown> = {}) {
+async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Record<string, unknown> = {}, budget = {left:1}, pending?: Promise<Record<string,unknown>>) {
   const instructions = kind === "plan" ? planInstructions : kind === "preview" ? previewInstructions :
     [paidInstructions, paidStages[kind], "basis는 이 부분의 핵심 근거와 제약만 항목마다 한 줄로 압축한다."].join("\n");
   const timeout = kind === "preview" || kind === "plan" ? 90000 : 59000;
-  let limit = kind === "preview" ? 4600 : 3700;
+  let limit = kind === "preview" ? 4600 : 4900;
   let expanded = false;
   let revision: { draft: object; violations: string[] } | undefined;
   for (;;) {
@@ -119,7 +119,10 @@ async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Rec
       }
       return [key,v];
     })) as Record<string,string|string[]>;
-    const violations = await auditReading(visible, prior);
+    const violations = await auditReading(visible, pending ? await pending : prior);
+    const start = kind === "preview" ? visible.paragraphs[0] : kind === "year" ? visible.overview : null;
+    if (typeof start === "string" && !/^\{\{name\}\} 님은 [^.!?]+분이에요[.!]/.test(start))
+      violations.push("성향부터 시작: {{name}} 님은 …한 분이에요.");
     // Existing format and safety constraints still apply after a style revision.
     try {
       if (kind === "preview") parsePreview(result);
@@ -127,12 +130,14 @@ async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Rec
     } catch (error) {
       if (error instanceof Error && error.message.startsWith("Invalid preview ")) {
         violations.push(error.message);
-        if (revision) console.warn("yearly.format.remaining",kind,error.message);
+        console.warn("yearly.format",kind,revision ? "rewrite":"first",error.message);
+      } else {
+        if (!budget.left) throw error;
+        violations.push("등급·빈 문장·예시 복사·말투 확인");
       }
-      if (revision) throw error;
-      violations.push("형식 또는 말투 오류. 분량, 문단, 마지막 질문, 금지 표현과 예시 복사를 확인하세요.");
     }
-    if (violations.length && !revision) {
+    if (violations.length && budget.left > 0) {
+      budget.left--;
       revision = { draft: result, violations };
       continue;
     }
@@ -146,14 +151,26 @@ export async function generateReading(kind: "paid" | "preview", data: object, pu
   if (kind === "preview") return requestPart(client, kind, data);
   const result: Record<string, unknown> = {};
   const evidence: string[] = [];
-  for (const stage of ["year", "life", "calendar"] as const) {
-    const part = await requestPart(client, stage, {
-      ...data, previous: { result, basis: evidence },
-    }, result);
-    Object.assign(result, part.result);
-    evidence.push(...part.basis);
-    if (stage !== "calendar") publish?.({ ...result });
-  }
+  const budget = {left:1};
+  const first = await requestPart(client,"year",{...data,previous:{result:{},basis:[]}},result,budget);
+  Object.assign(result,first.result);
+  evidence.push(...first.basis);
+  publish?.({...result});
+  // Both continuations use the same plan and opening. Audit months last, in display order.
+  const previous = {result:{...result},basis:[...evidence]};
+  const life = requestPart(client,"life",{...data,previous},previous.result,budget)
+    .then(part=>{
+      Object.assign(result,part.result);
+      evidence.push(...part.basis);
+      publish?.({...result});
+      return {...result};
+    });
+  const calendar = requestPart(client,"calendar",{...data,previous},previous.result,budget,life);
+  const [topics,months] = await Promise.allSettled([life,calendar]);
+  if (topics.status==="rejected") throw topics.reason;
+  if (months.status==="rejected") throw months.reason;
+  Object.assign(result,months.value.result);
+  evidence.push(...months.value.basis);
   return { result: parsePaid(result), basis: evidence };
 }
 
@@ -163,20 +180,20 @@ export function yearlyReader(userId: string, year: number, situation: Situation,
   const { love, career, ...chart } = input;
   const greeting = (profile.name?.trim() || "").replace(/[{}*\r\n]/g,"");
   function personalize(text:string) {
-    return text.replace(/\{\{name\}\}\s*님[,，]?\s*/g,()=>greeting ? greeting+" 님, " : "");
+    return text.replace(/\{\{name\}\}\s*님은\s*/g,()=>greeting ? greeting+" 님은 " : "").replace(/\{\{name\}\}\s*님[,，]?\s*/g,()=>greeting ? greeting+" 님, " : "");
   }
   const forDisplay = (detail:Partial<Detail>) => detail.overview
     ? {...detail,overview:personalize(detail.overview)} : detail;
-  const key = { userId, year, ...situation, profileKey: "v3:" + profileKey };
+  const key = { userId, year, ...situation, profileKey: "v4:" + profileKey };
   const readPlan = () => savedReading(key, "plan", value => plan.parse(value), async () => {
     const part = await requestPart(clientForReading(), "plan", chart);
     return { result: plan.parse({ ...part.result, basis: part.basis }), basis: part.basis };
   });
   const readPreview = async () => {
     const fixed = await readPlan();
-    return savedReading(key, "preview", parsePreview, async () => {
+    return savedReading(key, "preview", value=>parsePreview(value,true), async () => {
       const part = await generateReading("preview", { ...chart, love, career, plan: fixed });
-      return { result: parsePreview(part.result), basis: part.basis };
+      return { result: parsePreview(part.result,true), basis: part.basis };
     });
   };
   return {
