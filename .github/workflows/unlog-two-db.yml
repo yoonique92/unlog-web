@@ -1,0 +1,35 @@
+name: Yearly split offline checks
+on:
+  push:
+    branches: [test/2026-12-23-yearly-grade-db]
+permissions:
+  contents: read
+jobs:
+  yearly:
+    if: github.run_attempt == 1 && github.repository == 'yoonique92/unlog-web' && github.event.before == 'f569d2649d47e1b55b0b82e658562a478077fd6f'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare review branch and run offline checks
+        run: |
+          test "$(git rev-parse HEAD^)" = 'f569d2649d47e1b55b0b82e658562a478077fd6f' || git fetch --no-tags --depth=1 origin f569d2649d47e1b55b0b82e658562a478077fd6f
+          git diff --exit-code f569d2649d47e1b55b0b82e658562a478077fd6f HEAD -- lib package.json package-lock.json vitest.config.mts
+          npm ci --ignore-scripts --no-audit --no-fund
+          pip install -q -r requirements-yearly.txt
+          sudo systemctl start postgresql
+          DBPASS=$(openssl rand -hex 24)
+          echo "::add-mask::$DBPASS"
+          sudo -u postgres psql -c "alter user postgres password '$DBPASS'"
+          export DATABASE_URL="postgresql://postgres:$DBPASS@127.0.0.1:5432/postgres"
+          for f in db/migrations/00[1-7]*.sql; do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"; done
+          echo "DATABASE_URL=$DATABASE_URL" >> "$GITHUB_ENV"
+      - name: PostgreSQL synthetic and mocked API test
+        run: |
+          UNLOG_TEST_YEARLY_DB=1 node_modules/.bin/vitest run lib/stones/yearlyReadingAI.test.ts components/saju/YearlyFortuneUnlock.test.tsx app/api/saju/yearly/route.test.ts
