@@ -67,10 +67,14 @@ export function parsePreview(value: unknown) {
   const { title, hashtags, paragraphs } = result;
   const length = [...paragraphs.join("\n\n")].length;
   validateVoice([title, ...hashtags, ...paragraphs]);
-  if ([...title].length < 25 || [...title].length > 40 || length < 180 || length > 250
-    || [title,...paragraphs].some(p => /[\r\n]/.test(p) || p.trim() !== p)
-    || !paragraphs[1].endsWith("?") || new Set(hashtags).size !== 3
-    || hashtags.some(tag => !/^#[^#\s]+$/.test(tag))) throw Error("Invalid preview");
+  const errors: string[] = [];
+  const n = [...title].length;
+  if (n < 25 || n > 40) errors.push(`제목 ${n}자 → 25~40자`);
+  if (length < 180 || length > 250) errors.push(`본문 ${length}자 → 180~250자 (두 문단 사이 두 글자 포함)`);
+  if ([title,...paragraphs].some(p => /[\r\n]/.test(p) || p.trim() !== p)) errors.push("각 필드 내부 줄바꿈, 앞뒤 공백 제거");
+  if (!paragraphs[1].endsWith("?")) errors.push("둘째 문단 마지막은 물음표");
+  if (new Set(hashtags).size !== 3 || hashtags.some(tag=>!/^#[^#\s]+$/.test(tag))) errors.push("서로 다른 #태그 세 개, 공백 없이");
+  if (errors.length) throw Error("Invalid preview " + errors.join(", "));
   return result;
 }
 function parsePaid(value: unknown) {
@@ -121,6 +125,10 @@ async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Rec
       if (kind === "preview") parsePreview(result);
       else validateVoice(Object.values(visible).flat());
     } catch (error) {
+      if (error instanceof Error && error.message.startsWith("Invalid preview ")) {
+        violations.push(error.message);
+        if (revision) console.warn("yearly.format.remaining",kind,error.message);
+      }
       if (revision) throw error;
       violations.push("형식 또는 말투 오류. 분량, 문단, 마지막 질문, 금지 표현과 예시 복사를 확인하세요.");
     }

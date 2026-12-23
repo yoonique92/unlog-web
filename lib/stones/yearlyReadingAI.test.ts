@@ -68,7 +68,7 @@ describe("yearly AI server", () => {
 
   it("checks format and rejects copied titles or sentences", () => {
     expect(parsePreview(preview)).toEqual(preview);
-    expect(() => parsePreview({...preview,paragraphs:["첫째","둘째"]})).toThrow();
+    expect(() => parsePreview({...preview,paragraphs:["첫째","둘째"]})).toThrow(/본문 6자.*물음표/);
     for (const title of approvedExamples.matchAll(/^#### (.+)$/gm)) {
       expect(() => parsePreview({...preview,title:title[1]})).toThrow();
     }
