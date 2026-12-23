@@ -314,7 +314,13 @@ export default function YearlyFortuneUnlock({
           return text && (
             <section key={key} className="mb-6">
               <h3 className="font-bold">{label}</h3>
-              <p className="mt-2 whitespace-pre-line break-keep text-[15px] leading-[1.8]">{text}</p>
+              {text.split("\n\n").map((line,i,all) => i === 0 && all.length === 3
+                ? <h4 key={i} className="mt-1 font-semibold">{line}</h4>
+                : <p key={i} className="mt-2 whitespace-pre-line break-keep text-[15px] leading-[1.8]">
+                    {line.split(/(\*\*[^*]+\*\*)/g).map((part,j) => j%2
+                      ? <strong key={j}>{part.slice(2,-2)}</strong> : part)}
+                  </p>)}
+
             </section>
           );
         })}
@@ -345,7 +351,7 @@ export default function YearlyFortuneUnlock({
         <Gem size={24} strokeWidth={1.8} className="text-[#6656C9]" />
       </div>
       <p className="mt-4 break-keep text-[12px] font-medium leading-5 text-[#8C8598]">
-        {situation && "종합운 · 지난해와의 차이 · 재물 · 직업과 학업 · 연애와 결혼 · 인간관계 · 기회와 주의사항 · 월별 운세"}
+        {situation && "종합운 · 지난해와의 차이 · 재물 · 직업과 학업 · 연애와 결혼 · 건강 · 인간관계 · 기회와 주의사항 · 월별 운세"}
         {situation && <br />}
         운석 1개로 {year}년 신년운세 전체를 확인할 수 있어요.
       </p>

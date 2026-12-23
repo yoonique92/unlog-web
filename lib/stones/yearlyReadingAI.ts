@@ -167,7 +167,7 @@ export function yearlyReader(userId: string, year: number, situation: Situation,
   const readPreview = async () => {
     const fixed = await readPlan();
     return savedReading(key, "preview", parsePreview, async () => {
-      const part = await generateReading("preview", { ...input, plan: fixed });
+      const part = await generateReading("preview", { ...chart, love, career, plan: fixed });
       return { result: parsePreview(part.result), basis: part.basis };
     });
   };

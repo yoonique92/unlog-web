@@ -324,7 +324,7 @@ it("reveals paid sections before the last response, even across split Korean byt
   const http=vi.fn().mockResolvedValueOnce(yearlyStateResponse()).mockResolvedValueOnce(unlockResponse())
     .mockResolvedValueOnce(new Response(stream,{headers:{"content-type":"application/x-ndjson"}}));
   vi.stubGlobal("fetch",http);
-  const part={overview:"연간 첫 응답",money:"재물 첫 응답"};
+  const part={overview:"연간 첫 응답",money:"재물 첫 응답",health:"잠깐 쉬기\n\n휴식 **산책하세요.**\n\n해설 **리듬을 지켜요.**"};
   try {
     render(<YearlyFortuneUnlock year={2027} situation={{career:"student",love:"dating"}} />);
     fireEvent.click(await screen.findByRole("button",{name:/운석/}));
@@ -333,6 +333,9 @@ it("reveals paid sections before the last response, even across split Korean byt
     controller.enqueue(bytes.slice(0,27));
     controller.enqueue(bytes.slice(27));
     expect(await screen.findByText(part.overview)).toBeTruthy();
+    expect(screen.getByText("산책하세요.").tagName).toBe("STRONG");
+    expect(screen.getByText("잠깐 쉬기").tagName).toBe("H4");
+    expect(screen.queryByText(/[吉平凶]/)).toBeNull();
     expect(screen.queryByText("월별 운세")).toBeNull();
     const next={...part,career:"두 번째 응답"};
     controller.enqueue(encoder.encode(JSON.stringify({partial:next})+"\n"));
