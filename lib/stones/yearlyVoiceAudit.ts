@@ -62,8 +62,8 @@ function counts(groups: string[][]) {
 const lines = (fields: Fields) => Object.values(fields).flat().filter((s): s is string => typeof s === "string");
 const guesses = /초등학교|중학교|고등학교|대학교|대학원|전문대|대학생|고등학생|중학생|교수|지도교사|담임|학과|학점|새내기|팀장|부장|과장님|대리님|차장|사원|직급|인턴|승진|영업직|광고주|거래처|매출 목표|보고서|기획안|시안|견적서|고객 응대|코딩|마케팅|디자인 업무|논문|수강 신청/gu;
 
-const gods = /비견|겁재|식신|상관(?!없|하|없어)|편재|정재|편관|정관|편인|정인/g;
-const jargon = /사주|원국|세운|대운|월운|일간|일지|월지|연지|시지|육합|삼합|반합|정미년|병오년|십성|재성|관성|인성|식상|비겁|천간|지지|간지|신강|신약/g;
+const gods = /(?<![가-힣])(?:비견|겁재|식신|상관(?!없|하)|편재|정재|편관|정관|편인|정인)(?!데|지|듯)/g;
+const jargon = /(?<![가-힣])(?:사주|원국|세운|대운|월운|일간|일지|월지|연지|시지|육합|삼합|반합|정미년|병오년|십성|재성|관성|인성|식상|비겁|천간|지지|간지|신강|신약)/g;
 const signs = "甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥";
 const sounds = "갑을병정무기경신임계자축인묘진사오미신유술해";
 const ganji = new RegExp("(?<![가-힣])(?:" + Array.from({length:60},(_,i)=>
@@ -92,6 +92,7 @@ export async function auditReading(now: Fields, prior: Fields = {}) {
   const issues: string[] = [];
   const text = lines(now);
   checkTerms(now,prior,issues);
+  if (text.some(line=>/사주예요|있답니다|있겠어요|할 여지가 보여요|흐름이 연결돼요|감당할 범위가 따릅니다|결과를 단정하기 어려워요/u.test(line))) issues.push("예시의 자연스러운 종결 표현으로 수정");
   const starts = Array.isArray(now.paragraphs) ? now.paragraphs : [now.overview,now.comparison];
   starts.forEach((s, i) => {
     const first = typeof s === "string" && s.match(/^[^가-힣A-Za-z0-9]*(원래|다만|올해는|지난해가)(?![가-힣])/u);

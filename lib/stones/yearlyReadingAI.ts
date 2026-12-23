@@ -57,7 +57,7 @@ export function matchingPhrases(text: string) {
 function validateVoice(lines: (string | null)[]) {
   for (const line of lines) {
     if (line === null) continue;
-    if (!line.trim() || /[吉平凶]|사주예요|있답니다|있겠어요|할 여지가 보여요|흐름이 연결돼요|감당할 범위가 따릅니다|결과를 단정하기 어려워요/u.test(line)
+    if (!line.trim() || /[吉平凶]/u.test(line)
       || copiedExamples(line).length) throw Error("Reading voice validation");
   }
 }
@@ -133,7 +133,7 @@ async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Rec
         console.warn("yearly.format",kind,revision ? "rewrite":"first",error.message);
       } else {
         if (!budget.left) throw error;
-        violations.push("등급·빈 문장·예시 복사·말투 확인");
+        violations.push("등급·빈 문장·예시 복사 확인");
       }
     }
     if (violations.length && budget.left > 0) {
