@@ -30,16 +30,18 @@ const preview = {
 const topic = (heading:string) => ({heading,change:"좋아요.",action:"해봐요.",reason:"편해요.",takeaway:"잘돼요."});
 const rendered = (heading:string) => heading+"\n\n좋아요. **해봐요.**\n\n편해요. **잘돼요.**";
 const paid = {
-  overview: "{{name}} 님은 마음이 깊은 분이에요. 질문의 답을 확인합니다. 올해는 쌓아 둔 지식을 직접 시험해 볼 때 흥미가 커져요.", title:preview.title, health:rendered("낮에 쉬어 가세요"), money:rendered("함께 쓸 돈을 나눠요"),
-  career:rendered("배운 것을 써 봐요"), love:rendered("서로 먼저 물어봐요"), relationships:rendered("친구에게 말을 건네요"), opportunities:"기회",
+  overview: "{{name}} 님은 마음이 깊은 분이에요. 관심이 큰 쪽부터 해 보세요.\n\n올해는 배움을 행동으로 옮기기 좋은 기운이 들어와요.", title:preview.title, health:rendered("낮에 쉬어 가세요"), money:rendered("함께 쓸 돈을 나눠요"),
+  career:rendered("배운 것을 써 봐요"), love:rendered("서로 먼저 물어봐요"), relationships:rendered("친구에게 말을 건네요"), opportunities:"기회\n\n도움을 받는 때예요.",
   months:Array.from({length:12},(_,i)=>String(i+1)),
 };
 
 function fixturePart(format: { name: string; schema: { properties: object } }) {
   if (format.name === "yearly_plan") return {theme:"주제",strength:"강점",burden:"부담"};
   if (format.name === "yearly_preview") return preview;
-  return Object.fromEntries(Object.entries(paid).filter(([key]) => key in format.schema.properties)
-    .map(([k,v])=>[k,typeof v==="string" && v.includes("\n") ? topic(v.split("\n")[0]) : v]));
+  const body=Object.fromEntries(Object.entries(paid).filter(([key]) => key in format.schema.properties)
+    .map(([k,v])=>[k,(k==="overview"||k==="opportunities") ? {opening:String(v).split("\n\n")[0],reason:String(v).split("\n\n")[1]} : typeof v==="string" && v.includes("\n") ? topic(v.split("\n")[0]) : v]));
+  if(format.name==="yearly_year")body.anchor=preview.paragraphs[0].split(". ")[1]+".";
+  return body;
 }
 
 describe("yearly AI server", () => {
@@ -63,7 +65,7 @@ describe("yearly AI server", () => {
 
   it("preserves the three approved input/output pairs verbatim", () => {
     const examples = approvedExamples;
-    expect(createHash("sha256").update(examples).digest("hex")).toBe("e62888c399aa2fd638693b48c21c976bb7dc5d16f82e7015ee90846f852e03b6");
+    expect(createHash("sha256").update(examples).digest("hex")).toBe("c46f6522cd45b61dc53b94c48a59e239a108f8ee148a24a39757f70c8aebc8ea");
   });
 
   it("checks format and rejects copied titles or sentences", () => {
@@ -72,8 +74,8 @@ describe("yearly AI server", () => {
     for (const title of approvedExamples.matchAll(/^#### (.+)$/gm)) {
       expect(() => parsePreview({...preview,title:title[1]})).toThrow();
     }
-    expect(matchingPhrases("왜 일과 사랑에 서로 나아갈까요?")).toContain("왜 일과 사랑에 서로");
-    expect(copiedExamples("왜 일과 사랑에 서로 다른 태도가 필요할까요?")).toHaveLength(1);
+    expect(matchingPhrases("올해는 한 번 망설였던 길로 가요.")).toContain("올해는 한 번 망설였던");
+    expect(copiedExamples("올해는 한 번 망설였던 분야에 다시 도전해도 좋아요.")).toHaveLength(1);
   });
 
   it("sends strict JSON schema, medium effort, no remote storage", async () => {
@@ -204,7 +206,7 @@ it("revises only the offending stage once and records residual styles without bl
     calls.push(stage);
     if(calls.length===4) expect(data.revision.violations).toContainEqual(expect.stringContaining("명사 기준 5회"));
     const result=fixturePart(body.text.format);
-    if(stage==="yearly_year")Object.assign(result,{overview:"{{name}} 님은 강한 분이에요. 기준에 기준을 기준과 기준은. 올해는 쌓아 둔 지식을 직접 시험해 볼 때 흥미가 커져요."});
+    if(stage==="yearly_year")Object.assign(result,{overview:{opening:"{{name}} 님은 강한 분이에요. 기준에 기준을 기준과 기준은.",reason:"일을 벌이기 좋은 때예요."}});
     if(stage==="yearly_life")Object.assign(result,{career:topic("기준이 달라요.")});
     return Response.json({object:"response",status:"completed",output:[{type:"message",content:[{type:"output_text",
       text:JSON.stringify({...result,basis:["근거"]})}]}]});
@@ -263,11 +265,11 @@ it("keeps terminology outside the noun count and blocks it from every public fie
   expect(publicIssues({money:"둘이 쓸 돈을 미리 정해요",months:["올해는 마음이 잘 맞는 해예요. 함께 세운 계획을 하나 정해 보세요."]})).toEqual([]);
 });
 
-it("requires the preview title and exact core sentence in the paid conclusion",async()=>{
+it("keeps the title but rejects copied free sentences anywhere in the paid result",async()=>{
   const {matchesPreview}=await import("./yearlyReadingAI");
   expect(matchesPreview(preview,paid)).toBe(true);
   expect(matchesPreview(preview,{...paid,title:"다른 제목"})).toBe(false);
-  expect(matchesPreview(preview,{...paid,overview:paid.overview.replace("커져요","줄어요")})).toBe(false);
+  expect(matchesPreview(preview,{...paid,months:["**올해는 쌓아 둔 지식을 직접 시험해 볼 때 흥미가 커져요**"]})).toBe(false);
 });
 
 it("returns a second valid JSON draft with residual format problems and logs the reason",async()=>{

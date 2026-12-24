@@ -24,11 +24,12 @@ const basis = z.array(z.string()).min(1);
 const plan = z.strictObject({
   theme: z.string().min(1), strength: z.string().min(1), burden: z.string().min(1), basis,
 });
+const twoParagraphs = z.strictObject({opening:field,reason:field});
 const formats = {
   plan: zodTextFormat(plan, "yearly_plan"),
   preview: zodTextFormat(preview.extend({ basis }), "yearly_preview"),
-  year: zodTextFormat(z.strictObject({ overview:field, money:topic, health:topic, basis }), "yearly_year"),
-  life: zodTextFormat(z.strictObject({ career:topic, love:topic, relationships:topic, opportunities:field, basis }), "yearly_life"),
+  year: zodTextFormat(z.strictObject({ overview:twoParagraphs, anchor:field, money:topic, health:topic, basis }), "yearly_year"),
+  life: zodTextFormat(z.strictObject({ career:topic, love:topic, relationships:topic, opportunities:twoParagraphs, basis }), "yearly_life"),
   calendar: zodTextFormat(z.strictObject({months:z.array(field).length(12),basis}), "yearly_calendar"),
 };
 
@@ -90,10 +91,19 @@ export function coreConclusion(value:unknown) {
   if (!core || core.length<8 || !core.endsWith(".")) throw Error("Missing yearly conclusion");
   return core;
 }
-export function matchesPreview(value:unknown, detail:{title?:string;overview?:string|null}) {
+// Compare complete free sentences across all paid sections, including headings and months.
+// Ignore markdown, spacing, name placeholders and punctuation. The shared title is intentional.
+export function repeatsFree(value:unknown, detail:Record<string,unknown>) {
+  const normalize=(s:string)=>s.normalize("NFC").replace(/\{\{name\}\}\s*님은\s*/g,"").replace(/[^\p{L}\p{N}]/gu,"");
+  const free=preview.parse(value).paragraphs.flatMap(s=>s.split(/[.!?。！？]+/)).map(normalize).filter(Boolean);
+  return Object.entries(detail).some(([key,v])=>key!=="title" && [v].flat().some(line=>
+    typeof line==="string" && free.some(sentence=>normalize(line).includes(sentence))));
+}
+
+export function matchesPreview(value:unknown, detail:Record<string,unknown>) {
   const first=preview.parse(value);
-  const sentences=detail.overview?.trim().split(/(?<=[.!?])\s+/u) ?? [];
-  return detail.title===first.title && sentences.length>=3 && sentences.at(-1)===coreConclusion(first);
+  return detail.title===first.title && typeof detail.overview==="string"
+    && detail.overview.split("\n\n").length===2 && !repeatsFree(first,detail);
 }
 
 type Stage = keyof typeof formats;
@@ -124,7 +134,11 @@ async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Rec
     if (evidence.some(s => !s.trim())) throw Error("Empty basis");
     if (kind === "plan") return { result, basis: evidence };
 
-    const visible = Object.fromEntries(Object.entries(result).map(([key,v]) => {
+    const visible = Object.fromEntries(Object.entries(result).filter(([key])=>key!=="anchor").map(([key,v]) => {
+      if (key==="overview" || key==="opportunities") {
+        const part=twoParagraphs.parse(v);
+        return [key,part.opening+"\n\n"+part.reason];
+      }
       if (v && typeof v === "object" && !Array.isArray(v)) {
         const t = topic.parse(v);
         return [key, [t.heading, t.change+" **"+t.action+"**", t.reason+" **"+t.takeaway+"**"].join("\n\n")];
@@ -137,8 +151,10 @@ async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Rec
     if (kind==="preview") {
       try { coreConclusion(visible); } catch { required.push("첫 문단 두 번째에 핵심 결론을 온전한 한 문장으로 쓰기"); }
     }
-    if (kind==="year" && !matchesPreview(source.preview,{title:preview.parse(source.preview).title,overview:String(visible.overview)}))
-      required.push("종합운은 성향과 질문 답변 뒤 마지막 문장에 conclusion 원문을 그대로 넣기");
+    if (kind==="year" && (!("anchor" in result) || result.anchor!==coreConclusion(source.preview)))
+      required.push("내부 anchor만 입력 conclusion과 정확히 일치시킨다");
+    if (kind!=="preview" && repeatsFree(source.preview,visible))
+      required.push("무료 문장 복사 없이 같은 결론의 이유를 새로 풀어 쓴다");
     violations.push(...required);
     const start = kind === "preview" ? visible.paragraphs[0] : kind === "year" ? visible.overview : null;
     if (typeof start === "string" && !/^\{\{name\}\} 님은 [^.!?]+분이에요[.!]/.test(start))
@@ -209,7 +225,7 @@ export function yearlyReader(userId: string, year: number, situation: Situation,
   }
   const forDisplay = (detail:Partial<Detail>) => detail.overview
     ? {...detail,overview:personalize(detail.overview)} : detail;
-  const key = { userId, year, ...situation, profileKey: "v5:" + profileKey };
+  const key = { userId, year, ...situation, profileKey: "v6:" + profileKey };
   const readPlan = () => savedReading(key, "plan", value => plan.parse(value), async () => {
     const part = await requestPart(clientForReading(), "plan", chart);
     return { result: plan.parse({ ...part.result, basis: part.basis }), basis: part.basis };
