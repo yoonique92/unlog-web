@@ -17,11 +17,9 @@ export function readingSource(profile: Profile, year: number, situation: Situati
   const seyun = n.seyun.find(p => p.year === year);
   if (!seyun || profile.birthTimeUnknown) throw Error("Insufficient chart");
   const prior = calculate(year - 1).normalizedSaju;
-  const previousSeyun = n.seyun.find(p => p.year === year - 1) ?? prior.seyun.find(p => p.year === year - 1);
-  if (!previousSeyun) throw Error("Missing previous year");
   const input = {
-    previousSeyun, periodLinks: {
-      prior:links(n.pillars,previousSeyun), target:links(n.pillars,seyun),
+    periodLinks: {
+      target:links(n.pillars,seyun),
       decade:n.currentDaeun ? links(n.pillars,n.currentDaeun) : [],
     },
     year, pillars: n.pillars, dayMaster: n.dayMaster, tenGods: n.tenGods,
@@ -43,7 +41,7 @@ export function readingSource(profile: Profile, year: number, situation: Situati
       const { stem, branch, ganzhi, stemTenGod, branchTenGod, stage12 } = period;
       return { year, month: i + 1, stem, branch, ganzhi, stemTenGod, branchTenGod, stage12 };
     });
-    return { previousSeyun: previousSeyun ?? null, wolun };
+    return { wolun };
   }
   return { input, profileKey, paidPeriods };
 }

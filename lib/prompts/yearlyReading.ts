@@ -1,6 +1,6 @@
 import "server-only";
 
-export const planInstructions = `승인 예시 3쌍의 문체와 구성을 따른다. 라벨 없이 사주만 해석한다. 올해 주제 theme, 강점 strength, 부담 burden을 각각 한 문장으로 쓰고 basis에 원국·대운·세운과 반대 근거를 기록한다. previousSeyun과 seyun의 실제 간지·십성을 비교해 왜 이 사람에게 올해 달라지는지를 설명한다. periodLinks의 실제 글자와 자리를 사용한다. 연애·돈·진로·생활 리듬·인간관계에 대한 근거를 구분하되 사건이나 길흉 등급을 예측하지 않는다.`;
+export const planInstructions = `직업과 연애 상황 없이 대상 연도만 해석한다. 타고난 특징과 올해의 작용이 만나는 구체적인 선택 하나를 theme에 담는다. strength와 burden은 각각 한 문장으로 쓰고 실제 경로와 반대 근거는 basis에만 남긴다. 사건과 등급을 예측하지 않는다.`;
 
 // Approved 2026-12-23. The sample badges are editorial annotations only.
 export const approvedExamples = `## ① 지우 님의 2027년
@@ -208,22 +208,19 @@ export const approvedExamples = `## ① 지우 님의 2027년
 
 대운의 자수(子水)는 협력과 경쟁을 함께 의미하는 겁재예요. 올해 재물의 기운이 더해지면서 친분과 이해관계가 맞물리는 부분을 살펴야 해요. **오래 알고 지낸 사이일수록 애매하게 넘어간 약속이 더 큰 부담으로 돌아오기 쉬워요.**`;
 
-const common = `승인 예시 3쌍의 문체와 구성을 따른다.
-plan의 판단은 유지하고 직업과 연애는 배경으로만 쓴다. 예시의 인명과 문장을 베끼거나 실제 과거, 세부 직무, 사건·진단·등급·투자 추천을 만들지 않는다.
-본문 전체에서 한자는 ‘올해의 미(未)’처럼 한 글자만 한 번 허용한다. 십성은 항목당 최대 한 번, 쉬운 뜻을 바로 붙인다. 전년 대비는 previousSeyun과 seyun으로 풀고 계산 근거는 basis에 짧게 남긴다.`;
-const opening = "첫 문장은 ‘{{name}} 님은 …한 분이에요.’로 이 사람의 성향부터 짚는다.";
-const samples = approvedExamples.split(/(?=^## [①②③])/m);
-export const previewInstructions = [common,opening,
-  "제목은 plan.theme의 결론 하나로 쓴다. 직장과 연애를 나열하지 않는다. 제목 25~40자, #태그 3개, 본문 180~250자 두 문단. 전년과 달라진 점 → 근거와 상세에서 답할 질문(?) 순서로 쓴다.",
-  ...samples.map(s=>s.split("🔒")[0]),
+// Keep the previous examples only for copy detection until the replacements are approved.
+const common = `한 사람에게 올해 어떤 선택이 도움이 되는지 이야기한다. plan의 판단을 지키고 직업과 연애는 배경으로만 쓴다.
+한 문장에는 구체적인 상황 하나와 그 이유를 담는다. 타고난 성향과 올해의 기운이 어떻게 맞물리는지 일상어로 설명한다. 전년 비교는 빼고 한자와 명리 용어는 basis에만 쓴다.
+입력에 없는 과거·습관·세부 업무나 사건, 질병, 등급, 투자 추천은 만들지 않는다.`;
+const opening = "첫 문장은 ‘{{name}} 님은 …한 분이에요.’로 성향을 짚는다.";
+export const previewInstructions = [common, opening,
+  "제목은 25~40자. 기준·루틴·속도 같은 추상어 대신 무엇을 할 때 어떤 점이 좋은지 한 가지 결론을 쓴다. #태그 3개.",
+  "본문은 빈 줄 포함 180~250자 두 문단. 첫 문단 두 번째 문장에 올해의 핵심 결론을 한 문장으로 쓴다. 둘째 문단은 그 이유를 풀고 유료에서 답할 질문으로 끝낸다.",
 ].join("\n");
-export const paidInstructions = common + "\n각 분야는 짧은 소제목, 전년과 달라진 점, 행동 한 문장, 이유와 핵심 한 문장 순서로 160자 안팎. 강조는 앱이 맡는다.";
-function illustrate(icons:string) {
-  return samples.map(s=>s.split(/^### /m).slice(1)
-    .filter(part=>icons.includes(part.split(" ")[0])).map(part=>part.replace(/[吉平凶]/g,"")).join("\n")).join("\n");
-}
+export const paidInstructions = common + `
+무료 제목과 theme, conclusion을 그대로 이어 간다. 각 분야 heading은 내용을 한 줄로 요약한 구체적인 문장으로 쓴다. 분야명만 쓰지 않는다. 두 문단에 상황과 행동 하나, 이유와 핵심 해석을 담는다. 강조는 앱이 맡는다.`;
 export const paidStages = {
-  year: "종합운 "+opening+" 이어서 무료 질문에 답한다. 전년 비교, 재물, 건강(생활 리듬)까지 쓴다.\n"+illustrate("💰🌿"),
-  life: "직업·연애·인간관계와 기회·주의점을 쓴다. 한자는 생략한다.\n"+illustrate("💼📚💗🤝"),
-  calendar: "월운 순서로 달마다 40자 안팎. 간지·십성·한자 없이 일상어로만 쓴다. 사건을 예고하지 않는다.",
+  year: "종합운 "+opening+" 두 번째 문장은 무료 질문에 바로 답한다. 마지막 문장은 입력 conclusion을 그대로 쓴다. 재물과 건강은 각각 160자 안팎으로 쓴다.",
+  life: "직업·학업, 연애, 인간관계는 각각 160자 안팎. 이어서 기회와 주의할 점을 쓴다.",
+  calendar: "열두 달 순서로 달마다 한 가지 상황을 40자 안팎으로 풀고 사건을 예고하지 않는다.",
 };

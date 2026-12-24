@@ -309,6 +309,7 @@ export default function YearlyFortuneUnlock({
   if (unlocked && shown) {
     return (
       <article data-unlock-id={unlockId ?? undefined} className="mt-6 rounded-[24px] bg-white px-5 py-7 text-[#30286D]">
+        {shown.title && <h2 className="mb-4 text-lg font-bold">{shown.title}</h2>}
         {Object.entries(sectionNames).map(([key, label]) => {
           const text = shown[key as keyof typeof sectionNames];
           return text && (
@@ -351,7 +352,7 @@ export default function YearlyFortuneUnlock({
         <Gem size={24} strokeWidth={1.8} className="text-[#6656C9]" />
       </div>
       <p className="mt-4 break-keep text-[12px] font-medium leading-5 text-[#8C8598]">
-        {situation && "종합운 · 지난해와의 차이 · 재물 · 직업과 학업 · 연애와 결혼 · 건강 · 인간관계 · 기회와 주의사항 · 월별 운세"}
+        {situation && "종합운 · 재물 · 직업과 학업 · 연애와 결혼 · 건강 · 인간관계 · 기회와 주의사항 · 월별 운세"}
         {situation && <br />}
         운석 1개로 {year}년 신년운세 전체를 확인할 수 있어요.
       </p>

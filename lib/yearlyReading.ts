@@ -5,7 +5,6 @@ export type Preview = { title: string; hashtags: string[]; paragraphs: string[] 
 
 export const sectionNames = {
   overview: "연간 종합운",
-  comparison: "지난해와 달라지는 점",
   health: "건강운",
   money: "재물운",
   career: "직업·학업·사업운",
@@ -15,5 +14,6 @@ export const sectionNames = {
 } as const;
 
 export type Detail = Record<keyof typeof sectionNames, string | null> & {
+  title?: string;
   months: (string | null)[];
 };

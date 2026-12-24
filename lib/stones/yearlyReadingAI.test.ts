@@ -27,11 +27,11 @@ const preview = {
     "속도를 내고 싶은 마음과 주변의 기대가 겹치면 중요한 선택을 서두르기 쉬워요. 시간과 비용이 모두 한정돼 있다면 어떤 목표부터 따져 보는 것이 좋을까요?",
   ],
 };
-const topic = (heading:string) => ({heading,change:"가",action:"나",reason:"다",takeaway:"라"});
-const rendered = (heading:string) => heading+"\n\n가 **나**\n\n다 **라**";
+const topic = (heading:string) => ({heading,change:"좋아요.",action:"해봐요.",reason:"편해요.",takeaway:"잘돼요."});
+const rendered = (heading:string) => heading+"\n\n좋아요. **해봐요.**\n\n편해요. **잘돼요.**";
 const paid = {
-  overview: "{{name}} 님은 마음이 깊은 분이에요. 질문의 답을 확인합니다.", comparison:"연도 비교", health:rendered("쉼"), money:rendered("재물"),
-  career:rendered("진로"), love:rendered("연애"), relationships:rendered("관계"), opportunities:"기회",
+  overview: "{{name}} 님은 마음이 깊은 분이에요. 질문의 답을 확인합니다. 올해는 쌓아 둔 지식을 직접 시험해 볼 때 흥미가 커져요.", title:preview.title, health:rendered("낮에 쉬어 가세요"), money:rendered("함께 쓸 돈을 나눠요"),
+  career:rendered("배운 것을 써 봐요"), love:rendered("서로 먼저 물어봐요"), relationships:rendered("친구에게 말을 건네요"), opportunities:"기회",
   months:Array.from({length:12},(_,i)=>String(i+1)),
 };
 
@@ -43,11 +43,11 @@ function fixturePart(format: { name: string; schema: { properties: object } }) {
 }
 
 describe("yearly AI server", () => {
-  it("keeps distinct day masters, prior year and solar-term month order independent of labels", () => {
+  it("keeps distinct day masters, target year and solar-term month order independent of labels", () => {
     const inputs = cases.map(({profile, situation}) => {
       const {input, paidPeriods} = readingSource(profile, 2027, situation);
       const periods = paidPeriods();
-      expect(periods.previousSeyun?.year).toBe(2026);
+      expect(periods).not.toHaveProperty("previousSeyun");
       expect(periods.wolun.map(m => m.branch).join("")).toBe("丑寅卯辰巳午未申酉戌亥子");
       expect(periods.wolun[0].ganzhi).toBe("辛丑");
       expect(periods.wolun[1].ganzhi).toBe("壬寅");
@@ -88,7 +88,7 @@ describe("yearly AI server", () => {
       if (data.preview) {
         const stage = body.text.format.name;
         expect(data.previous.result).toEqual(stage === "yearly_year" ? {} :
-          {overview:paid.overview,comparison:paid.comparison,money:paid.money,health:paid.health});
+          {overview:paid.overview,title:preview.title,money:paid.money,health:paid.health});
         expect(data.previous.basis.length).toBe(stage==="yearly_year"?0:1);
         expect(init.signal).toBeDefined();
       }
@@ -116,7 +116,7 @@ describe("yearly AI server", () => {
     if (live && !process.env.OPENAI_API_KEY) throw Error("Missing key");
     const http = vi.fn(async (_url:unknown, init: RequestInit) => {
       const data = JSON.parse(JSON.parse(String(init.body)).input);
-      expect(data.previousSeyun).toMatchObject({year:2026,ganzhi:"丙午"});
+      expect(data).not.toHaveProperty("previousSeyun");
       if (JSON.parse(String(init.body)).text.format.name === "yearly_plan") {
         expect(data).not.toHaveProperty("love");
         expect(data).not.toHaveProperty("career");
@@ -126,7 +126,7 @@ describe("yearly AI server", () => {
       if (data.preview) {
         expect(data.preview).toEqual(preview);
         expect(data.wolun).toHaveLength(12);
-        expect(data.previousSeyun.year).toBe(2026);
+        expect(data.seyun.year).toBe(2027);
       }
       return Response.json({object:"response",status:"completed",output:[{type:"message",content:[{type:"output_text",
         text:JSON.stringify({...fixturePart(JSON.parse(String(init.body)).text.format),basis:["내부 근거"]})}]}]});
@@ -204,13 +204,13 @@ it("revises only the offending stage once and records residual styles without bl
     calls.push(stage);
     if(calls.length===4) expect(data.revision.violations).toContainEqual(expect.stringContaining("명사 기준 5회"));
     const result=fixturePart(body.text.format);
-    if(stage==="yearly_year")Object.assign(result,{overview:"{{name}} 님은 강한 분이에요. 기준에 기준을 기준과 기준은"});
+    if(stage==="yearly_year")Object.assign(result,{overview:"{{name}} 님은 강한 분이에요. 기준에 기준을 기준과 기준은. 올해는 쌓아 둔 지식을 직접 시험해 볼 때 흥미가 커져요."});
     if(stage==="yearly_life")Object.assign(result,{career:topic("기준이 달라요.")});
     return Response.json({object:"response",status:"completed",output:[{type:"message",content:[{type:"output_text",
       text:JSON.stringify({...result,basis:["근거"]})}]}]});
   });
   try {
-    const detail=await generateReading("paid",{},p=>parts.push(p));
+    const detail=await generateReading("paid",{preview},p=>parts.push(p));
     expect(calls).toEqual(["yearly_year","yearly_life","yearly_calendar","yearly_life"]);
     expect(parts).toHaveLength(2);
     expect(parts[0]).not.toHaveProperty("career");
@@ -220,12 +220,12 @@ it("revises only the offending stage once and records residual styles without bl
   } finally {warnings.mockRestore();vi.unstubAllGlobals();vi.unstubAllEnvs();}
 },40000);
 
-it("checks all four openings and guessed education or job details",async()=>{
+it("checks current openings and guessed education or job details",async()=>{
   const { auditReading } = await import("./yearlyVoiceAudit");
   const results=await auditReading({paragraphs:["원래 교수님", "다만 팀장"]});
   expect(results).toEqual(["도입 1 원래","도입 2 다만","세부 추측 교수","세부 추측 팀장"]);
-  expect(await auditReading({overview:"올해는 공부",comparison:"지난해가 시작"}))
-    .toEqual(["도입 1 올해는","도입 2 지난해가"]);
+  expect(await auditReading({overview:"올해는 공부"}))
+    .toEqual(["도입 1 올해는"]);
 },30000);
 
 it("keeps simultaneous noun counts isolated by reading", async () => {
@@ -251,17 +251,23 @@ it("keeps grades independent of labels and reserves missing charts",async()=>{
   expect(draftGrades(p,{...year,branch:"丑"},{...decade,branch:"寅"})?.love).toBe("吉");
   expect(draftGrades(p,{...year,branch:"丑"},decade)?.love).toBe("平");
   expect(draftGrades(p,year,null)).toBeNull();
-  expect(parsePreview({...preview,title:"새로운 만남에 앞서 살펴야 하는 축미충과 그 의미"})).toBeTruthy();
   expect(()=>parsePreview({...preview,title:"吉"+preview.title})).toThrow();
 });
 
-it("excludes split astrological nouns but checks field limits and monthly language", async()=>{
-  const {auditReading}=await import("./yearlyVoiceAudit");
-  expect(await auditReading({love:"정재(실제 쓰는 돈)"},{money:"정재 정재 정재 정재"})).toEqual([]);
-  expect(await auditReading({money:"올해의 미(未)"})).toEqual([]);
-  expect(await auditReading({money:"丙午 정재와 겁재"})).toHaveLength(2);
-  expect(await auditReading({months:["갑자월에는 편재가"]})).toContainEqual(expect.stringContaining("월별"));
-  expect(await auditReading({love:"미(未)"},{money:"오(午)"})).toHaveLength(1);
+it("keeps terminology outside the noun count and blocks it from every public field",async()=>{
+  const {auditReading,publicIssues}=await import("./yearlyVoiceAudit");
+  expect(await auditReading({love:"정재"},{money:"정재 정재 정재 정재"})).toEqual([]);
+  for (const text of ["정재","미(未)","丙午","갑자월에는 편재가","시지의 오","축미충","2026년에는","지난해에는","작년엔"])
+    expect(publicIssues({months:[text]},2027).length).toBeGreaterThan(0);
+  expect(publicIssues({title:"책임의 기준을 세우는 해",love:"연애"})).toHaveLength(2);
+  expect(publicIssues({money:"둘이 쓸 돈을 미리 정해요",months:["올해는 마음이 잘 맞는 해예요. 함께 세운 계획을 하나 정해 보세요."]})).toEqual([]);
+});
+
+it("requires the preview title and exact core sentence in the paid conclusion",async()=>{
+  const {matchesPreview}=await import("./yearlyReadingAI");
+  expect(matchesPreview(preview,paid)).toBe(true);
+  expect(matchesPreview(preview,{...paid,title:"다른 제목"})).toBe(false);
+  expect(matchesPreview(preview,{...paid,overview:paid.overview.replace("커져요","줄어요")})).toBe(false);
 });
 
 it("returns a second valid JSON draft with residual format problems and logs the reason",async()=>{

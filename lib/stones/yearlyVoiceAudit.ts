@@ -63,37 +63,39 @@ const lines = (fields: Fields) => Object.values(fields).flat().filter((s): s is 
 const guesses = /초등학교|중학교|고등학교|대학교|대학원|전문대|대학생|고등학생|중학생|교수|지도교사|담임|학과|학점|새내기|팀장|부장|과장님|대리님|차장|사원|직급|인턴|승진|영업직|광고주|거래처|매출 목표|보고서|기획안|시안|견적서|고객 응대|코딩|마케팅|디자인 업무|논문|수강 신청/gu;
 
 const gods = /(?<![가-힣])(?:비견|겁재|식신|상관(?!없|하)|편재|정재|편관|정관|편인|정인)(?!데|지|듯)/g;
-const jargon = /(?<![가-힣])(?:사주|원국|세운|대운|월운|일간|일지|월지|연지|시지|육합|삼합|반합|정미년|병오년|십성|재성|관성|인성|식상|비겁|천간|지지|간지|신강|신약)/g;
-const signs = "甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥";
+const jargon = /(?<![가-힣])(?:사주|원국|세운(?!\s+(?:계획|목표|약속|일정|예산|방침|원칙))|대운|월운|일간|일지|월지|연지|시지|육합|삼합|반합|정미년|병오년|십성|재성|관성|인성|식상|비겁|천간|지지|간지|신강|신약)/g;
 const sounds = "갑을병정무기경신임계자축인묘진사오미신유술해";
 const ganji = new RegExp("(?<![가-힣])(?:" + Array.from({length:60},(_,i)=>
   sounds[i%10]+sounds[10+i%12]).join("|") + ")(?=[년월일운]|[은는이가의과와에로]|[^가-힣]|$)","g");
-const annotated = /([가-힣])\(([甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥])\)/gu;
-const plain = (s:string)=>s.replace(annotated," ").replace(gods," ").replace(jargon," ").replace(ganji," ");
-function checkTerms(now:Fields,prior:Fields,issues:string[]) {
+const plain = (s:string)=>s.replace(gods," ").replace(jargon," ").replace(ganji," ");
+export function publicIssues(now:Fields, year?:number) {
+  const issues:string[]=[];
   const all=lines(now).join(" ");
-  const han=(s:string)=>s.match(/\p{Script=Han}/gu)?.length??0;
-  if (han(all) && (han(all)+han(lines(prior).join(" "))>1 ||
-    han(all.replace(annotated, (full,k,h)=>sounds[signs.indexOf(h)]===k ? "" : full)))) {
-    issues.push("한자 간지를 빼고 한글 옆 괄호 한자만 전체 한 번까지");
-  }
-  for (const [key,value] of Object.entries(now)) {
-    const s=Array.isArray(value)?value.join(" "):String(value);
-    const terms=s.match(gods)??[];
-    if(key==="months" && (terms.length || han(s) || s.match(ganji) || s.match(jargon))) {
-      issues.push("월별은 간지와 십성 없이 생활 언어로");
-    } else if(terms.length>1) issues.push(key+" 십성은 하나만 남겨 쉽게 설명");
-  }
-  if(typeof now.title==="string" && /직장|회사|일에선|학업/.test(now.title) && /연애|사랑|연인/.test(now.title))
+  if (/작년|지난\s*해|전년/.test(all) || (year && all.includes((year-1)+"년")))
+    issues.push("전년 비교 없이 대상 연도만 설명");
+  if (/\p{Script=Han}|명리|십신|지장간|오행|일주(?!일)|월주|시주|연주(?!하)|[자축인묘진사오미신유술해]{2}(충|합|해가|형살)|(?:^|\s)(합|충|해)(?:을|를|이|가|으로)?\s*(?:이루|맺|성립|들어오|작용)|(?:^|\s)(합|충)(?:이|을|과|으로|\s|$)/u.test(all)
+    || all.replace(/정해(?=\s|[.?!])/gu,"").match(ganji) || all.match(gods) || all.match(/(?<![가-힣])(?:사주|원국|세운(?!\s+(?:계획|목표|약속|일정|예산|방침|원칙))|대운|월운|일간|일지|월지|연지|시지|육합|삼합|반합|십성|재성|관성|인성|식상|비겁|천간|지지(?!하|해|받)|간지|신강|신약)/))
+    issues.push("한자와 명리 용어를 일상어로 바꾸기");
+  if (typeof now.title==="string" && /기준|루틴|속도|흐름|정비|조율/.test(now.title))
+    issues.push("제목에서 추상어를 빼고 구체적인 결론 하나 쓰기");
+  if (typeof now.title==="string" && /직장|회사|일에선|학업/.test(now.title) && /연애|사랑|연인/.test(now.title))
     issues.push("제목은 한 가지 결론만");
+  for (const [key,v] of Object.entries(now)) {
+    if (["money","health","love","career","relationships"].includes(key) && typeof v==="string"){
+      const h=v.split("\n")[0].trim();
+      if (h.length<6 || /^(직업|학업|사업|진로|직장|연애|결혼|인간관계|건강|재물|금전|운|[ ·/])+$/u.test(h))
+        issues.push(key+"의 내용을 한 줄로 보여주는 제목 필요");
+    }
+  }
+  return issues;
 }
 
 export async function auditReading(now: Fields, prior: Fields = {}) {
   const issues: string[] = [];
   const text = lines(now);
-  checkTerms(now,prior,issues);
+
   if (text.some(line=>/사주예요|있답니다|있겠어요|할 여지가 보여요|흐름이 연결돼요|감당할 범위가 따릅니다|결과를 단정하기 어려워요/u.test(line))) issues.push("예시의 자연스러운 종결 표현으로 수정");
-  const starts = Array.isArray(now.paragraphs) ? now.paragraphs : [now.overview,now.comparison];
+  const starts = Array.isArray(now.paragraphs) ? now.paragraphs : [now.overview];
   starts.forEach((s, i) => {
     const first = typeof s === "string" && s.match(/^[^가-힣A-Za-z0-9]*(원래|다만|올해는|지난해가)(?![가-힣])/u);
     if (first) issues.push("도입 " + (i+1) + " " + first[1]);

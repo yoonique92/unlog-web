@@ -3,7 +3,7 @@ import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
 import { savedReading } from "../db/repositories/yearlyReadingRepository";
-import { auditReading } from "./yearlyVoiceAudit";
+import { auditReading, publicIssues } from "./yearlyVoiceAudit";
 import { approvedExamples, planInstructions, previewInstructions, paidInstructions, paidStages } from "../prompts/yearlyReading";
 import { readingSource } from "./yearlyReadingInput";
 import type { Detail, Situation } from "../yearlyReading";
@@ -16,7 +16,7 @@ const optionalSection = z.string().nullable();
 const field = z.string().trim().min(1).regex(/^[^\r\n*]+$/);
 const topic = z.strictObject({ heading:field, change:field, action:field, reason:field, takeaway:field });
 const paid = z.strictObject({
-  overview: z.string(), comparison: optionalSection, health: z.string(), money: z.string(),
+  overview: z.string(), title: field, health: z.string(), money: z.string(),
   career: z.string(), love: z.string(), relationships: z.string(),
   opportunities: optionalSection, months: z.array(optionalSection).length(12),
 });
@@ -27,7 +27,7 @@ const plan = z.strictObject({
 const formats = {
   plan: zodTextFormat(plan, "yearly_plan"),
   preview: zodTextFormat(preview.extend({ basis }), "yearly_preview"),
-  year: zodTextFormat(z.strictObject({ overview:field, comparison:field, money:topic, health:topic, basis }), "yearly_year"),
+  year: zodTextFormat(z.strictObject({ overview:field, money:topic, health:topic, basis }), "yearly_year"),
   life: zodTextFormat(z.strictObject({ career:topic, love:topic, relationships:topic, opportunities:field, basis }), "yearly_life"),
   calendar: zodTextFormat(z.strictObject({months:z.array(field).length(12),basis}), "yearly_calendar"),
 };
@@ -84,6 +84,18 @@ function parsePaid(value: unknown) {
   return result;
 }
 
+export function coreConclusion(value:unknown) {
+  const {paragraphs}=preview.parse(value);
+  const core=paragraphs[0].split(/(?<=[.!?])\s+/u)[1]?.trim();
+  if (!core || core.length<8 || !core.endsWith(".")) throw Error("Missing yearly conclusion");
+  return core;
+}
+export function matchesPreview(value:unknown, detail:{title?:string;overview?:string|null}) {
+  const first=preview.parse(value);
+  const sentences=detail.overview?.trim().split(/(?<=[.!?])\s+/u) ?? [];
+  return detail.title===first.title && sentences.length>=3 && sentences.at(-1)===coreConclusion(first);
+}
+
 type Stage = keyof typeof formats;
 type Progress = (detail: Partial<Detail>) => void;
 const clientForReading = () => new OpenAI({ timeout: 90000, maxRetries: 0 });
@@ -120,6 +132,14 @@ async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Rec
       return [key,v];
     })) as Record<string,string|string[]>;
     const violations = await auditReading(visible, pending ? await pending : prior);
+    const source=data as {year?:number;preview?:unknown};
+    const required=publicIssues(visible,source.year);
+    if (kind==="preview") {
+      try { coreConclusion(visible); } catch { required.push("첫 문단 두 번째에 핵심 결론을 온전한 한 문장으로 쓰기"); }
+    }
+    if (kind==="year" && !matchesPreview(source.preview,{title:preview.parse(source.preview).title,overview:String(visible.overview)}))
+      required.push("종합운은 성향과 질문 답변 뒤 마지막 문장에 conclusion 원문을 그대로 넣기");
+    violations.push(...required);
     const start = kind === "preview" ? visible.paragraphs[0] : kind === "year" ? visible.overview : null;
     if (typeof start === "string" && !/^\{\{name\}\} 님은 [^.!?]+분이에요[.!]/.test(start))
       violations.push("성향부터 시작: {{name}} 님은 …한 분이에요.");
@@ -141,6 +161,7 @@ async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Rec
       revision = { draft: result, violations };
       continue;
     }
+    if (required.length) { console.warn("yearly.rejected",kind,required); throw Error("Invalid yearly content"); }
     if (violations.length) console.warn("yearly.style.remaining", kind, violations);
     return { result:visible, basis: evidence };
   }
@@ -149,7 +170,9 @@ async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Rec
 export async function generateReading(kind: "paid" | "preview", data: object, publish?: Progress) {
   const client = clientForReading();
   if (kind === "preview") return requestPart(client, kind, data);
-  const result: Record<string, unknown> = {};
+  const free=preview.parse((data as {preview:unknown}).preview);
+  data={...data,conclusion:coreConclusion(free)};
+  const result: Record<string, unknown> = {title:free.title};
   const evidence: string[] = [];
   const budget = {left:1};
   const first = await requestPart(client,"year",{...data,previous:{result:{},basis:[]}},result,budget);
@@ -171,7 +194,9 @@ export async function generateReading(kind: "paid" | "preview", data: object, pu
   if (months.status==="rejected") throw months.reason;
   Object.assign(result,months.value.result);
   evidence.push(...months.value.basis);
-  return { result: parsePaid(result), basis: evidence };
+  const final=parsePaid(result);
+  if (!matchesPreview(free,final)) throw Error("Yearly conclusion changed");
+  return { result: final, basis: evidence };
 }
 
 export function yearlyReader(userId: string, year: number, situation: Situation,
@@ -184,7 +209,7 @@ export function yearlyReader(userId: string, year: number, situation: Situation,
   }
   const forDisplay = (detail:Partial<Detail>) => detail.overview
     ? {...detail,overview:personalize(detail.overview)} : detail;
-  const key = { userId, year, ...situation, profileKey: "v4:" + profileKey };
+  const key = { userId, year, ...situation, profileKey: "v5:" + profileKey };
   const readPlan = () => savedReading(key, "plan", value => plan.parse(value), async () => {
     const part = await requestPart(clientForReading(), "plan", chart);
     return { result: plan.parse({ ...part.result, basis: part.basis }), basis: part.basis };
@@ -209,6 +234,7 @@ export function yearlyReader(userId: string, year: number, situation: Situation,
         }, part=>publish?.(forDisplay(part)));
         return { result: parsePaid(part.result), basis: part.basis };
       });
+      if (!matchesPreview(storedPreview,stored)) throw Error("Cached conclusion changed");
       return {...stored,overview:personalize(stored.overview ?? "")};
     },
   };
