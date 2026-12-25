@@ -29,7 +29,7 @@ const characterByDayPillar: Record<SupportedDayPillar, Record<DrawState, string>
     result: "/image/home/gapo-result-v2.png",
   },
   갑진: {
-    idle: "/image/home/gapjin-idle-v2.png",
+    idle: "/image/home/gapjin-idle-v3.png",
     drawing: "/image/home/gapjin-drawing-v2.png",
     result: "/image/home/gapjin-result-v2.png",
   },
@@ -180,7 +180,8 @@ export default function HomeFortuneDraw() {
   const viewportRef = useRef<HTMLElement>(null);
   const drawInProgress = useRef(false);
   const resultOpener = useRef<HTMLButtonElement | null>(null);
-  const activeCharacterDayPillar = characterDayPillar ?? "신미";
+  const activeCharacterDayPillar =
+    characterDayPillar === null || characterDayPillar === "신미" ? "갑진" : characterDayPillar;
   useEffect(() => {
     let isCancelled = false;
     let requestVersion = 0;

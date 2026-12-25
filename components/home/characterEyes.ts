@@ -1,4 +1,4 @@
-// Eye-only overlays measured against each existing 1254×1254 idle asset.
+// Eye-only overlays measured against each idle asset.
 // Coordinates include the original transparent margins; images remain unchanged.
 export type CharacterEye = {
   x: number; y: number; width: number; height: number;
@@ -42,23 +42,9 @@ export const characterEyes: Record<string, readonly CharacterEye[]> = {
       "bottom": "#edf5fc"
     }
   ],
-  "/image/home/gapjin-idle-v2.png": [
-    {
-      "x": 74.482,
-      "y": 40.829,
-      "width": 5.343,
-      "height": 10.686,
-      "top": "#c7e1f8",
-      "bottom": "#cce5fc"
-    },
-    {
-      "x": 53.748,
-      "y": 41.308,
-      "width": 10.128,
-      "height": 11.483,
-      "top": "#d0e8fc",
-      "bottom": "#e5f4fd"
-    }
+  "/image/home/gapjin-idle-v3.png": [
+    { x: 36.1, y: 38.2, width: 7.7, height: 7.9, top: "#f8e5e2", bottom: "#f7e4e0" },
+    { x: 55.4, y: 38.1, width: 7.8, height: 8.1, top: "#f6e4e0", bottom: "#f5e0dc" }
   ],
   "/image/home/gapsul-idle.png": [
     {
