@@ -1,5 +1,5 @@
-:HL["/unlog-web/_next/static/css/61e755f5d6e59fd0.css","style"]
+:HL["/unlog-web/_next/static/css/269fbbbd5e1aeb71.css","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":"detail","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"saju","h":96,"c":"$Q2"}]]
-0:{"b":"VTS5yFI4CQFdbH7holKME","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"ttBAcCCW6smb7yDfk_W_F","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
