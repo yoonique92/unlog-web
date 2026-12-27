@@ -1,13 +1,24 @@
 .interior {
-  --scene-rise: 20px;
+  container-type: size;
   background: #f5dcc4;
 }
+.interior .room {
+  /* Cover the viewport and crop the image and its diary anchor together. */
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: max(100%, 56.25cqh);
+  height: max(100%, calc(100cqw * 16 / 9));
+}
+.artwork {
+  object-fit: cover;
+}
 .record {
-  /* Notebook center x=441/864, with the tail above its y=840 top edge. */
+  /* Center the pointer on the fold, just above the pages at (438, 840). */
   cursor: pointer;
   touch-action: manipulation;
-  --record-x: 51%;
-  --record-y: 53.5%;
+  --record-x: 50.6944%;
+  --record-y: calc(54.6875% - 9px);
   left: var(--record-x);
   top: var(--record-y);
 }
