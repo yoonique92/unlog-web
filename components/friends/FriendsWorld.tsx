@@ -1015,6 +1015,7 @@ export default function FriendsWorld() {
           touch-pan-y
         "
         style={{
+          width: "100%",
           aspectRatio: "2 / 3",
           minHeight: 600,
         }}
