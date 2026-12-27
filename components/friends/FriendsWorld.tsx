@@ -126,8 +126,11 @@ type FriendSlot = {
    정원 설정
 ======================================== */
 
-// Use the same original garden artwork for each existing garden page.
-const gardenBackground = "/image/friends/friends_bgr_garden_v2.webp";
+const gardenBackgrounds = [
+  "/image/friends/garden-treehouse.webp",
+  "/image/friends/garden-fountain.webp",
+  "/image/friends/garden-picnic.webp",
+] as const;
 
 const FRIENDS_LIMIT_NOTICE_STORAGE_KEY =
   "unlog_friends_24_limit_notice_dismissed";
@@ -615,11 +618,25 @@ export default function FriendsWorld() {
       currentListPage,
       totalGardenPages
     );
-  const currentGardenFriends =
-    getFriendsForPage(
-      gardenFriends,
-      currentGardenPage
-    );
+  const gardenTrack = useRef<HTMLDivElement>(null);
+  const [visibleGardenPage, setVisibleGardenPage] = useState(0);
+  const displayedPage = getGardenPageIndex(visibleGardenPage, totalGardenPages);
+
+  // Keep the current garden on screen while a slow connection decodes the
+  // destination. Cancel stale requests when the user reverses direction.
+  useEffect(() => {
+    let cancelled = false;
+    const pages = Array.from(gardenTrack.current?.children ?? []);
+    const pending = pages
+      .slice(Math.min(displayedPage, currentGardenPage), Math.max(displayedPage, currentGardenPage) + 1)
+      .flatMap(page => Array.from(page.querySelectorAll("img")))
+      .filter(image => !image.complete && typeof image.decode === "function");
+    void Promise.allSettled(pending.map(image => image.decode())).then(() => {
+      if (!cancelled) setVisibleGardenPage(currentGardenPage);
+    });
+    return () => { cancelled = true; };
+  }, [currentGardenPage, displayedPage, totalGardenPages]);
+
   const currentListFriends =
     getFriendsForPage(
       friends,
@@ -998,19 +1015,8 @@ export default function FriendsWorld() {
           touch-pan-y
         "
         style={{
-          backgroundImage:
-            `url('${gardenBackground}')`,
           aspectRatio: "2 / 3",
           minHeight: 600,
-
-          backgroundSize:
-            "cover",
-
-          backgroundPosition:
-            "top center",
-
-          backgroundRepeat:
-            "no-repeat",
         }}
       >
         {/* 상단 */}
@@ -1084,117 +1090,132 @@ export default function FriendsWorld() {
           </div>
         </div>
 
-        {/* 정원 캐릭터 */}
-
+        {/* Keep each garden and its characters on the same moving panel. */}
         <div
-          className="
-            absolute
-            inset-0
-            z-20
-          "
+          ref={gardenTrack}
+          className="absolute inset-0 z-20 flex transition-transform duration-300 ease-out motion-reduce:transition-none"
+          style={{ transform: `translateX(-${displayedPage * 100}%)` }}
         >
-          {currentGardenFriends.map(
-            (friend, index) => {
-              const slot =
-                friendSlots[
-                  index
-                ];
+          {Array.from({ length: totalGardenPages }, (_, pageIndex) => (
+            <div
+              key={pageIndex}
+              className="relative h-full w-full shrink-0 overflow-hidden"
+              inert={pageIndex !== displayedPage}
+            >
+              <Image
+                src={gardenBackgrounds[pageIndex % gardenBackgrounds.length]}
+                alt=""
+                fill
+                unoptimized
+                loading="eager"
+                draggable={false}
+                className="pointer-events-none select-none object-cover object-top"
+              />
+              {getFriendsForPage(gardenFriends, pageIndex).map(
+                  (friend, index) => {
+                    const slot =
+                      friendSlots[
+                        index
+                      ];
 
-              return (
-                <button
-                  key={friend.id}
-                  type="button"
-                  onClick={() =>
-                    openFriendPopup(
-                      friend
-                    )
+                    return (
+                      <button
+                        key={friend.id}
+                        type="button"
+                        onClick={() =>
+                          openFriendPopup(
+                            friend
+                          )
+                        }
+                        className="
+                          absolute
+                          z-30
+                          flex
+                          -translate-x-1/2
+                          flex-col
+                          items-center
+                          border-0
+                          bg-transparent
+                          p-[10px]
+                          touch-manipulation
+                          select-none
+                        "
+                        style={{
+                          left:
+                            slot.left,
+
+                          top:
+                            slot.top,
+
+                          WebkitTapHighlightColor:
+                            "transparent",
+                        }}
+                      >
+                        <div
+                          className="
+                            mb-[8px]
+                            rounded-full
+                            border
+                            border-white/30
+                            bg-[#7861D9]/65
+                            px-[13px]
+                            py-[1px]
+                            shadow-[0_2px_7px_rgba(54,38,120,0.18)]
+                            backdrop-blur-[2px]
+                          "
+                          style={friend.previewGardenBubbleStyle}
+                        >
+                          <span
+                            className="
+                              relative
+                              -top-[1px]
+                              whitespace-nowrap
+                              text-[11px]
+                              font-semibold
+                              leading-[18px]
+                              text-white
+                            "
+                          >
+                            {friend.name}
+                          </span>
+                        </div>
+
+                        <Image
+                          src={
+                            friend.image
+                          }
+                          alt={
+                            friend.name
+                          }
+                          width={
+                            friend.width
+                          }
+                          height={
+                            friend.width
+                          }
+                          loading="eager"
+                          draggable={
+                            false
+                          }
+                          className="
+                            -mt-[10px]
+                            h-auto
+                            select-none
+                            object-contain
+                            drop-shadow-sm
+                          "
+                          style={{
+                            width:
+                              `${friend.width}px`,
+                            ...friend.previewGardenStyle,
+                          }}
+                        />
+                      </button>
+                    );
                   }
-                  className="
-                    absolute
-                    z-30
-                    flex
-                    -translate-x-1/2
-                    flex-col
-                    items-center
-                    border-0
-                    bg-transparent
-                    p-[10px]
-                    touch-manipulation
-                    select-none
-                  "
-                  style={{
-                    left:
-                      slot.left,
-
-                    top:
-                      slot.top,
-
-                    WebkitTapHighlightColor:
-                      "transparent",
-                  }}
-                >
-                  <div
-                    className="
-                      mb-[8px]
-                      rounded-full
-                      border
-                      border-white/30
-                      bg-[#7861D9]/65
-                      px-[13px]
-                      py-[1px]
-                      shadow-[0_2px_7px_rgba(54,38,120,0.18)]
-                      backdrop-blur-[2px]
-                    "
-                    style={friend.previewGardenBubbleStyle}
-                  >
-                    <span
-                      className="
-                        relative
-                        -top-[1px]
-                        whitespace-nowrap
-                        text-[11px]
-                        font-semibold
-                        leading-[18px]
-                        text-white
-                      "
-                    >
-                      {friend.name}
-                    </span>
-                  </div>
-
-                  <Image
-                    src={
-                      friend.image
-                    }
-                    alt={
-                      friend.name
-                    }
-                    width={
-                      friend.width
-                    }
-                    height={
-                      friend.width
-                    }
-                    draggable={
-                      false
-                    }
-                    className="
-                      -mt-[10px]
-                      h-auto
-                      select-none
-                      object-contain
-                      drop-shadow-sm
-                    "
-                    style={{
-                      width:
-                        `${friend.width}px`,
-                      ...friend.previewGardenStyle,
-                    }}
-                  />
-                </button>
-              );
-            }
-          )}
+                )}
+            </div>
+          ))}
         </div>
 
         {/* 좌우 화살표 */}
