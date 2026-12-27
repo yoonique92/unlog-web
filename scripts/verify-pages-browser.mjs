@@ -51,7 +51,7 @@ try {
     });
     await check(tag + "house / diary / mood / tabs / calendar", async () => {
       await open("house/");
-      await loaded(page.locator('img[src*="loghouse-interior.webp"]').first());
+      await loaded(page.locator('img[src*="loghouse-interior-oak.webp"]').first());
       await page.getByRole("button", { name: "오늘의 기록", exact: true }).click();
       const dialog = page.getByRole("dialog");
       await dialog.waitFor();
