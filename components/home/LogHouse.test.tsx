@@ -16,6 +16,6 @@ it("offers an outdoor home exit and an accessible record entry point", () => {
   expect(screen.getByRole("button", { name: "오늘의 기록" })).toBeTruthy();
   expect(screen.queryByText("TEST 버전")).toBeNull();
   expect(screen.queryByText("오늘의 운세")).toBeNull();
-  expect(container.querySelector("img")?.getAttribute("src")).toBe("/image/home/loghouse-interior.webp");
+  expect(container.querySelector("img")?.getAttribute("src")).toBe("/image/home/loghouse-interior-oak.webp");
   expect(container.querySelector("[data-day-pillar]")).toBeNull();
 });
