@@ -822,7 +822,7 @@ export default function FriendsWorld() {
             onClick={() => goToRelationshipDetail(bestMatch.friend)}
             className="absolute left-1/2 top-[calc(79%_-_3px)] z-40 flex h-[9.5%] min-h-[34px] w-[60%] -translate-x-1/2 items-center justify-center rounded-full bg-linear-to-b from-[#d2adfa] to-[#a575dd] px-3 text-[clamp(14px,4.6cqw,20px)] leading-none font-extrabold whitespace-nowrap text-white shadow-[inset_0_1px_2px_#ffffff80,inset_0_-2px_3px_#7940ac55,0_3px_6px_#79369b38] text-shadow-sm active:brightness-95"
           >
-            <span>궁합 보기</span>
+            <span>오늘의 궁합 확인하기</span>
             <ChevronRight aria-hidden="true" className="ml-1 size-[1.15em] shrink-0" strokeWidth={3} />
           </button>
         )}
