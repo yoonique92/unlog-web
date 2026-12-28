@@ -15,10 +15,10 @@ const preview = z.strictObject({
 const optionalSection = z.string().nullable();
 const field = z.string().trim().min(1).regex(/^[^\r\n*]+$/);
 // Only action takes an imperative. Keep headings and explanations declarative.
-const statement = z.string().regex(/^[^\r\n*]+[^세셔]요[.!]?$/);
+const statement = z.string().regex(/^[^\r\n*]{1,135}[^세셔]요[.!]?$/);
 const topic = z.strictObject({
   heading:z.string().regex(/^[가-힣][^\r\n*]{5,26}[가-힣]$/), change:statement,
-  action:z.string().regex(/^[^\r\n*.!?]+세요[.!]?$/), reason:statement, takeaway:statement
+  action:z.string().regex(/^[^\r\n*.!?,，]{2,60}세요[.!]?$/), reason:statement, takeaway:statement
 });
 const paid = z.strictObject({
   overview: z.string(), title: field, health: z.string(), money: z.string(),
