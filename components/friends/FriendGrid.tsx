@@ -68,7 +68,7 @@ export default function FriendGrid<T extends Entry>({ matches, best, onSelect }:
                     className="size-full translate-y-[12%] scale-[1.24] object-contain" />
                 </span>
               </span>
-              <span className="mt-[1cqw] max-w-full truncate px-1 text-[4cqw] leading-tight font-extrabold">{match.friend.name}</span>
+              <span className="mt-[1cqw] max-w-full truncate px-1 text-[3.75cqw] leading-[5cqw] font-extrabold">{match.friend.name}</span>
             </button>
           ))}
           {!visible.length && <p role="status" className="col-span-4 self-center text-center text-sm">{matches.length ? "검색 결과가 없어요." : "친구를 초대해 보세요."}</p>}
