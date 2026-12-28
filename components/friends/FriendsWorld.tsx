@@ -717,6 +717,20 @@ export default function FriendsWorld() {
             maskImage: "linear-gradient(to bottom, black 78%, rgba(0,0,0,0.85) 80%, rgba(0,0,0,0.15) 84%, transparent 86%)",
           }}
         />
+        {/* 신미 원본의 발끝(1217/1254)을 단상 윗면 중앙에 맞춥니다. */}
+        <div className="pointer-events-none absolute top-[29.6%] left-1/2 aspect-square w-[38%] -translate-x-1/2 select-none">
+          <div aria-hidden="true" className="absolute bottom-[1%] left-1/2 h-[6%] w-[54%] -translate-x-1/2 rounded-full bg-[#995930]/25 blur-[0.7cqw]" />
+          <Image
+            src="/image/home/shinmi-outdoor.png"
+            alt="신미 캐릭터"
+            width={1254}
+            height={1254}
+            unoptimized
+            loading="eager"
+            draggable={false}
+            className="relative size-full object-contain"
+          />
+        </div>
         {/* 상단 */}
 
         <div

@@ -7,21 +7,6 @@ type Entry = {
   relationship: { todayChemistryScore: number };
 };
 
-function Crown() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 36 26" className="absolute -top-[19%] left-1/2 z-10 w-[43%] -translate-x-1/2 drop-shadow-sm">
-      <linearGradient id="friend-gold" x1="0" y1="0" x2="0" y2="1">
-        <stop stopColor="#ffb732"/><stop offset=".52" stopColor="#ffec86"/><stop offset="1" stopColor="#ef920e"/>
-      </linearGradient>
-      <g fill="url(#friend-gold)" stroke="#e69719" strokeWidth=".45">
-        <path d="M4 7Q14 18 18 3Q22 18 32 7L29 21H7Z"/>
-        <rect x="6" y="19" width="24" height="5" rx="2.5"/>
-        <circle cx="4" cy="7" r="3"/><circle cx="18" cy="4" r="3"/><circle cx="32" cy="7" r="3"/>
-      </g>
-    </svg>
-  );
-}
-
 export default function FriendGrid<T extends Entry>({ matches, best, onSelect }: {
   matches: T[];
   best: T | null;
@@ -78,7 +63,6 @@ export default function FriendGrid<T extends Entry>({ matches, best, onSelect }:
               aria-label={match.friend.name + (match === best ? ", 오늘의 찰떡 친구" : "")}
               className="flex min-w-0 flex-col items-center pt-[3.4cqw] focus-visible:outline-offset-[-3px] active:scale-95">
               <span className="relative size-[19cqw]">
-                {match === best && <Crown />}
                 <span className="block size-full overflow-hidden rounded-full border-2 border-white bg-[#fffafd] shadow-[0_3px_5px_#96607030,inset_0_-3px_8px_#f6deed]">
                   <Image src={match.friend.image} alt={match.friend.name} width={160} height={160} draggable={false}
                     className="size-full translate-y-[12%] scale-[1.24] object-contain" />
