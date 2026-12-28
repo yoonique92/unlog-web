@@ -726,7 +726,7 @@ export default function FriendsWorld() {
             className="relative size-full object-contain"
           />
         </div>
-        <div className="relative z-40 flex justify-end px-5 pt-[calc(1.75rem_-_5px)]">
+        <div className="relative z-40 flex justify-end px-5 pt-[calc(1.75rem_-_15px)]">
           <button
             type="button"
             onClick={createInvite}
@@ -752,9 +752,19 @@ export default function FriendsWorld() {
               : "+ 친구 초대"}
           </button>
         </div>
-        <h1 className="absolute top-[calc(15.4%_+_30.5px)] w-full -translate-y-1/2 text-center text-[6.4cqw] leading-tight font-extrabold tracking-[-0.04em] text-[#542E20]">
-          오늘의 찰떡 궁합
-        </h1>
+        <div className="absolute bottom-[70.5%] flex w-full flex-col items-center gap-[1cqw] text-[#542E20]">
+          <h1 className="text-[6.4cqw] leading-none font-extrabold tracking-[-0.04em]">
+            오늘의 찰떡 궁합
+          </h1>
+          {bestMatch && (
+            <span
+              className="max-w-[65%] truncate rounded-full bg-[#fffaf6] px-[3.6cqw] text-[3.8cqw] leading-[5.8cqw] font-bold shadow-[0_2px_4px_#744b6026]"
+              title={bestMatch.friend.name}
+            >
+              {bestMatch.friend.name}
+            </span>
+          )}
+        </div>
         {bestMatch && (
           <button
             type="button"
