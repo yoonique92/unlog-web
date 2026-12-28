@@ -757,12 +757,16 @@ export default function FriendsWorld() {
             오늘의 찰떡 궁합
           </h1>
           {bestMatch && (
-            <span
-              className="max-w-[65%] truncate rounded-full bg-[#fffaf6] px-[3.6cqw] text-[3.8cqw] leading-[5.8cqw] font-bold shadow-[0_2px_4px_#744b6026]"
-              title={bestMatch.friend.name}
-            >
-              {bestMatch.friend.name}
-            </span>
+            <div className="flex h-[5.8cqw] w-full items-end justify-center">
+              <div className="max-w-[65%] rounded-full border border-white/30 bg-[#7861D9]/65 px-[13px] py-[1px] shadow-[0_2px_7px_rgba(54,38,120,0.18)] backdrop-blur-[2px]">
+                <span
+                  className="relative -top-[1px] block truncate text-[11px] leading-[min(18px,calc(5.8cqw_-_4px))] font-semibold text-white"
+                  title={bestMatch.friend.name}
+                >
+                  {bestMatch.friend.name}
+                </span>
+              </div>
+            </div>
           )}
         </div>
         {bestMatch && (
