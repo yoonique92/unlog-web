@@ -757,7 +757,7 @@ export default function FriendsWorld() {
         pb-[100px]
       "
     >
-      {/* 원본 하단 12%는 완전히 투명하므로 목록과 겹쳐 배치합니다. */}
+      {/* 단상 아래 잔디가 끝나는 지점(86%) 전에 배경색으로 전환합니다. */}
       <section className="relative isolate -mb-[12%] aspect-square w-full">
         <Image
           src="/image/friends/logfriends_bg_261228_02.webp"
@@ -768,6 +768,9 @@ export default function FriendsWorld() {
           loading="eager"
           draggable={false}
           className="pointer-events-none absolute inset-0 h-auto w-full select-none"
+          style={{
+            maskImage: "linear-gradient(to bottom, black 78%, rgba(0,0,0,0.85) 80%, rgba(0,0,0,0.15) 84%, transparent 86%)",
+          }}
         />
         {/* 상단 */}
 
