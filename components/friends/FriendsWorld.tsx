@@ -754,7 +754,6 @@ export default function FriendsWorld() {
       className="
         relative
         min-h-full
-        bg-white
         pb-[100px]
       "
     >
@@ -850,7 +849,6 @@ export default function FriendsWorld() {
         className="
           relative
           z-30
-          bg-white
           px-4
           pb-8
           pt-6
@@ -942,7 +940,6 @@ export default function FriendsWorld() {
                     items-center
                     border-b
                     border-[#EEEAF2]
-                    bg-white
                     py-[13px]
                     text-left
                     transition
