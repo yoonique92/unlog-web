@@ -758,10 +758,7 @@ export default function FriendsWorld() {
       "
     >
       {/* 단상 아래 잔디가 끝나는 지점(86%) 전에 배경색으로 전환합니다. */}
-      <section
-        className="relative isolate -mb-[12%] aspect-square w-full"
-        style={{ background: "linear-gradient(to bottom, #f8deed 85%, transparent 93%)" }}
-      >
+      <section className="relative isolate -mb-[12%] aspect-square w-full">
         <Image
           src="/image/friends/logfriends_bg_261228_02.webp"
           alt=""
