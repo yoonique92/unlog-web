@@ -298,7 +298,11 @@ it("drops only optional examples to fit before saving",()=>{
   expect(()=>parsePreview({...preview,paragraphs:[trait.repeat(16),question]},true)).toThrow();
 });
 it("limits work and study to career and checks unbolded commands",()=>{
+  expect(scopeIssues({overview:"일상사를 나누며 서로의 마음을 시험하기 쉬워요."},true)).toEqual([]);
+  expect(scopeIssues({overview:"마음이 시험 기간에 급해요."},true)).not.toHaveLength(0);
   expect(scopeIssues({career:"회사에서"},true)).not.toHaveLength(0);
+  expect(scopeIssues({overview:"일상사를 나누며 서로의 마음을 시험하기 쉬워요."},true)).toEqual([]);
+  expect(scopeIssues({overview:"마음이 시험 기간에 급해요."},true)).not.toHaveLength(0);
   expect(scopeIssues({career:"회사에서"},false)).toEqual([]);
   expect(scopeIssues({overview:"일만 해요."},false)).not.toHaveLength(0);
   expect(scopeIssues({overview:"마음이 가벼워요.",career:"수업",money:"**돈을 아끼세요.**"},true)).toEqual([]);

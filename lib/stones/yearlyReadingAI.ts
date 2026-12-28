@@ -113,8 +113,8 @@ export function matchesPreview(value:unknown, detail:Record<string,unknown>) {
     && detail.overview.split("\n\n").length===2 && !repeatsFree(first,detail);
 }
 
-const company = /회사|업무|직장|직원|출근|퇴근|야근|동료|상사|(?<![가-힣])회의|직급|팀장|부서|보고서|거래처|입사|이직|인사평가|승진|사무실|연봉|급여|근무|직무|직책|프로젝트|직속|상급자|사내|사원|발주|고객사/;
-const studies = /학업|시험|(?<![가-힣])과제|수업|학교|진학|학기|학점|공부|교재|복습|전공/;
+const company = /회사|업무|직장|직원|출근|퇴근|야근|동료|(?<![가-힣])상사|(?<![가-힣])회의|직급|팀장|부서(?!지|져)|보고서|거래처|입사|이직|인사평가|승진|사무실|연봉|급여|근무|직무|직책|프로젝트|직속|상급자|사내|사원|발주|고객사/;
+const studies = /학업|시험(?!하|해|삼)|(?<![가-힣])과제|수업|학교|진학|학기|학점|공부|교재|복습|전공/;
 const directive = /(?:세요|십시오|합시다|해야 해요|해야 합니다|해 봐요|해봐요)[.!?]?(?:\s|$)/;
 export function scopeIssues(fields:Record<string,string|string[]>, student:boolean) {
   const issues:string[]=[];
@@ -150,6 +150,10 @@ async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Rec
   const promptData={...data} as Record<string,unknown>;
   delete promptData.nameExtra;
   if(kind!=="life") delete promptData.career;
+  if(kind!=="plan" && context.plan) {
+    // The annual plan already carries the chart judgment. Do not reinterpret raw pillars.
+    for(const key of ["pillars","periodLinks","relations","hiddenStems","tenGods","elements","dayMaster","strength","currentDaeun"]) delete promptData[key];
+  }
   if(kind==="plan") delete promptData.love;
   if(kind!=="plan" && kind!=="preview"){
     const free=preview.parse(promptData.preview);
@@ -164,7 +168,7 @@ async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Rec
   let revision: { draft: object; violations: string[] } | undefined;
   for (;;) {
     const response = await client.responses.create({
-      model: process.env.OPENAI_YEARLY_MODEL || "gpt-5.4",
+      model: (kind==="plan" && process.env.OPENAI_YEARLY_PLAN_MODEL) || process.env.OPENAI_YEARLY_MODEL || "gpt-5.4",
       reasoning: { effort: "medium" }, store: false, instructions,
       input: JSON.stringify({ ...promptData, revision }),
       text: { format: formats[kind] }, max_output_tokens: limit,
