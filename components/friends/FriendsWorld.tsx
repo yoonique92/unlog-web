@@ -253,8 +253,6 @@ export default function FriendsWorld() {
     );
   const [actualFriendCount, setActualFriendCount] =
     useState(0);
-  const [hasLoadedMemberFriends, setHasLoadedMemberFriends] = useState(false);
-  const displayedFriendCount = hasLoadedMemberFriends ? actualFriendCount : friends.length;
 
 
   const [
@@ -353,7 +351,6 @@ export default function FriendsWorld() {
       if (developmentMockCount !== null) {
         queueMicrotask(() => {
           setActualFriendCount(0);
-          setHasLoadedMemberFriends(false);
           setFriends(createDevelopmentMockFriends(developmentMockCount));
         });
         return;
@@ -372,7 +369,6 @@ export default function FriendsWorld() {
         // 401을 console.error로 기록하면 Next.js 개발 오류 오버레이가 뜬다.
         if (response.status === 401) {
           setActualFriendCount(0);
-          setHasLoadedMemberFriends(false);
           setFriends(developmentSampleFriends);
           return;
         }
@@ -409,7 +405,6 @@ export default function FriendsWorld() {
             }));
 
         setActualFriendCount(data.friends.length);
-        setHasLoadedMemberFriends(true);
 
         setFriends([
           ...developmentSampleFriends,
@@ -731,83 +726,42 @@ export default function FriendsWorld() {
             className="relative size-full object-contain"
           />
         </div>
-        {/* 상단 */}
-
-        <div
-          className="
-            relative
-            z-40
-            px-5
-            pt-7
-          "
-        >
-          <div
+        <div className="relative z-40 flex justify-end px-5 pt-[calc(1.75rem_-_5px)]">
+          <button
+            type="button"
+            onClick={createInvite}
+            disabled={
+              creatingInvite
+            }
             className="
-              flex
-              items-center
-              justify-between
-              gap-2
+              shrink-0
+              rounded-full
+              bg-white/95
+              px-4
+              py-[10px]
+              text-[12px]
+              font-bold
+              text-[#5A3FE0]
+              shadow-sm
+              disabled:opacity-60
             "
-            style={{ flexWrap: "wrap" }}
+            style={{ border: "1px solid #5A3FE0", padding: "9px 15px", whiteSpace: "nowrap" }}
           >
-            <div
-              className="shrink-0 rounded-full bg-white/95 px-4 py-[10px] text-[12px] font-bold text-[#5A3FE0] shadow-sm"
-              style={{ display: "flex", alignItems: "center", gap: 7, border: "1px solid #5A3FE0", padding: "9px 15px", whiteSpace: "nowrap" }}
-            >
-              <h1>나의 프렌즈</h1>
-              <span
-                role="status"
-                aria-label="친구 수"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  minWidth: 18,
-                  height: 18,
-                  padding: "0 4px",
-                  borderRadius: 5,
-                  backgroundColor: "#EEE8FA",
-                  fontWeight: 800,
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {displayedFriendCount}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={createInvite}
-              disabled={
-                creatingInvite
-              }
-              className="
-                shrink-0
-                rounded-full
-                bg-white/95
-                px-4
-                py-[10px]
-                text-[12px]
-                font-bold
-                text-[#5A3FE0]
-                shadow-sm
-                disabled:opacity-60
-              "
-              style={{ border: "1px solid #5A3FE0", padding: "9px 15px", whiteSpace: "nowrap" }}
-            >
-              {creatingInvite
-                ? "링크 만드는 중..."
-                : "+ 친구 초대"}
-            </button>
-          </div>
+            {creatingInvite
+              ? "링크 만드는 중..."
+              : "+ 친구 초대"}
+          </button>
         </div>
+        <h1 className="absolute top-[calc(15.4%_+_30.5px)] w-full -translate-y-1/2 text-center text-[6.4cqw] leading-tight font-extrabold tracking-[-0.04em] text-[#542E20]">
+          오늘의 찰떡 궁합
+        </h1>
         {bestMatch && (
           <button
             type="button"
             onClick={() => goToRelationshipDetail(bestMatch.friend)}
-            className="absolute left-1/2 top-[calc(79%_-_3px)] z-40 flex h-[9.5%] min-h-[34px] w-[60%] -translate-x-1/2 items-center justify-center rounded-full bg-linear-to-b from-[#d2adfa] to-[#a575dd] px-3 text-[clamp(14px,4.6cqw,20px)] leading-none font-extrabold whitespace-nowrap text-white shadow-[inset_0_1px_2px_#ffffff80,inset_0_-2px_3px_#7940ac55,0_3px_6px_#79369b38] text-shadow-sm active:brightness-95"
+            className="absolute left-1/2 top-[calc(79%_-_3px)] z-40 flex h-[9.5%] min-h-[34px] w-[46%] -translate-x-1/2 items-center justify-center rounded-full bg-linear-to-b from-[#d2adfa] to-[#a575dd] px-3 text-[clamp(14px,4.6cqw,20px)] leading-none font-extrabold whitespace-nowrap text-white shadow-[inset_0_1px_2px_#ffffff80,inset_0_-2px_3px_#7940ac55,0_3px_6px_#79369b38] text-shadow-sm active:brightness-95"
           >
-            <span>오늘의 궁합 확인하기</span>
+            <span>궁합 확인하기</span>
             <ChevronRight aria-hidden="true" className="ml-1 size-[1.15em] shrink-0" strokeWidth={3} />
           </button>
         )}
