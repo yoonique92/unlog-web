@@ -129,7 +129,8 @@ describe("yearly AI server", () => {
         expect(data.plan.theme).toBe("주제");
       }
       if (data.preview) {
-        expect(data.preview).toEqual(preview);
+        expect(data.preview).toEqual({title:preview.title,question});
+        expect(data.conclusion).toEqual(conclusion);
         expect(data.wolun).toHaveLength(12);
         expect(data.seyun.year).toBe(2027);
       }

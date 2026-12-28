@@ -17,7 +17,7 @@ const field = z.string().trim().min(1).regex(/^[^\r\n*]+$/);
 // Only action takes an imperative. Keep headings and explanations declarative.
 const statement = z.string().regex(/^[^\r\n*]+[^세셔]요[.!]?$/);
 const topic = z.strictObject({
-  heading:z.string().regex(/^[^\r\n*]+[^요.!?]$/), change:statement,
+  heading:z.string().regex(/^[가-힣][^\r\n*]{5,26}[가-힣]$/), change:statement,
   action:z.string().regex(/^[^\r\n*.!?]+세요[.!]?$/), reason:statement, takeaway:statement
 });
 const paid = z.strictObject({
@@ -34,7 +34,7 @@ const introduction=z.string().regex(/^\{\{name\}\} 님은 [^\r\n*.!?]+분이에�
 const twoParagraphs = z.strictObject({opening:field,reason:field});
 const formats = {
   plan: zodTextFormat(plan.omit({title:true}).extend({titles:z.array(field).length(3)}), "yearly_plan"),
-  preview: zodTextFormat(z.strictObject({hashtags:z.array(field).length(3),trait:introduction,conclusion:field,reason:field,scene:field,tension:field,detail:field,question:field,basis}), "yearly_preview"),
+  preview: zodTextFormat(z.strictObject({hashtags:z.array(field).length(3),trait:introduction,conclusion:field,reason:field,scene:field,tension:field,detail:field,question:z.string().regex(/^[^\n*.!?]+\?$/),basis}), "yearly_preview"),
   year: zodTextFormat(z.strictObject({ overview:twoParagraphs.extend({opening:introduction}), anchor:field, money:topic, health:topic, basis }), "yearly_year"),
   life: zodTextFormat(z.strictObject({ career:topic, love:topic, relationships:topic, opportunities:twoParagraphs, basis }), "yearly_life"),
   calendar: zodTextFormat(z.strictObject({months:z.array(field).length(12),basis}), "yearly_calendar"),
@@ -113,8 +113,8 @@ export function matchesPreview(value:unknown, detail:Record<string,unknown>) {
     && detail.overview.split("\n\n").length===2 && !repeatsFree(first,detail);
 }
 
-const company = /회사|업무|직장|직원|출근|퇴근|야근|동료|상사|회의|직급|팀장|부서|보고서|거래처|입사|이직|인사평가|승진|사무실|연봉|급여|근무|직무|직책|프로젝트|직속|상급자|사내|사원|발주|고객사/;
-const studies = /학업|시험|과제|수업|학교|진학|학기|학점|공부|교재|복습|전공/;
+const company = /회사|업무|직장|직원|출근|퇴근|야근|동료|상사|(?<![가-힣])회의|직급|팀장|부서|보고서|거래처|입사|이직|인사평가|승진|사무실|연봉|급여|근무|직무|직책|프로젝트|직속|상급자|사내|사원|발주|고객사/;
+const studies = /학업|시험|(?<![가-힣])과제|수업|학교|진학|학기|학점|공부|교재|복습|전공/;
 const directive = /(?:세요|십시오|합시다|해야 해요|해야 합니다|해 봐요|해봐요)[.!?]?(?:\s|$)/;
 export function scopeIssues(fields:Record<string,string|string[]>, student:boolean) {
   const issues:string[]=[];
@@ -151,6 +151,11 @@ async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Rec
   delete promptData.nameExtra;
   if(kind!=="life") delete promptData.career;
   if(kind==="plan") delete promptData.love;
+  if(kind!=="plan" && kind!=="preview"){
+    const free=preview.parse(promptData.preview);
+    // Only the canonical conclusion, title and final question are needed to continue.
+    promptData.preview={title:free.title,question:free.paragraphs[1].split(/(?<=[.!?])\s+/u).at(-1)};
+  }
   const instructions = kind === "plan" ? planInstructions : kind === "preview" ? previewInstructions :
     [paidInstructions, paidStages[kind], "basis는 이 부분의 핵심 근거와 제약만 항목마다 한 줄로 압축한다."].join("\n");
   const timeout = kind === "preview" || kind === "plan" ? 90000 : 59000;
