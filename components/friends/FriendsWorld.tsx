@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import Image from "next/image";
 import {
   useEffect,
@@ -241,6 +242,13 @@ function getDayPillarCharacterName(
    PAGE
 ======================================== */
 
+function companionSuffix(name: string) {
+  const last = name.charCodeAt(name.length - 1);
+  return last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 !== 0
+    ? "이와"
+    : "와";
+}
+
 export default function FriendsWorld() {
   const router = useRouter();
 
@@ -464,11 +472,7 @@ export default function FriendsWorld() {
 
   const totalFriendListPages =
     getFriendListPageCount(friends.length);
-  const currentListFriends =
-    getFriendsForPage(
-      friends,
-      currentListPage
-    );
+
 
   useEffect(() => {
     if (
@@ -488,14 +492,12 @@ export default function FriendsWorld() {
      친구 관계 계산
   ======================================== */
 
+  const todaySaju = getTodaySaju();
   const getRelationshipForFriend = (
     friend: FriendCharacter
   ) => {
     const currentMyDayPillar =
       myDayPillar || "갑자";
-
-    const todaySaju =
-      getTodaySaju();
 
     return getFriendRelationship({
       myDayPillar:
@@ -520,19 +522,15 @@ export default function FriendsWorld() {
      친구 팝업
   ======================================== */
 
-  const openFriendPopup = (
-    friend: FriendCharacter
-  ) => {
-    const relationship =
-      getRelationshipForFriend(
-        friend
-      );
-
-    setSelectedFriend({
-      friend,
-      relationship,
-    });
-  };
+  const matches = friends.map((friend) => ({
+    friend,
+    relationship: getRelationshipForFriend(friend),
+  }));
+  const currentListFriends = getFriendsForPage(matches, currentListPage);
+  const bestMatch = matches.reduce<SelectedFriend | null>((best, match) =>
+    !best || match.relationship.todayChemistryScore > best.relationship.todayChemistryScore
+      ? match
+      : best, null);
 
   const closeFriendPopup = () => {
     setSelectedFriend(null);
@@ -719,30 +717,13 @@ export default function FriendsWorld() {
      궁합 상세
   ======================================== */
 
-  const goToRelationshipDetail =
-    () => {
-      if (!selectedFriend)
-        return;
-
-      const params =
-        new URLSearchParams({
-          name:
-            selectedFriend
-              .friend.name,
-
-          dayPillar:
-            selectedFriend
-              .friend
-              .dayPillar,
-
-          image:
-            selectedFriend
-              .friend.image,
-
-          ...(selectedFriend.friend.pillars
-            ? { pillars: JSON.stringify(selectedFriend.friend.pillars) }
-            : {}),
-        });
+  const goToRelationshipDetail = (friend: FriendCharacter) => {
+      const params = new URLSearchParams({
+        name: friend.name,
+        dayPillar: friend.dayPillar,
+        image: friend.image,
+        ...(friend.pillars ? { pillars: JSON.stringify(friend.pillars) } : {}),
+      });
 
       router.push(
         `/friends/relationship?${params.toString()}`
@@ -758,7 +739,7 @@ export default function FriendsWorld() {
       "
     >
       {/* 단상 아래 잔디가 끝나는 지점(86%) 전에 배경색으로 전환합니다. */}
-      <section className="relative isolate -mb-[12%] aspect-square w-full">
+      <section className="relative -mb-[12%] [container-type:inline-size] aspect-square w-full">
         <Image
           src="/image/friends/logfriends_bg_261228_02.webp"
           alt=""
@@ -842,6 +823,17 @@ export default function FriendsWorld() {
             </button>
           </div>
         </div>
+        {bestMatch && (
+          <button
+            type="button"
+            onClick={() => goToRelationshipDetail(bestMatch.friend)}
+            className="absolute left-1/2 top-[79%] z-40 flex h-[9.5%] min-h-[34px] w-[60%] -translate-x-1/2 items-center justify-center rounded-full bg-linear-to-b from-[#d2adfa] to-[#a575dd] px-3 text-[clamp(14px,4.6cqw,20px)] leading-none font-extrabold whitespace-nowrap text-white shadow-[inset_0_1px_2px_#ffffff80,inset_0_-2px_3px_#7940ac55,0_3px_6px_#79369b38] text-shadow-sm active:brightness-95"
+          >
+            <span className="truncate">{bestMatch.friend.name}</span>
+            <span>{companionSuffix(bestMatch.friend.name)} 궁합 보기</span>
+            <ChevronRight aria-hidden="true" className="ml-1 size-[1.15em] shrink-0" strokeWidth={3} />
+          </button>
+        )}
       </section>
 
       {/* ========================================
@@ -913,11 +905,7 @@ export default function FriendsWorld() {
 
         <div className="mt-4">
           {currentListFriends.map(
-            (friend) => {
-              const relationship =
-                getRelationshipForFriend(
-                  friend
-                );
+            ({ friend, relationship }) => {
               const normalizedRoleTitle =
                 relationship.friendRoleTitle.trim();
               const roleTitleMatch = normalizedRoleTitle.match(
@@ -933,9 +921,7 @@ export default function FriendsWorld() {
                   }
                   type="button"
                   onClick={() =>
-                    openFriendPopup(
-                      friend
-                    )
+                    setSelectedFriend({ friend, relationship })
                   }
                   className="
                     flex
@@ -1587,7 +1573,7 @@ export default function FriendsWorld() {
             <button
               type="button"
               onClick={
-                goToRelationshipDetail
+                () => selectedFriend && goToRelationshipDetail(selectedFriend.friend)
               }
               className="
                 flex
