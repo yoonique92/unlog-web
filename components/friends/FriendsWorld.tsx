@@ -700,23 +700,25 @@ export default function FriendsWorld() {
         flex flex-col justify-between [container-type:inline-size]
       "
     >
-      {/* 단상 아래 잔디가 끝나는 지점(86%) 전에 배경색으로 전환합니다. */}
-      <section className="relative -mb-[12%] [container-type:inline-size] aspect-square w-full">
-        <Image
-          src="/image/friends/logfriends_bg_261228_02.webp"
-          alt=""
-          width={1254}
-          height={1254}
-          unoptimized
-          loading="eager"
-          draggable={false}
-          className="pointer-events-none absolute inset-0 h-auto w-full select-none"
-          style={{
-            maskImage: "linear-gradient(to bottom, black 78%, rgba(0,0,0,0.85) 80%, rgba(0,0,0,0.15) 84%, transparent 86%)",
-          }}
-        />
+      {/* 단상 중심(1096/1518)을 기준으로 배경과 캐릭터를 하단에 정렬합니다. */}
+      <section className="relative min-h-[91cqw] max-h-[128cqw] w-full flex-1 [container-type:inline-size]">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <Image
+            src="/image/friends/logfriends-sunlight.jpeg"
+            alt=""
+            width={1036}
+            height={1518}
+            unoptimized
+            loading="eager"
+            draggable={false}
+            className="pointer-events-none absolute bottom-[-18.2cqw] left-0 h-auto w-full select-none"
+            style={{
+              maskImage: "linear-gradient(to bottom, black 80.5%, rgba(0,0,0,0.85) 81.5%, rgba(0,0,0,0.15) 84%, transparent 85.5%)",
+            }}
+          />
+        </div>
         {/* 신미 원본의 발끝(1217/1254)을 단상 윗면 중앙에 맞춥니다. */}
-        <div className="pointer-events-none absolute top-[29.6%] left-1/2 aspect-square w-[38%] -translate-x-1/2 select-none">
+        <div className="pointer-events-none absolute bottom-[21.4cqw] left-1/2 aspect-square w-[38%] -translate-x-1/2 select-none">
           <div aria-hidden="true" className="absolute bottom-[1%] left-1/2 h-[6%] w-[54%] -translate-x-1/2 rounded-full bg-[#995930]/25 blur-[0.7cqw]" />
           <Image
             src="/image/home/shinmi-outdoor.png"
@@ -743,7 +745,7 @@ export default function FriendsWorld() {
               : "+ 친구 초대"}
           </button>
         </div>
-        <div className="absolute bottom-[70.5%] flex w-full flex-col items-center gap-[1cqw] text-[#542E20]">
+        <div className="absolute bottom-[59.5cqw] flex w-full flex-col items-center gap-[1cqw] text-[#542E20]">
           <h1 className="text-[6.4cqw] leading-none font-extrabold tracking-[-0.04em]">
             오늘의 찰떡 궁합
           </h1>
@@ -764,7 +766,7 @@ export default function FriendsWorld() {
           <button
             type="button"
             onClick={() => goToRelationshipDetail(bestMatch.friend)}
-            className={`${friendButtonStyle} absolute left-1/2 top-[calc(79%_-_3px)] z-40 flex h-[9.5%] min-h-[34px] w-[46%] -translate-x-1/2 items-center justify-center px-3 text-[clamp(14px,4.6cqw,20px)] leading-none`}
+            className={`${friendButtonStyle} absolute left-1/2 top-[calc(100%_-_10cqw)] z-40 flex h-[9.5cqw] min-h-[34px] w-[46%] -translate-x-1/2 items-center justify-center px-3 text-[clamp(14px,4.6cqw,20px)] leading-none`}
           >
             <span>궁합 확인하기</span>
             <ChevronRight aria-hidden="true" className="ml-1 size-[1.15em] shrink-0" strokeWidth={3} />
