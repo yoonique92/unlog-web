@@ -20,15 +20,15 @@ export default function FriendGrid<T extends Entry>({ matches, best, onSelect }:
   if (order === "name") visible.sort((a, b) => a.friend.name.localeCompare(b.friend.name, "ko"));
   if (order === "score") visible.sort((a, b) => b.relationship.todayChemistryScore - a.relationship.todayChemistryScore);
   const rows = Math.ceil(visible.length / 4);
-  const icon = "grid size-[8.5cqw] place-items-center rounded-full bg-gradient-to-b from-white to-[#faecf7] text-[#a476db] shadow-[0_2px_4px_#81567130]";
+  const icon = "grid size-[8.5cqw] place-items-center rounded-full bg-white/75 text-[#996dce] shadow-[0_1px_3px_#81567114]";
   function toggleSearch() {
     setQuery("");
     setSearching(!searching);
   }
 
   return (
-    <section aria-label="친구 목록" className="relative z-30 mt-[4%] shrink-0 pb-[calc(15px_-_1.6cqw)] rounded-t-[7cqw] border-t border-white bg-linear-to-b from-[#fff6fc] to-[#fceef8] text-[#5e382b] [container-type:inline-size]">
-      <div className="flex h-[14cqw] items-center gap-1 px-[5cqw]">
+    <section aria-label="친구 목록" className="relative z-30 mt-[4%] flex flex-[0.11_0_auto] flex-col pb-[calc(15px_-_3cqw)] rounded-t-[7cqw] border-t border-white bg-linear-to-b from-[#fff6fc] to-[#fceef8] text-[#5e382b] [container-type:inline-size]">
+      <div className="flex h-[13cqw] min-h-[44px] shrink-0 items-center gap-1 px-[5cqw]">
         {searching ? (
           <input autoFocus type="search" aria-label="친구 이름 검색" placeholder="친구 이름 검색"
             className="min-w-0 flex-1 rounded-full bg-white px-3 py-1 text-base outline-[#c799ed]"
@@ -39,11 +39,11 @@ export default function FriendGrid<T extends Entry>({ matches, best, onSelect }:
             친구 <span className="text-[#a77adf]">{matches.length}</span>
           </h2>
         )}
-        <button type="button" aria-label={searching ? "검색 닫기" : "친구 검색"} onClick={toggleSearch} className="grid size-[11cqw] place-items-center">
-          <span className={icon}>{searching ? <X size="58%" /> : <Search size="58%" strokeWidth={3} />}</span>
+        <button type="button" aria-label={searching ? "검색 닫기" : "친구 검색"} onClick={toggleSearch} className="grid size-[max(44px,11cqw)] place-items-center">
+          <span className={icon}>{searching ? <X size="58%" /> : <Search size="58%" strokeWidth={2.4} />}</span>
         </button>
-        <label className="relative grid size-[11cqw] place-items-center rounded-full focus-within:ring-2 focus-within:ring-purple-300">
-          <span className={icon}><ArrowUpDown size="58%" strokeWidth={3} /></span>
+        <label className="relative grid size-[max(44px,11cqw)] place-items-center rounded-full focus-within:ring-2 focus-within:ring-purple-300">
+          <span className={icon}><ArrowUpDown size="58%" strokeWidth={2.4} /></span>
           <select aria-label="친구 정렬" value={order} onChange={e => setOrder(e.target.value)} className="absolute inset-0 w-full cursor-pointer text-base opacity-0">
             <option value="default">기본 순</option>
             <option value="name">이름 순</option>
@@ -51,8 +51,8 @@ export default function FriendGrid<T extends Entry>({ matches, best, onSelect }:
           </select>
         </label>
       </div>
-      <div key={JSON.stringify([query, order, matches.length])} className="relative">
-        <div className="grid h-[60cqw] auto-rows-[30cqw] grid-cols-4 overflow-y-auto px-[3.5cqw] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      <div key={JSON.stringify([query, order, matches.length])} className="relative min-h-[60cqw] flex-1">
+        <div className="absolute inset-0 grid auto-rows-[50%] grid-cols-4 overflow-y-auto px-[3.5cqw] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           onScroll={({ currentTarget: el }) => {
             if (!thumb.current) return;
             const offset = Math.max(0, Math.min(el.scrollTop, el.scrollHeight - el.clientHeight));
@@ -61,9 +61,9 @@ export default function FriendGrid<T extends Entry>({ matches, best, onSelect }:
           {visible.map(match => (
             <button key={match.friend.id} type="button" onClick={() => onSelect(match)}
               aria-label={match.friend.name + (match === best ? ", 오늘의 찰떡 친구" : "")}
-              className="flex min-w-0 flex-col items-center pt-[3.4cqw] focus-visible:outline-offset-[-3px] active:scale-95">
+              className="flex min-w-0 flex-col items-center pt-[2cqw] focus-visible:outline-offset-[-3px] active:scale-95">
               <span className="relative size-[19cqw]">
-                <span className="block size-full overflow-hidden rounded-full border-2 border-white bg-[#fffafd] shadow-[0_3px_5px_#96607030,inset_0_-3px_8px_#f6deed]">
+                <span className="block size-full overflow-hidden rounded-full border border-white/70 bg-[#fffafd] shadow-[0_2px_4px_#96607018]">
                   <Image src={match.friend.image} alt={match.friend.name} width={160} height={160} draggable={false}
                     className="size-full translate-y-[12%] scale-[1.24] object-contain" />
                 </span>

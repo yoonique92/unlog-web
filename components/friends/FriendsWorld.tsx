@@ -239,9 +239,6 @@ function getDayPillarCharacterName(
    PAGE
 ======================================== */
 
-const friendButtonStyle =
-  "rounded-full bg-linear-to-b from-[#d2adfa] to-[#a575dd] text-white font-extrabold whitespace-nowrap shadow-[inset_0_1px_2px_#ffffff80,inset_0_-2px_3px_#7940ac55,0_3px_6px_#79369b38] text-shadow-sm active:brightness-95";
-
 export default function FriendsWorld() {
   const router = useRouter();
 
@@ -701,7 +698,7 @@ export default function FriendsWorld() {
       "
     >
       {/* 단상 중심(1096/1518)을 기준으로 배경과 캐릭터를 하단에 정렬합니다. */}
-      <section className="relative min-h-[91cqw] max-h-[128cqw] w-full flex-1 [container-type:inline-size]">
+      <section className="relative min-h-[max(82cqw,calc(73.8cqw_+_50px))] max-h-[115cqw] w-full flex-[0.89_0_0px] [container-type:inline-size]">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <Image
             src="/image/friends/logfriends-sunlight.jpeg"
@@ -713,7 +710,7 @@ export default function FriendsWorld() {
             draggable={false}
             className="pointer-events-none absolute bottom-[-18.2cqw] left-0 h-auto w-full select-none"
             style={{
-              maskImage: "linear-gradient(to bottom, black 80.5%, rgba(0,0,0,0.85) 81.5%, rgba(0,0,0,0.15) 84%, transparent 85.5%)",
+              maskImage: "linear-gradient(to bottom, black 78%, rgba(0,0,0,0.94) 79.5%, rgba(0,0,0,0.52) 82.3%, rgba(0,0,0,0.1) 85%, transparent 87%)",
             }}
           />
         </div>
@@ -731,45 +728,39 @@ export default function FriendsWorld() {
             className="relative size-full object-contain"
           />
         </div>
-        <div className="relative z-40 flex justify-end px-5 pt-[calc(1.75rem_-_15px)]">
+        <div className="absolute right-4 top-[6px] z-40">
           <button
             type="button"
             onClick={createInvite}
-            disabled={
-              creatingInvite
-            }
-            className={`${friendButtonStyle} shrink-0 px-4 py-[10px] text-[12px] disabled:opacity-60`}
+            disabled={creatingInvite}
+            className="flex min-h-[44px] items-center justify-center px-1 disabled:opacity-60"
           >
-            {creatingInvite
-              ? "링크 만드는 중..."
-              : "+ 친구 초대"}
+            <span className="rounded-full bg-linear-to-b from-[#a585e0] to-[#9776d5] px-[11px] py-2 text-[10.5px] leading-[15px] font-bold whitespace-nowrap text-white shadow-[0_2px_4px_#6847a31a] active:brightness-95">
+              {creatingInvite ? "링크 만드는 중..." : "+ 친구 초대"}
+            </span>
           </button>
         </div>
-        <div className="absolute bottom-[59.5cqw] flex w-full flex-col items-center gap-[1cqw] text-[#542E20]">
-          <h1 className="relative top-[clamp(-10px,calc(55px_-_18.3cqw),0px)] text-[6.4cqw] leading-none font-extrabold tracking-[-0.04em]">
+        <div className="absolute bottom-[60cqw] flex w-full flex-col items-center gap-[2.2cqw] text-[#542E20]">
+          <h1 className="text-[5.76cqw] leading-none font-bold tracking-[-0.04em]">
             오늘의 찰떡 궁합
           </h1>
           {bestMatch && (
-            <div className="flex h-[5.8cqw] w-full items-end justify-center">
-              <div className="max-w-[65%] rounded-full border border-white/30 bg-[#7861D9]/65 px-[13px] py-[1px] shadow-[0_2px_7px_rgba(54,38,120,0.18)] backdrop-blur-[2px]">
-                <span
-                  className="relative -top-[1px] block truncate text-[11px] leading-[min(18px,calc(5.8cqw_-_4px))] font-semibold text-white"
-                  title={bestMatch.friend.name}
-                >
-                  {bestMatch.friend.name}
-                </span>
-              </div>
-            </div>
+            <span
+              className="max-w-[65%] truncate rounded-full bg-[#fffaf0]/90 px-[13px] text-[11px] leading-[clamp(19px,5.8cqw,24px)] font-semibold text-[#542E20] shadow-[0_1px_3px_#79594312]"
+              title={bestMatch.friend.name}
+            >
+              {bestMatch.friend.name}
+            </span>
           )}
         </div>
         {bestMatch && (
           <button
             type="button"
             onClick={() => goToRelationshipDetail(bestMatch.friend)}
-            className={`${friendButtonStyle} absolute left-1/2 top-[calc(100%_-_10cqw)] z-40 flex h-[9.5cqw] min-h-[34px] w-[46%] -translate-x-1/2 items-center justify-center px-3 text-[clamp(14px,4.6cqw,20px)] leading-none`}
+            className="absolute left-1/2 top-[calc(100%_-_10cqw)] z-40 flex h-[9.5cqw] min-h-[34px] w-[41.4%] -translate-x-1/2 items-center justify-center gap-[0.32em] rounded-full bg-linear-to-b from-[#a481e5] to-[#9069d1] px-2 text-[clamp(12.5px,4.05cqw,17.6px)] leading-none font-bold whitespace-nowrap text-white shadow-[0_3px_7px_#67419d26] active:brightness-95"
           >
             <span>궁합 확인하기</span>
-            <ChevronRight aria-hidden="true" className="ml-1 size-[1.15em] shrink-0" strokeWidth={3} />
+            <ChevronRight aria-hidden="true" className="size-[1em] shrink-0" strokeWidth={2.5} />
           </button>
         )}
       </section>
