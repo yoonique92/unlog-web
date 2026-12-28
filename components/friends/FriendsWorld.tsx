@@ -761,7 +761,7 @@ export default function FriendsWorld() {
       {/* 원본 하단 12%는 완전히 투명하므로 목록과 겹쳐 배치합니다. */}
       <section className="relative isolate -mb-[12%] aspect-square w-full">
         <Image
-          src="/image/friends/logfriends-meadow-clear.png"
+          src="/image/friends/logfriends_bg_261228_02.webp"
           alt=""
           width={1254}
           height={1254}
