@@ -1,4 +1,4 @@
-:HL["/unlog-web/_next/static/css/5c3e5bd368d36946.css","style"]
+:HL["/unlog-web/_next/static/css/289862214b6316fe.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"friends","h":96,"c":"$Q2"}]]
-0:{"b":"7cst-HobMSol47iSSVtEM","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"AgO0JRBxFhc9rfmUOmiXz","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
