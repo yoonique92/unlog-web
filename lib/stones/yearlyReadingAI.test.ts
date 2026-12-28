@@ -30,11 +30,11 @@ const preview = {
 const [trait, conclusion, reason] = preview.paragraphs[0].split(/(?<=[.])\s+/);
 const [tension, question] = preview.paragraphs[1].split(/(?<=[.])\s+/);
 const sampleDraft = {trait,conclusion,reason,tension:tension.slice(4,-5),question,scene:tension.slice(0,3),detail:tension.slice(-4),hashtags:preview.hashtags};
-const topic = (heading:string) => ({heading,change:"좋아요.",action:"해봐요.",reason:"편해요.",takeaway:"잘돼요."});
-const rendered = (heading:string) => heading+"\n\n좋아요. **해봐요.**\n\n편해요. 잘돼요.";
+const topic = (heading:string) => ({heading,change:"좋아요.",action:"해보세요.",reason:"편해요.",takeaway:"잘돼요."});
+const rendered = (heading:string) => heading+"\n\n좋아요. **해보세요.**\n\n편해요. 잘돼요.";
 const paid = {
-  overview: "{{name}} 님은 마음이 깊은 분이에요. 관심이 큰 쪽부터 손이 가요.\n\n올해는 배움을 행동으로 옮기기 좋은 기운이 들어와요.", title:preview.title, health:rendered("낮에 쉬기 좋은 날"), money:rendered("함께 쓸 돈을 나눠요"),
-  career:rendered("배운 것을 쓰는 날"), love:rendered("서로 먼저 물어봐요"), relationships:rendered("친구에게 말을 건네요"), opportunities:"기회\n\n도움을 받는 때예요.",
+  overview: "{{name}} 님은 마음이 깊은 분이에요. 관심이 큰 쪽부터 손이 가요.\n\n올해는 배움을 행동으로 옮기기 좋은 기운이 들어와요.", title:preview.title, health:rendered("낮에 쉬기 좋은 날"), money:rendered("함께 쓸 돈의 몫"),
+  career:rendered("배운 것을 쓰는 날"), love:rendered("서로를 향한 질문"), relationships:rendered("친구에게 건네는 말"), opportunities:"기회\n\n도움을 받는 때예요.",
   months:Array.from({length:12},(_,i)=>String(i+1)),
 };
 
@@ -210,7 +210,7 @@ it("revises only the offending stage once and records residual styles without bl
     if(calls.length===4) expect(data.revision.violations).toContainEqual(expect.stringContaining("명사 기준 5회"));
     const result=fixturePart(body.text.format);
     if(stage==="yearly_year")Object.assign(result,{overview:{opening:"{{name}} 님은 마음이 강한 분이에요. 기준에 기준을 기준과 기준은.",reason:"일을 벌이기 좋은 때예요."}});
-    if(stage==="yearly_life")Object.assign(result,{career:topic("기준이 달라요.")});
+    if(stage==="yearly_life")Object.assign(result,{career:topic("나의 기준이 달라지는 날")});
     return Response.json({object:"response",status:"completed",output:[{type:"message",content:[{type:"output_text",
       text:JSON.stringify({...result,basis:["근거"]})}]}]});
   });
@@ -220,7 +220,7 @@ it("revises only the offending stage once and records residual styles without bl
     expect(parts).toHaveLength(2);
     expect(parts[0]).not.toHaveProperty("career");
     expect(JSON.stringify(parts)).not.toContain("basis");
-    expect(detail.result).toMatchObject({career:rendered("기준이 달라요.")});
+    expect(detail.result).toMatchObject({career:rendered("나의 기준이 달라지는 날")});
     expect(warnings).toHaveBeenCalledWith("yearly.style.remaining","life",expect.any(Array));
   } finally {warnings.mockRestore();vi.unstubAllGlobals();vi.unstubAllEnvs();}
 },40000);

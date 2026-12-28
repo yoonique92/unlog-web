@@ -14,7 +14,12 @@ const preview = z.strictObject({
 });
 const optionalSection = z.string().nullable();
 const field = z.string().trim().min(1).regex(/^[^\r\n*]+$/);
-const topic = z.strictObject({ heading:field, change:field, action:field, reason:field, takeaway:field });
+// Only action takes an imperative. Keep headings and explanations declarative.
+const statement = z.string().regex(/^[^\r\n*]+[^세셔]요[.!]?$/);
+const topic = z.strictObject({
+  heading:z.string().regex(/^[^\r\n*]+[^요.!?]$/), change:statement,
+  action:z.string().regex(/^[^\r\n*.!?]+세요[.!]?$/), reason:statement, takeaway:statement
+});
 const paid = z.strictObject({
   overview: z.string(), title: field, health: z.string(), money: z.string(),
   career: z.string(), love: z.string(), relationships: z.string(),
@@ -25,11 +30,12 @@ const plan = z.strictObject({
   title: field,
   theme: z.string().min(1), strength: z.string().min(1), burden: z.string().min(1), basis,
 });
+const introduction=z.string().regex(/^\{\{name\}\} 님은 [^\r\n*.!?]+분이에요\./);
 const twoParagraphs = z.strictObject({opening:field,reason:field});
 const formats = {
   plan: zodTextFormat(plan.omit({title:true}).extend({titles:z.array(field).length(3)}), "yearly_plan"),
-  preview: zodTextFormat(z.strictObject({hashtags:z.array(field).length(3),trait:field,conclusion:field,reason:field,scene:field,tension:field,detail:field,question:field,basis}), "yearly_preview"),
-  year: zodTextFormat(z.strictObject({ overview:twoParagraphs, anchor:field, money:topic, health:topic, basis }), "yearly_year"),
+  preview: zodTextFormat(z.strictObject({hashtags:z.array(field).length(3),trait:introduction,conclusion:field,reason:field,scene:field,tension:field,detail:field,question:field,basis}), "yearly_preview"),
+  year: zodTextFormat(z.strictObject({ overview:twoParagraphs.extend({opening:introduction}), anchor:field, money:topic, health:topic, basis }), "yearly_year"),
   life: zodTextFormat(z.strictObject({ career:topic, love:topic, relationships:topic, opportunities:twoParagraphs, basis }), "yearly_life"),
   calendar: zodTextFormat(z.strictObject({months:z.array(field).length(12),basis}), "yearly_calendar"),
 };
@@ -114,6 +120,7 @@ export function scopeIssues(fields:Record<string,string|string[]>, student:boole
   const issues:string[]=[];
   for(const [key,value] of Object.entries(fields)){
     const text=Array.isArray(value)?value.join(" "):value;
+    if (/물기운|불기운|흙기운|금기운|나무기운|수기운|화기운/.test(text)) issues.push(key+" 오행 대신 운의 뜻만 설명");
     if ((student || key!=="career") && company.test(text)) issues.push(key+" 회사 표현 삭제");
     if (key!=="career" && studies.test(text)) issues.push(key+" 학업 표현 삭제");
     if(key==="overview" && !/마음|사람|사이|관계|감정|친구|가족|생활|일상|기분|여유|연인|약속|휴식|혼자|가까운/.test(text))
@@ -147,7 +154,7 @@ async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Rec
   const instructions = kind === "plan" ? planInstructions : kind === "preview" ? previewInstructions :
     [paidInstructions, paidStages[kind], "basis는 이 부분의 핵심 근거와 제약만 항목마다 한 줄로 압축한다."].join("\n");
   const timeout = kind === "preview" || kind === "plan" ? 90000 : 59000;
-  let limit = kind === "preview" ? 4600 : 4900;
+  let limit = kind === "plan" ? 11000 : kind === "preview" ? 4600 : 4900;
   let expanded = false;
   let revision: { draft: object; violations: string[] } | undefined;
   for (;;) {
