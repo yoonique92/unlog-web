@@ -746,7 +746,7 @@ export default function FriendsWorld() {
           </button>
         </div>
         <div className="absolute bottom-[59.5cqw] flex w-full flex-col items-center gap-[1cqw] text-[#542E20]">
-          <h1 className="text-[6.4cqw] leading-none font-extrabold tracking-[-0.04em]">
+          <h1 className="relative top-[clamp(-10px,calc(55px_-_18.3cqw),0px)] text-[6.4cqw] leading-none font-extrabold tracking-[-0.04em]">
             오늘의 찰떡 궁합
           </h1>
           {bestMatch && (
