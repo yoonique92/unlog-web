@@ -27,7 +27,7 @@ export default function FriendGrid<T extends Entry>({ matches, best, onSelect }:
   }
 
   return (
-    <section aria-label="친구 목록" className="relative z-30 mt-[4%] shrink-0 rounded-t-[7cqw] border-t border-white bg-linear-to-b from-[#fff6fc] to-[#fceef8] text-[#5e382b] [container-type:inline-size]">
+    <section aria-label="친구 목록" className="relative z-30 mt-[4%] shrink-0 pb-[calc(15px_-_1.6cqw)] rounded-t-[7cqw] border-t border-white bg-linear-to-b from-[#fff6fc] to-[#fceef8] text-[#5e382b] [container-type:inline-size]">
       <div className="flex h-[14cqw] items-center gap-1 px-[5cqw]">
         {searching ? (
           <input autoFocus type="search" aria-label="친구 이름 검색" placeholder="친구 이름 검색"
