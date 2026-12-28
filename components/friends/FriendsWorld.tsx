@@ -19,10 +19,7 @@ import {
   getDevelopmentSampleFriends,
   parseDevelopmentMockFriendCount,
 } from "../../lib/friends/developmentPreview";
-import {
-  getFriendListPageCount,
-  getFriendsForPage,
-} from "../../lib/friends/pagination";
+import FriendGrid from "./FriendGrid";
 import {
   FRIEND_LIMIT_REACHED_MESSAGE,
   MAX_STORED_FRIENDS,
@@ -259,8 +256,6 @@ export default function FriendsWorld() {
   const [hasLoadedMemberFriends, setHasLoadedMemberFriends] = useState(false);
   const displayedFriendCount = hasLoadedMemberFriends ? actualFriendCount : friends.length;
 
-  const [currentListPage, setCurrentListPage] =
-    useState(0);
 
   const [
     selectedFriend,
@@ -460,28 +455,6 @@ export default function FriendsWorld() {
   }, []);
 
   /* ========================================
-     친구 목록 페이지
-  ======================================== */
-
-  const totalFriendListPages =
-    getFriendListPageCount(friends.length);
-
-
-  useEffect(() => {
-    if (
-      currentListPage >
-      totalFriendListPages - 1
-    ) {
-      setCurrentListPage(
-        totalFriendListPages - 1
-      );
-    }
-  }, [
-    currentListPage,
-    totalFriendListPages,
-  ]);
-
-  /* ========================================
      친구 관계 계산
   ======================================== */
 
@@ -519,7 +492,6 @@ export default function FriendsWorld() {
     friend,
     relationship: getRelationshipForFriend(friend),
   }));
-  const currentListFriends = getFriendsForPage(matches, currentListPage);
   const bestMatch = matches.reduce<SelectedFriend | null>((best, match) =>
     !best || match.relationship.todayChemistryScore > best.relationship.todayChemistryScore
       ? match
@@ -727,8 +699,7 @@ export default function FriendsWorld() {
     <main
       className="
         relative
-        min-h-full
-        pb-[100px]
+        flex flex-col [container-type:inline-size]
       "
     >
       {/* 단상 아래 잔디가 끝나는 지점(86%) 전에 배경색으로 전환합니다. */}
@@ -832,310 +803,7 @@ export default function FriendsWorld() {
           친구 목록
       ======================================== */}
 
-      <section
-        className="
-          relative
-          z-30
-          px-4
-          pb-8
-          pt-6
-        "
-      >
-        <div>
-          <div
-            className="
-              flex
-              items-center
-              gap-[8px]
-            "
-          >
-            <h2
-              className="
-                text-[21px]
-                font-extrabold
-                tracking-[-0.03em]
-                text-[#181525]
-              "
-            >
-              친구 목록
-            </h2>
-
-            <span
-              className="
-                flex
-                h-[24px]
-                min-w-[24px]
-                items-center
-                justify-center
-                rounded-[8px]
-                bg-[#F0EBFF]
-                px-[7px]
-                text-[12px]
-                font-extrabold
-                text-[#7354E8]
-              "
-            >
-              {friends.length}
-            </span>
-          </div>
-
-          <p
-            className="
-              mt-[4px]
-              text-[13px]
-              font-medium
-              tracking-[-0.02em]
-              text-[#918B99]
-              sm:text-[12px]
-            "
-          >
-            모든 친구를 확인하고 인연을 관리하세요
-          </p>
-        </div>
-
-        {/* 친구 리스트 */}
-
-        <div className="mt-4">
-          {currentListFriends.map(
-            ({ friend, relationship }) => {
-              const normalizedRoleTitle =
-                relationship.friendRoleTitle.trim();
-              const roleTitleMatch = normalizedRoleTitle.match(
-                /^(\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?)*)\s*(.*)$/u
-              );
-              const roleEmoji = roleTitleMatch?.[1] ?? "";
-              const roleText = roleTitleMatch?.[2] ?? normalizedRoleTitle;
-
-              return (
-                <button
-                  key={
-                    friend.id
-                  }
-                  type="button"
-                  onClick={() =>
-                    setSelectedFriend({ friend, relationship })
-                  }
-                  className="
-                    flex
-                    w-full
-                    items-center
-                    border-b
-                    border-[#EEEAF2]
-                    py-[13px]
-                    text-left
-                    transition
-                    active:bg-[#FAF9FD]
-                  "
-                >
-                  {/* 캐릭터 */}
-
-                  <div
-                    className="
-                      flex
-                      h-[58px]
-                      w-[58px]
-                      shrink-0
-                      items-center
-                      justify-center
-                      overflow-hidden
-                      rounded-[12px]
-                      bg-[#F6F3FF]
-                    "
-                  >
-                    <Image
-                      src={
-                        friend.image
-                      }
-                      alt={
-                        friend.name
-                      }
-                      width={58}
-                      height={58}
-                      draggable={
-                        false
-                      }
-                      className="
-                        h-[58px]
-                        w-[58px]
-                        object-contain
-                      "
-                    />
-                  </div>
-
-                  {/* 동물 이름 + 이름 */}
-
-                  <div
-                    className="
-                      ml-[12px]
-                      min-w-0
-                      flex-1
-                    "
-                  >
-                    <p
-                      className="
-                        truncate
-                        whitespace-nowrap
-                        text-[12px]
-                        font-medium
-                        leading-[1.3]
-                        tracking-[-0.02em]
-                        text-[#7354E8]
-                        sm:leading-none
-                      "
-                    >
-                      {getDayPillarCharacterName(
-                        friend.dayPillar
-                      )}
-                    </p>
-
-                    <p
-                      className="
-                        mt-[2px]
-                        truncate
-                        whitespace-nowrap
-                        text-[17px]
-                        font-extrabold
-                        leading-[1.3]
-                        tracking-[-0.025em]
-                        text-[#1D1925]
-                        sm:mt-[4px]
-                        sm:leading-none
-                      "
-                    >
-                      {
-                        friend.name
-                      }
-                    </p>
-                  </div>
-
-                  {/* 오른쪽 */}
-
-                  <div
-                    className="
-                      ml-auto
-                      flex
-                      shrink-0
-                      flex-col
-                      items-end
-                    "
-                  >
-                    <p
-                      className="
-                        whitespace-nowrap
-                        text-[11px]
-                        font-medium
-                        leading-none
-                        tracking-[-0.02em]
-                        text-[#918B99]
-                      "
-                    >
-                      오늘 궁합
-                    </p>
-
-                    <div
-                      className="
-                        mt-[5px]
-                        flex
-                        items-center
-                        justify-end
-                        gap-[15px]
-                      "
-                    >
-                      <div
-                        className="
-                          relative
-                          -top-[1px]
-                          flex
-                          shrink-0
-                          items-center
-                          justify-center
-                          rounded-[7px]
-                          border
-                          border-[#E4E1E8]
-                          bg-white
-                          px-[8px]
-                          py-[7px]
-                          sm:py-[4px]
-                        "
-                      >
-                        <span className="inline-flex translate-y-px items-center whitespace-nowrap font-medium leading-none tracking-[-0.03em] text-[#777181] sm:translate-y-0">
-                          <span className="inline-flex items-center text-[9px] leading-none sm:text-[10px]">{roleEmoji}</span>
-                          <span className="inline-flex items-center text-[11px] leading-none sm:text-[10px]">{"\u00A0"}{roleText}</span>
-                        </span>
-                      </div>
-
-                      <p
-                        className="
-                          shrink-0
-                          whitespace-nowrap
-                          text-[22px]
-                          font-extrabold
-                          leading-none
-                          tracking-[-0.03em]
-                          text-[#EC5C94]
-                        "
-                      >
-                        {
-                          relationship
-                            .todayChemistryScore
-                        }
-
-                        <span
-                          className="
-                            ml-[2px]
-                            text-[11px]
-                            font-bold
-                          "
-                        >
-                          점
-                        </span>
-                      </p>
-                    </div>
-                  </div>
-                </button>
-              );
-            }
-          )}
-        </div>
-
-        {totalFriendListPages > 1 && (
-          <nav
-            aria-label="친구 목록 페이지"
-            className="mt-5 max-w-full overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            <div className="mx-auto flex w-max min-w-full items-center justify-center gap-0 px-0">
-              {Array.from(
-                { length: totalFriendListPages },
-                (_, pageIndex) => {
-                  const isCurrentPage =
-                    currentListPage === pageIndex;
-
-                  return (
-                    <button
-                      key={pageIndex}
-                      type="button"
-                      onClick={() =>
-                        setCurrentListPage(pageIndex)
-                      }
-                      aria-label={`친구 목록 ${pageIndex + 1}페이지`}
-                      aria-current={
-                        isCurrentPage ? "page" : undefined
-                      }
-                      className={`flex h-10 w-5 shrink-0 items-center justify-center border-0 bg-transparent p-0 text-[13px] tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#B6A8F2] ${
-                        isCurrentPage
-                          ? "font-extrabold text-[#7354E8]"
-                          : "font-semibold text-[#C9C4D1] hover:text-[#A99BE9] active:text-[#8D76EB]"
-                      }`}
-                    >
-                      {pageIndex + 1}
-                    </button>
-                  );
-                }
-              )}
-            </div>
-          </nav>
-        )}
-      </section>
+      <FriendGrid matches={matches} best={bestMatch} onSelect={setSelectedFriend} />
 
       {/* ========================================
           초대 팝업
