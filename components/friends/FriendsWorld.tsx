@@ -239,6 +239,9 @@ function getDayPillarCharacterName(
    PAGE
 ======================================== */
 
+const friendButtonStyle =
+  "rounded-full bg-linear-to-b from-[#d2adfa] to-[#a575dd] text-white font-extrabold whitespace-nowrap shadow-[inset_0_1px_2px_#ffffff80,inset_0_-2px_3px_#7940ac55,0_3px_6px_#79369b38] text-shadow-sm active:brightness-95";
+
 export default function FriendsWorld() {
   const router = useRouter();
 
@@ -694,7 +697,7 @@ export default function FriendsWorld() {
     <main
       className="
         relative
-        flex flex-col [container-type:inline-size]
+        flex flex-col justify-between [container-type:inline-size]
       "
     >
       {/* 단상 아래 잔디가 끝나는 지점(86%) 전에 배경색으로 전환합니다. */}
@@ -733,19 +736,7 @@ export default function FriendsWorld() {
             disabled={
               creatingInvite
             }
-            className="
-              shrink-0
-              rounded-full
-              bg-white/95
-              px-4
-              py-[10px]
-              text-[12px]
-              font-bold
-              text-[#5A3FE0]
-              shadow-sm
-              disabled:opacity-60
-            "
-            style={{ border: "1px solid #5A3FE0", padding: "9px 15px", whiteSpace: "nowrap" }}
+            className={`${friendButtonStyle} shrink-0 px-4 py-[10px] text-[12px] disabled:opacity-60`}
           >
             {creatingInvite
               ? "링크 만드는 중..."
@@ -773,7 +764,7 @@ export default function FriendsWorld() {
           <button
             type="button"
             onClick={() => goToRelationshipDetail(bestMatch.friend)}
-            className="absolute left-1/2 top-[calc(79%_-_3px)] z-40 flex h-[9.5%] min-h-[34px] w-[46%] -translate-x-1/2 items-center justify-center rounded-full bg-linear-to-b from-[#d2adfa] to-[#a575dd] px-3 text-[clamp(14px,4.6cqw,20px)] leading-none font-extrabold whitespace-nowrap text-white shadow-[inset_0_1px_2px_#ffffff80,inset_0_-2px_3px_#7940ac55,0_3px_6px_#79369b38] text-shadow-sm active:brightness-95"
+            className={`${friendButtonStyle} absolute left-1/2 top-[calc(79%_-_3px)] z-40 flex h-[9.5%] min-h-[34px] w-[46%] -translate-x-1/2 items-center justify-center px-3 text-[clamp(14px,4.6cqw,20px)] leading-none`}
           >
             <span>궁합 확인하기</span>
             <ChevronRight aria-hidden="true" className="ml-1 size-[1.15em] shrink-0" strokeWidth={3} />
