@@ -5,7 +5,7 @@ import { writeFileSync } from "node:fs";
 import { getPostgresClient, closePostgresClient } from "../db/postgres";
 import { approvedExamples } from "../prompts/yearlyReading";
 import { readingSource } from "./yearlyReadingInput";
-import { copiedExamples, matchingPhrases, parsePreview, generateReading } from "./yearlyReadingAI";
+import { fitPreview, scopeIssues, copiedExamples, matchingPhrases, parsePreview, generateReading } from "./yearlyReadingAI";
 import { getYearlyFortunePreviewForUser } from "./yearlyFortunePreviewService";
 import { getYearlyFortuneForUser } from "./yearlyFortuneReadService";
 
@@ -23,21 +23,24 @@ const preview = {
   title: "올해의 질문을 확인하기 위해 만든 테스트 전용 제목",
   hashtags: ["#점검","#테스트","#형식"],
   paragraphs: [
-    "{{name}} 님은 배움 자체를 즐기는 분이에요. 올해는 쌓아 둔 지식을 직접 시험해 볼 때 흥미가 커져요. 익숙했던 분야에서 새로운 접근법을 찾는 과정이 자신의 강점을 확인하는 계기가 될 수 있어요.",
+    "{{name}} 님은 배움 자체를 즐기는 분이에요. 올해는 쌓아 둔 지식을 직접 시도해 볼 때 흥미가 커져요. 익숙했던 분야에서 새로운 접근법을 찾는 과정이 자신의 강점을 확인하는 계기가 될 수 있어요.",
     "속도를 내고 싶은 마음과 주변의 기대가 겹치면 중요한 선택을 서두르기 쉬워요. 시간과 비용이 모두 한정돼 있다면 어떤 목표부터 따져 보는 것이 좋을까요?",
   ],
 };
+const [trait, conclusion, reason] = preview.paragraphs[0].split(/(?<=[.])\s+/);
+const [tension, question] = preview.paragraphs[1].split(/(?<=[.])\s+/);
+const sampleDraft = {trait,conclusion,reason,tension:tension.slice(4,-5),question,scene:tension.slice(0,3),detail:tension.slice(-4),hashtags:preview.hashtags};
 const topic = (heading:string) => ({heading,change:"좋아요.",action:"해봐요.",reason:"편해요.",takeaway:"잘돼요."});
-const rendered = (heading:string) => heading+"\n\n좋아요. **해봐요.**\n\n편해요. **잘돼요.**";
+const rendered = (heading:string) => heading+"\n\n좋아요. **해봐요.**\n\n편해요. 잘돼요.";
 const paid = {
-  overview: "{{name}} 님은 마음이 깊은 분이에요. 관심이 큰 쪽부터 해 보세요.\n\n올해는 배움을 행동으로 옮기기 좋은 기운이 들어와요.", title:preview.title, health:rendered("낮에 쉬어 가세요"), money:rendered("함께 쓸 돈을 나눠요"),
-  career:rendered("배운 것을 써 봐요"), love:rendered("서로 먼저 물어봐요"), relationships:rendered("친구에게 말을 건네요"), opportunities:"기회\n\n도움을 받는 때예요.",
+  overview: "{{name}} 님은 마음이 깊은 분이에요. 관심이 큰 쪽부터 손이 가요.\n\n올해는 배움을 행동으로 옮기기 좋은 기운이 들어와요.", title:preview.title, health:rendered("낮에 쉬기 좋은 날"), money:rendered("함께 쓸 돈을 나눠요"),
+  career:rendered("배운 것을 쓰는 날"), love:rendered("서로 먼저 물어봐요"), relationships:rendered("친구에게 말을 건네요"), opportunities:"기회\n\n도움을 받는 때예요.",
   months:Array.from({length:12},(_,i)=>String(i+1)),
 };
 
 function fixturePart(format: { name: string; schema: { properties: object } }) {
-  if (format.name === "yearly_plan") return {theme:"주제",strength:"강점",burden:"부담"};
-  if (format.name === "yearly_preview") return preview;
+  if (format.name === "yearly_plan") return {titles:Array(3).fill(preview.title),theme:"주제",strength:"강점",burden:"부담"};
+  if (format.name === "yearly_preview") return sampleDraft;
   const body=Object.fromEntries(Object.entries(paid).filter(([key]) => key in format.schema.properties)
     .map(([k,v])=>[k,(k==="overview"||k==="opportunities") ? {opening:String(v).split("\n\n")[0],reason:String(v).split("\n\n")[1]} : typeof v==="string" && v.includes("\n") ? topic(v.split("\n")[0]) : v]));
   if(format.name==="yearly_year")body.anchor=preview.paragraphs[0].split(". ")[1]+".";
@@ -102,7 +105,7 @@ describe("yearly AI server", () => {
     try {
       for (const {profile,situation} of cases) {
         const {input,paidPeriods} = readingSource(profile,2027,situation);
-        expect((await generateReading("preview",input)).result).toEqual(preview);
+        expect((await generateReading("preview",{...input,plan:{title:preview.title}})).result).toEqual(preview);
         expect((await generateReading("paid",{...input,...paidPeriods(),preview})).result).toEqual(paid);
       }
       expect(http).toHaveBeenCalledTimes(16);
@@ -206,7 +209,7 @@ it("revises only the offending stage once and records residual styles without bl
     calls.push(stage);
     if(calls.length===4) expect(data.revision.violations).toContainEqual(expect.stringContaining("명사 기준 5회"));
     const result=fixturePart(body.text.format);
-    if(stage==="yearly_year")Object.assign(result,{overview:{opening:"{{name}} 님은 강한 분이에요. 기준에 기준을 기준과 기준은.",reason:"일을 벌이기 좋은 때예요."}});
+    if(stage==="yearly_year")Object.assign(result,{overview:{opening:"{{name}} 님은 마음이 강한 분이에요. 기준에 기준을 기준과 기준은.",reason:"일을 벌이기 좋은 때예요."}});
     if(stage==="yearly_life")Object.assign(result,{career:topic("기준이 달라요.")});
     return Response.json({object:"response",status:"completed",output:[{type:"message",content:[{type:"output_text",
       text:JSON.stringify({...result,basis:["근거"]})}]}]});
@@ -269,7 +272,7 @@ it("keeps the title but rejects copied free sentences anywhere in the paid resul
   const {matchesPreview}=await import("./yearlyReadingAI");
   expect(matchesPreview(preview,paid)).toBe(true);
   expect(matchesPreview(preview,{...paid,title:"다른 제목"})).toBe(false);
-  expect(matchesPreview(preview,{...paid,months:["**올해는 쌓아 둔 지식을 직접 시험해 볼 때 흥미가 커져요**"]})).toBe(false);
+  expect(matchesPreview(preview,{...paid,months:["**올해는 쌓아 둔 지식을 직접 시도해 볼 때 흥미가 커져요**"]})).toBe(false);
 });
 
 it("returns a second valid JSON draft with residual format problems and logs the reason",async()=>{
@@ -277,11 +280,26 @@ it("returns a second valid JSON draft with residual format problems and logs the
   const log=vi.spyOn(console,"warn").mockImplementation(()=>{});
   const bad={...preview,title:"짧은 제목"};
   const http=vi.fn(async()=>Response.json({object:"response",status:"completed",output:[{type:"message",content:[{
-    type:"output_text",text:JSON.stringify({...bad,basis:["근거"]})}]}]}));
+    type:"output_text",text:JSON.stringify({...sampleDraft,basis:["근거"]})}]}]}));
   vi.stubGlobal("fetch",http);
   try {
-    expect((await generateReading("preview",{})).result).toEqual(bad);
+    expect((await generateReading("preview",{plan:{title:bad.title}})).result).toEqual(bad);
     expect(http).toHaveBeenCalledTimes(2);
     expect(log).toHaveBeenCalledWith("yearly.format","preview","rewrite",expect.stringContaining("제목 5자"));
   } finally {log.mockRestore();vi.unstubAllGlobals();vi.unstubAllEnvs();}
+});
+
+
+it("drops only optional examples to fit before saving",()=>{
+  const text=fitPreview({...sampleDraft,tension,scene:"가".repeat(120),detail:"나".repeat(91)});
+  expect(text).toEqual(preview.paragraphs);
+  expect(fitPreview({...sampleDraft,scene:"예시예요."})[1]).toContain("예시예요.");
+  expect(()=>parsePreview({...preview,paragraphs:[trait.repeat(16),question]},true)).toThrow();
+});
+it("limits work and study to career and checks unbolded commands",()=>{
+  expect(scopeIssues({career:"회사에서"},true)).not.toHaveLength(0);
+  expect(scopeIssues({career:"회사에서"},false)).toEqual([]);
+  expect(scopeIssues({overview:"일만 해요."},false)).not.toHaveLength(0);
+  expect(scopeIssues({overview:"마음이 가벼워요.",career:"수업",money:"**돈을 아끼세요.**"},true)).toEqual([]);
+  expect(scopeIssues({money:"**돈을 아끼세요.** 참으세요."},false)).not.toHaveLength(0);
 });
