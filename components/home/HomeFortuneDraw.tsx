@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { preload } from "react-dom";
 import { useHomeSceneLayout } from "./useHomeSceneLayout";
 import { useRouter } from "next/navigation";
-import { House, MoonStar } from "lucide-react";
+import { House, MoonStar } from "../icons";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { getSaju } from "../../lib/saju";
 import { toKoreanDayPillar } from "../../lib/dayPillarCharacter";
@@ -284,18 +285,25 @@ export default function HomeFortuneDraw() {
     };
   }, [dialogue]);
 
+  // 화면에서 가장 큰 배경을 먼저 받는다. AVIF를 모르는 브라우저는 이 요청을 건너뛴다.
+  preload("/image/home/home-outdoor.avif", { as: "image", type: "image/avif", fetchPriority: "high" });
+
   return (
     <section ref={viewportRef} className={styles.viewport} aria-label="운로그 야외 홈">
       <div ref={sceneRef} className={styles.scene}>
-        <Image
-          src="/image/home/home-outdoor.webp"
-          alt=""
-          fill
-          preload
-          unoptimized
-          sizes="(max-width: 639px) 100vw, 430px"
-          className={styles.background}
-        />
+        <picture>
+          <source srcSet="/image/home/home-outdoor.avif" type="image/avif" />
+          <Image
+            src="/image/home/home-outdoor.webp"
+            alt=""
+            fill
+            loading="eager"
+            fetchPriority="high"
+            unoptimized
+            sizes="(max-width: 639px) 100vw, 430px"
+            className={styles.background}
+          />
+        </picture>
         <div className={styles.character} data-day-pillar={activeCharacterDayPillar}>
           <span className={styles.shadow} aria-hidden="true" />
           <Image
@@ -303,7 +311,8 @@ export default function HomeFortuneDraw() {
             alt={`${activeCharacterDayPillar}일주 캐릭터`}
             width={1254}
             height={1254}
-            preload
+            loading="eager"
+            fetchPriority="low"
             unoptimized
             className={styles.characterImage}
           />

@@ -14,6 +14,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // 변환한 이미지를 31일 동안 다시 써서 이미지 최적화 사용량을 줄인다. 그림을 바꿀 때는 파일 이름도 바꾼다.
+  images: { minimumCacheTTL: 60 * 60 * 24 * 31 },
   allowedDevOrigins: [
     "172.30.1.52",
     "172.30.1.53",
