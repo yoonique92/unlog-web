@@ -33,6 +33,18 @@ def common_hangul():
     return result
 
 
+def drawable_characters():
+    # 원본에는 한자 4,890자 등이 획 없는 빈 글리프로 들어 있다.
+    # 담으면 화면에서 글자가 사라지므로, 빼서 시스템 글꼴이 그리게 한다.
+    font = TTFont(SOURCE / "NanumSquareR.ttf")
+    glyphs = font["glyf"]
+    blank = {0x20, 0xA0}
+    return {
+        code for code, name in font.getBestCmap().items()
+        if code in blank or glyphs[name].numberOfContours != 0
+    }
+
+
 def unicode_range(characters):
     ranges = []
     for code in sorted(characters):
@@ -52,13 +64,12 @@ def declared_range(name, characters):
         return unicode_range(characters)
     if name == "common":
         return "U+AC00-D7A3"
-    symbols = {code for code in characters if code < 0x3400}
-    return ",".join([unicode_range(symbols), "U+4E00-9FFF", "U+AC00-D7A3", "U+F900-FAFF"])
+    return unicode_range(characters)
 
 
 def main():
     TARGET.mkdir(parents=True, exist_ok=True)
-    supported = set(TTFont(SOURCE / "NanumSquareR.ttf").getBestCmap())
+    supported = drawable_characters()
     core = used_characters() & supported
     common = (common_hangul() & supported) - core
     slices = {"rest": supported - core - common, "common": common, "core": core}
