@@ -29,6 +29,7 @@ function icon(shapes: React.ReactNode) {
 
 export const ArrowLeft = icon(<><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></>);
 export const ArrowRight = icon(<><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></>);
+export const ArrowUpDown = icon(<><path d="m21 16-4 4-4-4" /><path d="M17 20V4" /><path d="m3 8 4-4 4 4" /><path d="M7 4v16" /></>);
 export const Check = icon(<><path d="M20 6 9 17l-5-5" /></>);
 export const ChevronLeft = icon(<><path d="m15 18-6-6 6-6" /></>);
 export const ChevronRight = icon(<><path d="m9 18 6-6-6-6" /></>);
