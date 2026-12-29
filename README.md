@@ -2,11 +2,16 @@
 
 운로그는 오늘의 운세, 사주, 궁합, 신년운세를 양 캐릭터와 함께 보는 모바일 웹 서비스입니다. 태어난 날짜와 시간으로 네 기둥을 계산하고, 결과를 쉬운 말로 풀어 줍니다.
 
-지금은 웹에서 테스트하고 있습니다.
-
-**[관리자 입구](https://yoonique92.github.io/unlog-web/)** · [테스트 화면](https://unlog-test.vercel.app) (승인된 관리자만) · [지침서](#지침서)
+**[운로그 보기](https://yoonique92.github.io/unlog-web/)** · [관리자 페이지](https://unlog-test.vercel.app) (승인된 관리자만) · [지침서](#지침서)
 
 ![홈, 로그프렌즈, 사주보기, 궁합보기 화면이 나란히 놓여 있다. 홈에는 보라색 지붕 집과 양 캐릭터, 로그프렌즈에는 오늘의 찰떡 궁합과 친구 목록이 보인다](project/docs/assets/screens.webp)
+
+## 화면 주소
+
+| 주소 | 용도 |
+|---|---|
+| [공개 사이트](https://yoonique92.github.io/unlog-web/) | 누구나 보는 화면입니다. `main`에 합치면 자동으로 바뀝니다. |
+| [관리자 페이지](https://unlog-test.vercel.app) | 승인된 관리자가 구글로 로그인해 테스트 정보로 기능을 확인합니다. 필요할 때만 배포합니다. |
 
 ## 할 수 있는 일
 
@@ -30,7 +35,7 @@
 | 데이터 | PostgreSQL |
 | AI 풀이 | OpenAI API |
 | 테스트 | Vitest, Testing Library, Playwright |
-| 배포 | Vercel(테스트 화면), GitHub Pages(관리자 입구) |
+| 배포 | GitHub Pages(공개 사이트), Vercel(관리자 페이지) |
 
 ## 실행
 
@@ -42,7 +47,7 @@ cd unlog-web
 npm ci
 ```
 
-폴더에 `.env.local` 파일을 만들고 아래를 넣습니다. 테스트 화면과 같은 환경이 됩니다.
+폴더에 `.env.local` 파일을 만들고 아래를 넣습니다. 관리자 페이지와 같은 환경이 됩니다.
 
 ```
 NEXT_PUBLIC_UNLOG_PAGES=true
@@ -63,7 +68,8 @@ flowchart LR
     A["main에서<br/>새 브랜치"] --> B["내 컴퓨터에서<br/>AI와 수정"]
     B --> C["커밋하고<br/>GitHub에 올리기"]
     C --> D["개발 담당이<br/>확인하고 squash"]
-    D --> E["모아서<br/>테스트 화면 배포"]
+    D --> E["main에 합치면<br/>공개 사이트 자동 배포"]
+    E -.-> F["필요할 때만<br/>관리자 페이지 배포"]
 ```
 
 `main`과 `gh-pages`에는 직접 올리지 않습니다. 브랜치 이름은 디자인이면 `design/날짜-작업이름`, 기능이면 `feat/날짜-작업이름`으로 짓습니다.
@@ -94,7 +100,6 @@ AI에게는 "작업하기 전에 AGENTS.md를 읽어 줘"라고 먼저 말합니
 | `project/docs` | 작업별 지침서와 README 그림 |
 | `project/db`, `project/tests` | DB 마이그레이션, 여러 기능에 걸친 테스트 |
 | `project/tools` | 관리자 잠금, 정적 빌드와 브라우저 검증, DB 이전, 글꼴·이미지 변환, 테스트 계정 |
-| `project/pages` | GitHub Pages에 올리는 관리자 입구 화면 |
 | `project/assets` | 글꼴 원본 |
 
 한 파일만 검사하는 테스트는 그 파일 옆에 둡니다.

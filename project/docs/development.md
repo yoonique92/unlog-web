@@ -28,7 +28,7 @@ npm run lint
 npm run build
 ```
 
-- **테스트 정보 목록**: 테스트 배포를 PC에서 열면 휴대폰 화면 왼쪽에 나옵니다. 누른 정보가 앱에 들어가 로그인, DB, AI 없이 무료 화면을 확인할 수 있습니다. 궁합보기에서 상대 추가하기를 누르면 오른쪽에 상대방 정보도 나옵니다(폭 1024px 이상). 이 배포에서는 앱 로그인 화면과 MY 메뉴를 숨깁니다.
+- **테스트 정보 목록**: 관리자 페이지나 로컬 화면을 PC에서 열면 휴대폰 화면 왼쪽에 나옵니다. 누른 정보가 앱에 들어가 로그인, DB, AI 없이 무료 화면을 확인할 수 있습니다. 궁합보기에서 상대 추가하기를 누르면 오른쪽에 상대방 정보도 나옵니다(폭 1024px 이상). 이 배포에서는 앱 로그인 화면과 MY 메뉴를 숨깁니다.
 - **사주 일관성**: `/test/saju`에서 버튼을 누르면 같은 정보로 100번 계산해 결과를 비교합니다.
 - **테스트 계정**: 테스트 DB에 `project/db/migrations`를 번호순으로 적용한 뒤 발급합니다. 1번 양력, 2번 음력, 3번 시간 모름, 4번 신규 사용자입니다. 끝나면 `issue`를 `remove`로 바꿔 지웁니다.
 
@@ -36,9 +36,9 @@ npm run build
 node --env-file=.env.local project/tools/test-account.mjs issue 1 --host localhost --stones 5
 ```
 
-### 테스트 배포 잠금
+### 관리자 페이지 잠금
 
-`project/tools/admin-gate/proxy.ts`를 `src/`로 복사해 배포하면 승인된 Google 계정만 볼 수 있습니다. 설정이 빠지면 모두 막고, Vercel 테스트 배포에서 파일이 빠지면 빌드를 멈춥니다. 운영 배포에는 넣지 않습니다.
+`project/tools/admin-gate/proxy.ts`를 `src/`로 복사해 배포하면 승인된 Google 계정만 볼 수 있습니다. 설정이 빠지면 모두 막고, Vercel 테스트 배포에서 파일이 빠지면 빌드를 멈춥니다. 공개 사이트에는 넣지 않습니다.
 
 | 이름 | 용도 |
 |---|---|
@@ -46,13 +46,20 @@ node --env-file=.env.local project/tools/test-account.mjs issue 1 --host localho
 | `ADMIN_EMAILS` | 승인할 Google 이메일. 쉼표로 구분 |
 | `ADMIN_SESSION_SECRET` | 로그인 유지 서명. 32자 이상 |
 
-## GitHub Pages
+## 배포
 
-https://yoonique92.github.io/unlog-web/ 은 테스트 배포로 가는 관리자 로그인 버튼만 보여줍니다. 실제 잠금은 테스트 배포가 맡습니다.
+| 주소 | 브랜치 | 배포 방법 |
+|---|---|---|
+| [공개 사이트](https://yoonique92.github.io/unlog-web/) | `gh-pages` | `main`에 화면이나 패키지 변경이 합쳐지면 자동 배포 |
+| [관리자 페이지](https://unlog-test.vercel.app) | `main` | 요청할 때만 Vercel에 배포해 하루 배포 횟수를 아낌 |
 
-화면을 바꿀 때는 `project/pages/index.html`을 고친 뒤 `gh-pages` 루트의 `index.html`과 `404.html`에 같은 내용을 커밋합니다. 강제 푸시하지 않습니다. GitHub Actions의 화면 비교가 `gh-pages`의 이전 커밋을 기준으로 씁니다.
+공개 사이트는 `.github/workflows/publish-pages.yml`이 테스트와 정적 빌드를 통과한 `out/`을 `gh-pages`에 새 커밋으로 올립니다. 다시 배포하려면 GitHub의 Actions에서 **Publish public site**를 골라 **Run workflow**를 누릅니다.
 
-`node project/tools/pages/build-pages.mjs`는 앱 전체를 정적 파일로 만들어 GitHub Actions에서 검증할 때 씁니다.
+- 사주 정보는 방문자의 브라우저에 저장합니다. 로그인, 친구 초대, 결제, 신년운세는 서버가 있어야 해서 공개 사이트에서는 동작하지 않습니다.
+- 테스트 정보 목록은 공개 사이트에 나오지 않습니다.
+- `gh-pages`의 파일을 직접 고치거나 강제 푸시하지 않습니다. 문제가 생기면 `main`에서 되돌려 다시 배포합니다. 자동 검사의 화면 비교가 `gh-pages`의 이전 커밋을 기준으로 씁니다.
+
+로컬에서 공개용 파일을 만들 때는 `node project/tools/pages/build-pages.mjs`를 실행합니다. 결과는 `out/`에 생깁니다.
 
 ## 아직 연결하지 않은 기능
 
