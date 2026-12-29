@@ -317,7 +317,7 @@ it("accepts short titles, situation-aware hooks, and guards every visible field"
   expect(()=>parsePreview({...preview,title:"가".repeat(14)})).toThrow();
   expect(scopeIssues({paragraphs:["학업에 집중하는 해예요."]},true)).toEqual([]);
   expect(scopeIssues({paragraphs:["회사에 가요."]},true).length).toBeGreaterThan(0);
-  for(const t of ["{{name}}","유료에서는","볼게요?","산책","책상","메모","물건을 다시 꺼내요"])
+  for(const t of ["서윤 님의 마음","지우님","하린 님에게","{{name}}","유료에서는","볼게요?","산책","책상","메모","물건을 다시 꺼내요"])
     expect(scopeIssues({months:[t]},false).length).toBeGreaterThan(0);
   expect(easyCount({love:"쉬워요",months:Array(5).fill("하기 쉬워요")})).toBe(6);
 });

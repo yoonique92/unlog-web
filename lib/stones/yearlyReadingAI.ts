@@ -62,6 +62,12 @@ export function matchingPhrases(text: string) {
   return [...matches];
 }
 
+// The only generated address is the server-rendered placeholder in overview.
+const exampleNames = [...approvedExamples.matchAll(/^## [①②③] ([가-힣]+)\s*님/gm)].map(m=>m[1]);
+function sampleAddress(text:string){
+  return exampleNames.some(name=>text.replace(/\s/g,"").includes(name+"님"));
+}
+
 function validateVoice(lines: (string | null)[]) {
   for (const line of lines) {
     if (line === null) continue;
@@ -73,6 +79,7 @@ function validateVoice(lines: (string | null)[]) {
 export function parsePreview(value: unknown, stored = false) {
   const result = preview.parse(value);
   const { title, hashtags, paragraphs } = result;
+  if (sampleAddress(JSON.stringify(result))) throw Error("Unexpected sample address");
   const length = [...paragraphs.join("\n\n")].length;
   validateVoice([title, ...hashtags, ...paragraphs]);
   const errors: string[] = [];
@@ -88,6 +95,7 @@ export function parsePreview(value: unknown, stored = false) {
 function parsePaid(value: unknown) {
   const result = paid.parse(value);
   const { months, ...sections } = result;
+  if (sampleAddress(JSON.stringify(result))) throw Error("Unexpected sample address");
   if(easyCount(result)>5) throw Error("Repeated endings");
   validateVoice([...Object.values(sections), ...months]);
   return result;
@@ -125,7 +133,7 @@ export function scopeIssues(fields:Record<string,string|string[]>, student:boole
   for(const [key,value] of Object.entries(fields)){
     const text=Array.isArray(value)?value.join(" "):value;
     const clean=key==="overview"?text.replace(/^\{\{name\}\} 님은 /,""):text;
-    if (/\{|\}|유료|볼게요\s*\?|책상|메모|산책|물건.{0,10}꺼내|서랍|옷장|방 청소/.test(clean))
+    if (sampleAddress(clean) || /\{|\}|유료|볼게요\s*\?|책상|메모|산책|물건.{0,10}꺼내|서랍|옷장|방 청소/.test(clean))
       issues.push(key+" 이름 변수, 서비스 안내, 사소한 장면을 빼기");
     if (/물기운|불기운|흙기운|금기운|나무기운|수기운|화기운/.test(text)) issues.push(key+" 오행 대신 운의 뜻만 설명");
     if ((student || !["career","paragraphs","hashtags"].includes(key)) && company.test(text)) issues.push(key+" 회사 표현 삭제");
