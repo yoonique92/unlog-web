@@ -1,10 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type FormEvent } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { ChevronLeft, ChevronRight } from "../../components/icons";
 
 import MyProfileBirthDate from "../../components/compatibility/MyProfileBirthDate";
+import { PARTNER_STORAGE_KEY, parsePartner } from "../../lib/compatibilityPartner";
+import { toKoreanDayPillar } from "../../lib/dayPillarCharacter";
+import { getSaju } from "../../lib/saju";
 import type { UnlogUser } from "../../lib/user";
 
 const relationshipCards = [
@@ -38,8 +42,36 @@ const relationshipCards = [
   },
 ];
 
+const subscribeNothing = () => () => {};
+
+function relationshipPath(partner: UnlogUser) {
+  const saju = getSaju(
+    partner.birthDate,
+    String(partner.birthHour),
+    String(partner.birthMinute),
+    partner.calendarType,
+    partner.gender,
+    Boolean(partner.birthTimeUnknown),
+  );
+  const params = new URLSearchParams({
+    name: partner.name,
+    dayPillar: toKoreanDayPillar(saju.dayStem, saju.dayBranch),
+    image: partner.gender === "female"
+      ? "/image/friends/tiger_character_women.png"
+      : "/image/friends/dragon_character_men.png",
+    pillars: JSON.stringify(saju.pillars),
+  });
+  return `/friends/relationship?${params}`;
+}
+
 export default function CompatibilityPage() {
-  const [, setPartner] = useState<UnlogUser | null>(null);
+  const router = useRouter();
+  const savedPartner = useSyncExternalStore(
+    subscribeNothing,
+    () => sessionStorage.getItem(PARTNER_STORAGE_KEY),
+    () => null,
+  );
+  const partner = parsePartner(savedPartner);
   const [isPartnerFormOpen, setIsPartnerFormOpen] = useState(false);
   const [canScrollRelationshipLeft, setCanScrollRelationshipLeft] = useState(false);
   const [activeRelationshipCard, setActiveRelationshipCard] = useState(0);
@@ -55,15 +87,27 @@ export default function CompatibilityPage() {
 
   function handlePartnerSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setPartner({
+    sessionStorage.setItem(PARTNER_STORAGE_KEY, JSON.stringify({
       name: partnerForm.name.trim() || "상대",
       birthDate: partnerForm.birthDate,
       birthHour: Number(partnerForm.birthHour),
       birthMinute: Number(partnerForm.birthMinute),
       calendarType: partnerForm.calendarType,
       gender: partnerForm.gender,
-    });
+    }));
     setIsPartnerFormOpen(false);
+  }
+
+  function showCompatibility() {
+    if (!partner) {
+      setIsPartnerFormOpen(true);
+      return;
+    }
+    try {
+      router.push(relationshipPath(partner));
+    } catch {
+      setIsPartnerFormOpen(true);
+    }
   }
 
   function scrollRelationshipCards(direction: -1 | 1) {
@@ -78,7 +122,7 @@ export default function CompatibilityPage() {
       <div className="relative mx-auto min-h-full w-full overflow-hidden bg-white pb-6">
 
         <div className="px-5 pb-6">
-          <section className="relative -mx-5 aspect-[43/32] overflow-visible bg-[#DCEEFF] px-5 py-5">
+          <section className="@container relative -mx-5 aspect-[43/32] overflow-visible bg-[#DCEEFF] px-5 py-5">
             <Image
               src="/image/compatibility/compatibility-story-banner-v11.webp"
               alt="하트를 함께 들고 있는 두 양 캐릭터"
@@ -94,12 +138,12 @@ export default function CompatibilityPage() {
               className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[46%] bg-gradient-to-b from-transparent via-white/35 to-white"
             />
 
-            <div className="absolute inset-y-0 left-7 z-10 flex max-w-[58%] -translate-y-[78px] items-center sm:-translate-y-[88px]">
+            <div className="absolute inset-y-0 left-7 z-10 flex max-w-[58%] -translate-y-[20cqw] items-center">
               <div>
-                <p className="text-[11px] font-bold tracking-[-0.02em] text-white/75">
+                <p className="text-[clamp(8px,2.8cqw,11px)] font-bold tracking-[-0.02em] text-white/75">
                   서로의 마음을 들여다보는 시간
                 </p>
-                <h1 className="mt-1 break-keep text-[21px] font-extrabold leading-[1.4] tracking-[-0.04em] text-[#283F68]">
+                <h1 className="mt-1 break-keep text-[clamp(14px,5.4cqw,21px)] font-extrabold leading-[1.4] tracking-[-0.04em] text-[#283F68]">
                   우리 둘은 어떤 인연으로
                   <br />
                   이어져 있을까요?
@@ -108,7 +152,7 @@ export default function CompatibilityPage() {
             </div>
           </section>
 
-          <div className="compatibility-card-enter relative z-20 -mt-[133px] rounded-[18px] border border-white/80 bg-white/70 px-5 pb-7 pt-6 shadow-[0_8px_24px_rgba(76,119,163,0.10)] backdrop-blur-[3px] sm:-mt-[147px]">
+          <div className="compatibility-card-enter relative z-20 -mt-[38%] rounded-[18px] border border-white/80 bg-white/70 px-5 pb-7 pt-6 shadow-[0_8px_24px_rgba(76,119,163,0.10)] backdrop-blur-[3px]">
             <h2 className="flex items-center gap-1.5 text-[18px] font-extrabold tracking-[-0.03em] text-[#283F68] sm:text-[16px]">
               <svg
                 aria-hidden="true"
@@ -124,7 +168,8 @@ export default function CompatibilityPage() {
               궁합을 보고 싶은 사람을 추가해보세요
             </p>
             <div className="mt-5 flex items-center justify-center gap-1.5">
-              <div className="relative h-[158px] w-[clamp(100px,26vw,108px)] shrink-0 sm:h-[146px] sm:w-[100px]">
+              <div className="w-[32.5%] max-w-[108px] shrink-0 sm:max-w-[100px]">
+                <div className="relative">
                 <div className="relative aspect-square w-full overflow-hidden rounded-full border-[3px] border-white bg-[#E9E2FF] shadow-[0_5px_18px_rgba(105,85,173,0.18)]">
                   <Image
                     src="/image/home/mouse_character_men.webp"
@@ -134,13 +179,14 @@ export default function CompatibilityPage() {
                     className="object-cover object-top"
                   />
                 </div>
-                <span className="absolute left-1/2 top-[98px] flex h-7 min-w-9 -translate-x-1/2 items-center justify-center rounded-full border border-[#E7E0FA] bg-white px-2 text-[12px] font-bold text-[#7564BC] shadow-[0_4px_12px_rgba(105,85,173,0.10)] sm:top-[90px]">
+                <span className="absolute -bottom-[18px] left-1/2 flex h-7 min-w-9 -translate-x-1/2 items-center justify-center rounded-full border border-[#E7E0FA] bg-white px-2 text-[12px] font-bold text-[#7564BC] shadow-[0_4px_12px_rgba(105,85,173,0.10)]">
                   나
                 </span>
+                </div>
                 <MyProfileBirthDate />
               </div>
 
-              <div className="relative mb-8 h-12 w-[clamp(56px,20vw,88px)] shrink-0 overflow-hidden sm:h-10 sm:w-20">
+              <div className="relative mb-8 h-12 w-[25%] max-w-[88px] shrink-0 overflow-hidden sm:h-10 sm:max-w-20">
                 <Image
                   src="/image/compatibility/compatibility-heart-connector.webp"
                   alt=""
@@ -154,20 +200,21 @@ export default function CompatibilityPage() {
               <button
                 type="button"
                 onClick={() => setIsPartnerFormOpen(true)}
-                className="flex h-[162px] w-[clamp(92px,24vw,104px)] shrink-0 flex-col items-center justify-center rounded-[24px] border border-dashed border-[#CFC5F4] bg-white/65 text-[#8C7BD0] transition active:scale-[0.98] sm:h-[154px] sm:w-24"
+                className="flex h-[162px] w-[30%] max-w-[104px] shrink-0 flex-col items-center justify-center rounded-[24px] border border-dashed border-[#CFC5F4] bg-white/65 text-[#8C7BD0] transition active:scale-[0.98] sm:h-[154px] sm:max-w-24"
               >
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#A99AE7] text-[18px] font-light leading-none text-white">
                   +
                 </span>
                 <span className="mt-2 text-center text-[12px] font-bold leading-[1.45]">
-                  궁합 상대
+                  {partner ? partner.name : "궁합 상대"}
                   <br />
-                  추가하기
+                  {partner ? "바꾸기" : "추가하기"}
                 </span>
               </button>
             </div>
             <button
               type="button"
+              onClick={showCompatibility}
               className="mx-auto mt-8 flex h-10 w-[calc(100%-24px)] items-center justify-center rounded-full bg-[#7354E8]/15 text-[15px] font-extrabold text-[#7354E8] shadow-[0_7px_18px_rgba(115,84,232,0.10)] transition active:scale-[0.98] sm:mt-7 sm:text-[14px]"
             >
               궁합 보러가기

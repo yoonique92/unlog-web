@@ -39,7 +39,7 @@ export default function MyProfileBirthDate() {
   const profileLabel = birthDate ?? "로그인 후\n내 정보 불러오기";
 
   return (
-    <span className={`absolute left-1/2 top-[134px] -translate-x-1/2 whitespace-pre text-center font-medium leading-[1.45] tracking-[-0.03em] text-[#A6A3AC] sm:top-[126px] ${birthDate ? "text-[10px]" : "text-[11px] sm:text-[10px]"}`}>
+    <span className={`mt-[26px] block whitespace-pre text-center font-medium leading-[1.45] tracking-[-0.03em] text-[#A6A3AC] ${birthDate ? "text-[10px]" : "text-[11px] sm:text-[10px]"}`}>
       {profileLabel}
     </span>
   );
