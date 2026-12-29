@@ -293,14 +293,13 @@ export default function SajuDashboard({
 
           <LifeStorySection onPending={showPending} />
         </div>
-
-        <div role="status" className="pointer-events-none sticky bottom-4 z-20 flex justify-center px-5">
-          {pendingTitle && (
-            <p className="break-keep rounded-full bg-[#302A48]/90 px-4 py-2 text-center text-[13px] font-bold text-white">
-              아직 준비하고 있는 풀이예요.
-            </p>
-          )}
-        </div>
+      </div>
+      <div role="status" className="pointer-events-none sticky bottom-4 z-20 flex justify-center px-5">
+        {pendingTitle && (
+          <p className="break-keep rounded-full bg-[#302A48]/90 px-4 py-2 text-center text-[13px] font-bold text-white">
+            아직 준비하고 있는 풀이예요.
+          </p>
+        )}
       </div>
     </main>
   );
