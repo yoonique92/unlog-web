@@ -1,0 +1,48 @@
+name: Publish public site
+# main에 합친 화면을 정적 파일로 만들어 gh-pages에 새 커밋으로 올린다.
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'public/**', 'project/tools/pages/**', 'package.json', 'package-lock.json', '.github/workflows/publish-pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:run
+      - run: node project/tools/pages/build-pages.mjs
+      # 설치한 패키지가 쓰기 권한을 읽지 못하도록 빌드가 끝난 뒤에 받는다.
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: .gh-pages
+      - name: Commit the generated site
+        run: |
+          test -s out/index.html
+          test -f out/.nojekyll
+          cd .gh-pages
+          git rm -rq .
+          cp -a ../out/. .
+          git add -A
+          if git diff --cached --quiet; then echo "바뀐 화면이 없어요."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "chore: 공개 사이트 배포 (${GITHUB_SHA::7})"
+          git push origin HEAD:gh-pages
