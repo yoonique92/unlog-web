@@ -20,9 +20,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 |---|---|
 | 모든 작업 | 이 문서 |
 | 문구, 색, 그림, 배치 | [project/docs/design.md](project/docs/design.md) |
-| 처음 실행, 환경변수, 폴더 위치 | [README.md](README.md)의 실행, 환경변수, 폴더 구조 |
-| 테스트, 테스트 계정, 관리자 잠금 | [README.md](README.md)의 테스트 |
+| 처음 실행, 폴더 위치 | [README.md](README.md)의 실행, 폴더 구조 |
+| 환경변수, 테스트, 배포, 관리자 잠금 | [project/docs/development.md](project/docs/development.md) |
 | Next.js 코드 | `node_modules/next/dist/docs/`에서 해당 기능 문서 |
+
+새 문서는 `project/docs`에만 만든다. `README.md`, `AGENTS.md`, `CLAUDE.md`와 설정용 JSON은 도구가 루트에서 찾으므로 옮기지 않는다.
 
 ## 작업 순서
 
