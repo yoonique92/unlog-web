@@ -1,5 +1,6 @@
 import "server-only";
 
+import { toCurrentCharacterImage } from "../../../friends/characterImage";
 import { getPostgresClient } from "../postgres";
 import { toIsoTimestamp, toNullableIsoTimestamp } from "./rowValues";
 
@@ -122,7 +123,7 @@ function mapConnection(
       gender: row.gender,
       dayPillar: row.day_pillar,
       characterName: row.character_name,
-      image: row.image,
+      image: toCurrentCharacterImage(row.image),
     },
   };
 }

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft } from "../common/icons";
 
+import { toCurrentCharacterImage } from "../../lib/friends/characterImage";
 import { getDayPillarCharacterName } from "../../lib/saju/dayPillarCharacter";
 import { getTodaySaju } from "../../lib/today/today";
 import {
@@ -73,7 +74,7 @@ export default function FriendRelationshipDetail() {
   const searchParams = useSearchParams();
   const friendName = searchParams.get("name") ?? "친구";
   const friendDayPillar = searchParams.get("dayPillar") ?? "";
-  const friendImage = searchParams.get("image") ?? "/image/friends/mouse_character_men.webp";
+  const friendImage = toCurrentCharacterImage(searchParams.get("image") ?? "/image/friends/mouse_character_men.webp");
   const friendPillarsParam = searchParams.get("pillars");
   const friendPillars = useMemo(() => {
     try {
