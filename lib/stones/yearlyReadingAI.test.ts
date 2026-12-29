@@ -23,11 +23,11 @@ const preview = {
   title: "올해의 질문을 확인하기 위해 만든 테스트 전용 제목",
   hashtags: ["#점검","#테스트","#형식"],
   paragraphs: [
-    "{{name}} 님은 배움 자체를 즐기는 분이에요. 올해는 쌓아 둔 지식을 직접 시도해 볼 때 흥미가 커져요. 익숙했던 분야에서 새로운 접근법을 찾는 과정이 자신의 강점을 확인하는 계기가 될 수 있어요.",
+    "배운 것을 직접 시도해 볼 때 흥미가 커지는 해예요. 새로 익힌 내용을 응용하기 좋아하는 분이기 때문이에요. 익숙했던 분야에서 새로운 접근법을 찾는 과정이 자신의 강점을 확인하는 계기가 될 수 있어요.",
     "속도를 내고 싶은 마음과 주변의 기대가 겹치면 중요한 선택을 서두르기 쉬워요. 시간과 비용이 모두 한정돼 있다면 어떤 목표부터 따져 보는 것이 좋을까요?",
   ],
 };
-const [trait, conclusion, reason] = preview.paragraphs[0].split(/(?<=[.])\s+/);
+const [conclusion, trait, reason] = preview.paragraphs[0].split(/(?<=[.])\s+/);
 const [tension, question] = preview.paragraphs[1].split(/(?<=[.])\s+/);
 const sampleDraft = {trait,conclusion,reason,tension:tension.slice(4,-5),question,scene:tension.slice(0,3),detail:tension.slice(-4),hashtags:preview.hashtags};
 const topic = (heading:string) => ({heading,change:"좋아요.",action:"해보세요.",reason:"편해요.",takeaway:"잘돼요."});
@@ -43,7 +43,7 @@ function fixturePart(format: { name: string; schema: { properties: object } }) {
   if (format.name === "yearly_preview") return sampleDraft;
   const body=Object.fromEntries(Object.entries(paid).filter(([key]) => key in format.schema.properties)
     .map(([k,v])=>[k,(k==="overview"||k==="opportunities") ? {opening:String(v).split("\n\n")[0],reason:String(v).split("\n\n")[1]} : typeof v==="string" && v.includes("\n") ? topic(v.split("\n")[0]) : v]));
-  if(format.name==="yearly_year")body.anchor=preview.paragraphs[0].split(". ")[1]+".";
+  if(format.name==="yearly_year")body.anchor=preview.paragraphs[0].split(". ")[0]+".";
   return body;
 }
 
@@ -86,6 +86,7 @@ describe("yearly AI server", () => {
     const http = vi.fn(async (_url:unknown, init: RequestInit) => {
       const body = JSON.parse(String(init.body));
       expect(body.text.format).toMatchObject({type:"json_schema",strict:true});
+      expect(body.model).toBe("gpt-5.4");
       expect(body.reasoning.effort).toBe("medium");
       expect(body.store).toBe(false);
       const data = JSON.parse(body.input);
@@ -273,7 +274,7 @@ it("keeps the title but rejects copied free sentences anywhere in the paid resul
   const {matchesPreview}=await import("./yearlyReadingAI");
   expect(matchesPreview(preview,paid)).toBe(true);
   expect(matchesPreview(preview,{...paid,title:"다른 제목"})).toBe(false);
-  expect(matchesPreview(preview,{...paid,months:["**올해는 쌓아 둔 지식을 직접 시도해 볼 때 흥미가 커져요**"]})).toBe(false);
+  expect(matchesPreview(preview,{...paid,months:["**배운 것을 직접 시도해 볼 때 흥미가 커지는 해예요**"]})).toBe(false);
 });
 
 it("returns a second valid JSON draft with residual format problems and logs the reason",async()=>{
@@ -307,4 +308,16 @@ it("limits work and study to career and checks unbolded commands",()=>{
   expect(scopeIssues({overview:"일만 해요."},false)).not.toHaveLength(0);
   expect(scopeIssues({overview:"마음이 가벼워요.",career:"수업",money:"**돈을 아끼세요.**"},true)).toEqual([]);
   expect(scopeIssues({money:"**돈을 아끼세요.** 참으세요."},false)).not.toHaveLength(0);
+});
+
+it("accepts short titles, situation-aware hooks, and guards every visible field",async()=>{
+  const {coreConclusion,easyCount}=await import("./yearlyReadingAI");
+  expect(coreConclusion(preview)).toBe(conclusion);
+  expect(parsePreview({...preview,title:"가".repeat(15)}).title).toHaveLength(15);
+  expect(()=>parsePreview({...preview,title:"가".repeat(14)})).toThrow();
+  expect(scopeIssues({paragraphs:["학업에 집중하는 해예요."]},true)).toEqual([]);
+  expect(scopeIssues({paragraphs:["회사에 가요."]},true).length).toBeGreaterThan(0);
+  for(const t of ["{{name}}","유료에서는","볼게요?","산책","책상","메모","물건을 다시 꺼내요"])
+    expect(scopeIssues({months:[t]},false).length).toBeGreaterThan(0);
+  expect(easyCount({love:"쉬워요",months:Array(5).fill("하기 쉬워요")})).toBe(6);
 });
