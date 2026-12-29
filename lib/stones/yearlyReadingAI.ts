@@ -15,10 +15,10 @@ const preview = z.strictObject({
 const optionalSection = z.string().nullable();
 const field = z.string().trim().min(1).regex(/^[^\r\n*]+$/);
 // Only action takes an imperative. Keep headings and explanations declarative.
-const statement = z.string().regex(/^[^\r\n*]{1,135}[^세셔]요[.!]?$/);
+const statement = field;
 const topic = z.strictObject({
   heading:z.string().regex(/^[가-힣][^\r\n*]{5,26}[가-힣]$/), change:statement,
-  action:z.string().regex(/^[^\r\n*.!?,，]{2,60}세요[.!]?$/), reason:statement, takeaway:statement
+  action:z.string().regex(/^[^\r\n*.!?,，]{2,36}세요[.!]?$/), reason:statement, takeaway:statement
 });
 const paid = z.strictObject({
   overview: z.string(), title: field, health: z.string(), money: z.string(),
@@ -34,7 +34,7 @@ const introduction=z.string().regex(/^\{\{name\}\} 님은 [^\r\n*.!?]+분이에�
 const twoParagraphs = z.strictObject({opening:field,reason:field});
 const formats = {
   plan: zodTextFormat(plan.omit({title:true}).extend({titles:z.array(field).length(3)}), "yearly_plan"),
-  preview: zodTextFormat(z.strictObject({hashtags:z.array(field).length(3),trait:introduction,conclusion:field,reason:field,scene:field,tension:field,detail:field,question:z.string().regex(/^[^\n*.!?]+\?$/),basis}), "yearly_preview"),
+  preview: zodTextFormat(z.strictObject({hashtags:z.array(field).length(3),trait:field,conclusion:field,reason:field,scene:field,tension:field,detail:field,question:z.string().regex(/^[^\n*.!?]+\?$/),basis}), "yearly_preview"),
   year: zodTextFormat(z.strictObject({ overview:twoParagraphs.extend({opening:introduction}), anchor:field, money:topic, health:topic, basis }), "yearly_year"),
   life: zodTextFormat(z.strictObject({ career:topic, love:topic, relationships:topic, opportunities:twoParagraphs, basis }), "yearly_life"),
   calendar: zodTextFormat(z.strictObject({months:z.array(field).length(12),basis}), "yearly_calendar"),
@@ -77,7 +77,7 @@ export function parsePreview(value: unknown, stored = false) {
   validateVoice([title, ...hashtags, ...paragraphs]);
   const errors: string[] = [];
   const n = [...title].length;
-  if (n < 25 || n > 40) errors.push(`제목 ${n}자 → 25~40자`);
+  if (n < 15 || n > 40) errors.push(`제목 ${n}자 → 15~40자`);
   if (length < 180 || length > 250) errors.push(`본문 ${length}자 → 180~250자 (두 문단 사이 두 글자 포함)`);
   if ([title,...paragraphs].some(p => /[\r\n]/.test(p) || p.trim() !== p)) errors.push("각 필드 내부 줄바꿈, 앞뒤 공백 제거");
   if (!paragraphs[1].endsWith("?")) errors.push("둘째 문단 마지막은 물음표");
@@ -88,13 +88,14 @@ export function parsePreview(value: unknown, stored = false) {
 function parsePaid(value: unknown) {
   const result = paid.parse(value);
   const { months, ...sections } = result;
+  if(easyCount(result)>5) throw Error("Repeated endings");
   validateVoice([...Object.values(sections), ...months]);
   return result;
 }
 
 export function coreConclusion(value:unknown) {
   const {paragraphs}=preview.parse(value);
-  const core=paragraphs[0].split(/(?<=[.!?])\s+/u)[1]?.trim();
+  const core=paragraphs[0].split(/(?<=[.!?])\s+/u)[0]?.trim();
   if (!core || core.length<8 || !core.endsWith(".")) throw Error("Missing yearly conclusion");
   return core;
 }
@@ -116,13 +117,19 @@ export function matchesPreview(value:unknown, detail:Record<string,unknown>) {
 const company = /회사|업무|직장|직원|출근|퇴근|야근|동료|(?<![가-힣])상사|(?<![가-힣])회의|직급|팀장|부서(?!지|져)|보고서|거래처|입사|이직|인사평가|승진|사무실|연봉|급여|근무|직무|직책|프로젝트|직속|상급자|사내|사원|발주|고객사/;
 const studies = /학업|시험(?!하|해|삼)|(?<![가-힣])과제|수업|학교|진학|학기|학점|공부|교재|복습|전공/;
 const directive = /(?:세요|십시오|합시다|해야 해요|해야 합니다|해 봐요|해봐요)[.!?]?(?:\s|$)/;
+export function easyCount(fields:Record<string,unknown>){
+  return JSON.stringify(fields).match(/쉬워요/g)?.length ?? 0;
+}
 export function scopeIssues(fields:Record<string,string|string[]>, student:boolean) {
   const issues:string[]=[];
   for(const [key,value] of Object.entries(fields)){
     const text=Array.isArray(value)?value.join(" "):value;
+    const clean=key==="overview"?text.replace(/^\{\{name\}\} 님은 /,""):text;
+    if (/\{|\}|유료|볼게요\s*\?|책상|메모|산책|물건.{0,10}꺼내|서랍|옷장|방 청소/.test(clean))
+      issues.push(key+" 이름 변수, 서비스 안내, 사소한 장면을 빼기");
     if (/물기운|불기운|흙기운|금기운|나무기운|수기운|화기운/.test(text)) issues.push(key+" 오행 대신 운의 뜻만 설명");
-    if ((student || key!=="career") && company.test(text)) issues.push(key+" 회사 표현 삭제");
-    if (key!=="career" && studies.test(text)) issues.push(key+" 학업 표현 삭제");
+    if ((student || !["career","paragraphs","hashtags"].includes(key)) && company.test(text)) issues.push(key+" 회사 표현 삭제");
+    if (!["career","paragraphs","hashtags"].includes(key) && studies.test(text)) issues.push(key+" 학업 표현 삭제");
     if(key==="overview" && !/마음|사람|사이|관계|감정|친구|가족|생활|일상|기분|여유|연인|약속|휴식|혼자|가까운/.test(text))
       issues.push("종합운에 관계와 마음, 일상 풀이 필요");
     if(!["title","hashtags","paragraphs"].includes(key) && directive.test(text.replace(/\*\*[^*]+\*\*/g,"")))
@@ -135,7 +142,7 @@ type Draft = ReturnType<typeof formats.preview.$parseRaw>;
 // Preserve the trait, conclusion, cause, caution and closing question. Only examples can drop.
 export function fitPreview(d:Pick<Draft,"trait"|"conclusion"|"reason"|"scene"|"tension"|"detail"|"question">,extra=0) {
   const options=[[d.scene,d.detail],[d.scene,""],["",d.detail],["",""]].map(([scene,detail])=>
-    [[d.trait,d.conclusion,d.reason].join(" "),[scene,d.tension,detail,d.question].filter(Boolean).join(" ")]);
+    [[d.conclusion,d.trait,d.reason].join(" "),[scene,d.tension,detail,d.question].filter(Boolean).join(" ")]);
   const length=(ps:string[])=>[...ps.join("\n\n")].length;
   return options.filter(ps=>length(ps)+extra<=250).sort((a,b)=>length(b)-length(a))[0] ?? options[3];
 }
@@ -149,7 +156,7 @@ async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Rec
   const student=context.career==="학생이에요";
   const promptData={...data} as Record<string,unknown>;
   delete promptData.nameExtra;
-  if(kind!=="life") delete promptData.career;
+  if(kind!=="life" && kind!=="preview") delete promptData.career;
   if(kind!=="plan" && context.plan) {
     // The annual plan already carries the chart judgment. Do not reinterpret raw pillars.
     for(const key of ["pillars","periodLinks","relations","hiddenStems","tenGods","elements","dayMaster","strength","currentDaeun"]) delete promptData[key];
@@ -168,7 +175,7 @@ async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Rec
   let revision: { draft: object; violations: string[] } | undefined;
   for (;;) {
     const response = await client.responses.create({
-      model: (kind==="plan" && process.env.OPENAI_YEARLY_PLAN_MODEL) || process.env.OPENAI_YEARLY_MODEL || "gpt-5.4",
+      model: "gpt-5.4",
       reasoning: { effort: "medium" }, store: false, instructions,
       input: JSON.stringify({ ...promptData, revision }),
       text: { format: formats[kind] }, max_output_tokens: limit,
@@ -183,11 +190,11 @@ async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Rec
     if (evidence.some(s => !s.trim())) throw Error("Empty basis");
     if (kind === "plan" && "titles" in result) {
       const {titles,...judgment}=result;
-      const title=titles.find(t=>[...t].length>=25 && [...t].length<=40 &&
+      const title=titles.find(t=>[...t].length>=15 && [...t].length<=40 &&
         !publicIssues({title:t}).length && !scopeIssues({title:t},false).length && !copiedExamples(t).length);
       if(!title){
         if(!budget.left--) throw Error("Invalid annual title");
-        revision={draft:result,violations:["제목 세 개를 28~35자로 구체적으로 다시 작성"]};
+        revision={draft:result,violations:["제목 세 개를 15~40자로 구체적으로 다시 작성"]};
         continue;
       }
       return {result:{...judgment,title},basis:evidence};
@@ -206,20 +213,23 @@ async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Rec
       }
       return [key,v];
     })) as Record<string,string|string[]>;
-    const violations = await auditReading(visible, pending ? await pending : prior);
+    const preceding = pending ? await pending : prior;
+    const violations = await auditReading(visible, preceding);
     const source=data as {year?:number;preview?:unknown};
     const required=[...publicIssues(visible,source.year),...scopeIssues(visible,student)];
+    if(kind!=="preview" && easyCount({...preceding,...visible})>5)
+      required.push("이번 묶음의 쉬워요를 모두 자연스러운 서술로 변경");
     if(kind==="preview" && ([...(visible.paragraphs as string[]).join("\n\n")].length+(context.nameExtra??0)>250))
       required.push("예시를 제외한 다섯 문장 각각 30자로 줄이기");
     if (kind==="preview") {
-      try { coreConclusion(visible); } catch { required.push("첫 문단 두 번째에 핵심 결론을 온전한 한 문장으로 쓰기"); }
+      try { coreConclusion(visible); } catch { required.push("첫 문단 첫 번째에 핵심 결론을 온전한 한 문장으로 쓰기"); }
     }
     if (kind==="year" && (!("anchor" in result) || result.anchor!==coreConclusion(source.preview)))
       required.push("내부 anchor만 입력 conclusion과 정확히 일치시킨다");
     if (kind!=="preview" && repeatsFree(source.preview,visible))
       required.push("무료 문장 복사 없이 같은 결론의 이유를 새로 풀어 쓴다");
     violations.push(...required);
-    const start = kind === "preview" ? visible.paragraphs[0] : kind === "year" ? visible.overview : null;
+    const start = kind === "year" ? visible.overview : null;
     if (typeof start === "string" && !/^\{\{name\}\} 님은 [^.!?]+분이에요[.!]/.test(start))
       violations.push("성향부터 시작: {{name}} 님은 …한 분이에요.");
     // Existing format and safety constraints still apply after a style revision.
@@ -289,7 +299,7 @@ export function yearlyReader(userId: string, year: number, situation: Situation,
   const forDisplay = (detail:Partial<Detail>) => detail.overview
     ? {...detail,overview:personalize(detail.overview)} : detail;
   const nameExtra=Math.max(0,[...greeting].length-8);
-  const key = { userId, year, ...situation, profileKey: "v7:" + profileKey };
+  const key = { userId, year, ...situation, profileKey: "v8:" + profileKey };
   const readPlan = () => savedReading(key, "plan", value => plan.parse(value), async () => {
     const part = await requestPart(clientForReading(), "plan", chart);
     return { result: plan.parse({ ...part.result, basis: part.basis }), basis: part.basis };
