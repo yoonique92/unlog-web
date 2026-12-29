@@ -11,6 +11,7 @@ import {
 import {
   getGroupInteraction,
 } from "./todayFortuneGroupInteractions";
+import { pick } from "../pick";
 
 type FiveElements = {
   목: number;
@@ -64,15 +65,6 @@ function makeSeed(
   );
 }
 
-function pick<T>(
-  items: T[],
-  seed: number
-): T {
-  return items[
-    Math.abs(seed) % items.length
-  ];
-}
-
 function chooseTenGodForCategory(
   stemTenGod: TenGodName,
   branchTenGod: TenGodName,
@@ -94,7 +86,6 @@ function chooseTenGodForCategory(
       "정인",
       "편인",
     ],
-
     money: [
       "정재",
       "편재",
@@ -107,7 +98,6 @@ function chooseTenGodForCategory(
       "정인",
       "편인",
     ],
-
     career: [
       "정관",
       "편관",
@@ -120,7 +110,6 @@ function chooseTenGodForCategory(
       "정인",
       "편인",
     ],
-
     study: [
       "정인",
       "편인",
@@ -133,7 +122,6 @@ function chooseTenGodForCategory(
       "정재",
       "편재",
     ],
-
     health: [
       "편관",
       "겁재",
@@ -178,10 +166,8 @@ export function getTodayFortune({
   dayStem,
   fiveElements,
   strength,
-
   todayStem,
   todayBranch,
-
   todayStemTenGod,
   todayBranchTenGod,
 }: TodayFortuneInput): TodayFortune {
@@ -191,9 +177,7 @@ export function getTodayFortune({
     todayBranch
   );
 
-  /*
-    1. 천간 + 지지 조합 해석
-  */
+  // 1. 천간 + 지지 조합 해석
   const interaction =
     getTenGodInteraction(
       todayStemTenGod,
@@ -206,10 +190,8 @@ const groupInteraction =
     todayBranchTenGod,
     seed
   );
-  /*
-    2. 조합 해석이 없는 경우
-       천간 십성의 기본 문장을 사용
-  */
+  // 2. 조합 해석이 없는 경우
+  // 천간 십성의 기본 문장을 사용
   const headline =
   interaction?.headline ??
   groupInteraction?.headline ??
@@ -230,10 +212,7 @@ const groupInteraction =
     seed + 1
   );
 
-  /*
-    3. 분야별 기본 십성 선택
-  */
-
+  // 3. 분야별 기본 십성 선택
   const loveTenGod =
     chooseTenGodForCategory(
       todayStemTenGod,
@@ -269,10 +248,7 @@ const groupInteraction =
       "health"
     );
 
-  /*
-    4. 분야별 기본 문장
-  */
-
+  // 4. 분야별 기본 문장
   let loveComment =
     getCategoryMessage(
       loveTenGod,
@@ -308,12 +284,9 @@ const groupInteraction =
       seed + 60
     );
 
-  /*
-    5. 십성 조합에서
-       분야별 전용 문장이 있다면
-       기본 문장을 덮어씀
-  */
-
+  // 5. 십성 조합에서
+  // 분야별 전용 문장이 있다면
+  // 기본 문장을 덮어씀
   if (interaction?.love) {
     loveComment =
       interaction.love;
@@ -339,10 +312,7 @@ const groupInteraction =
       interaction.health;
   }
 
-  /*
-    6. 신강 / 신약 건강 보정
-  */
-
+  // 6. 신강 / 신약 건강 보정
   if (strength.includes("약")) {
     healthComment = pick(
       [
@@ -365,11 +335,8 @@ const groupInteraction =
     );
   }
 
-  /*
-    7. 오행 균형을 이용한
-       가벼운 건강 보정
-  */
-
+  // 7. 오행 균형을 이용한
+  // 가벼운 건강 보정
   const sortedElements =
     Object.entries(
       fiveElements
@@ -397,28 +364,23 @@ const groupInteraction =
   return {
     headline,
     tip,
-
     fortunes: [
       {
         title: "❤️ 연애운",
         comment: loveComment,
       },
-
       {
         title: "💰 금전운",
         comment: moneyComment,
       },
-
       {
         title: "💼 직장운",
         comment: careerComment,
       },
-
       {
         title: "📚 학업운",
         comment: studyComment,
       },
-
       {
         title: "🍀 건강운",
         comment: healthComment,

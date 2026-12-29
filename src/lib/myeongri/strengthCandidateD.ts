@@ -6,10 +6,8 @@ import type {
 import { getElementEffect, type ElementEffect } from "./elements";
 import type { StrengthLevel } from "./types";
 
-/**
- * Candidate D is frozen after independent validation.
- * Any future rule change must use a new version instead of mutating V1.
- */
+// Candidate D is frozen after independent validation.
+// Any future rule change must use a new version instead of mutating V1.
 export const FROZEN_CANDIDATE_D_VERSION = "D_FROZEN_V1" as const;
 
 export const FROZEN_CANDIDATE_D_RULES = Object.freeze({
@@ -21,11 +19,9 @@ export const FROZEN_CANDIDATE_D_RULES = Object.freeze({
   nonRootHiddenStemScale: 0.2,
 });
 
-/**
- * Candidate D owns a snapshot of every inherited A weight and threshold it
- * was validated with. A future formula-A config change must not silently
- * mutate the frozen D result.
- */
+// Candidate D owns a snapshot of every inherited A weight and threshold it
+// was validated with. A future formula-A config change must not silently
+// mutate the frozen D result.
 export const FROZEN_CANDIDATE_D_BASE_RULES = Object.freeze({
   baseScore: 50,
   monthCommand: Object.freeze({

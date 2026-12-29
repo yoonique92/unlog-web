@@ -7,12 +7,11 @@ import type {
   TransitRelationLayer,
   TransitRelationSource,
 } from "./types";
+import { PILLAR_POSITIONS } from "../saju/elements";
 
 interface TransitMemberInput extends CanonicalTransitRelationMember {
   key: string;
 }
-
-const POSITIONS: PillarPosition[] = ["year", "month", "day", "hour"];
 
 function member(
   layer: TransitRelationLayer,
@@ -34,7 +33,7 @@ function natalMembers(
   facts: Pick<MonthlyCompositeFacts, "natal">,
   elementType: "stem" | "branch",
 ) {
-  return POSITIONS.flatMap((position) => {
+  return PILLAR_POSITIONS.flatMap((position) => {
     const pillar = facts.natal.pillars[position];
     return pillar
       ? [member("natal", pillar[elementType], elementType, position)]
@@ -105,7 +104,6 @@ export function calculateMonthlyTransitRelations(
   const monthlyBranch = member("monthly", facts.monthly.period.branch, "branch");
   const annualStem = member("annual", facts.annual.period.stem, "stem");
   const annualBranch = member("annual", facts.annual.period.branch, "branch");
-
   const natalMonthly = evaluateTransitSet({
     source: "natal_monthly",
     stems: [...natalStems, monthlyStem],

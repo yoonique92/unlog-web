@@ -2,6 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import {
+  SAVED_ACCOUNT_KEY,
+  SAVED_USER_ID_KEY,
+  SAVED_USER_KEY,
+  saveUser,
+} from "../../../lib/user/savedUser";
 
 type Notice = { message: string; label: string; href: string };
 
@@ -20,19 +26,16 @@ export default function SocialLoginCompletePage() {
         if (!response.ok || !user?.id) throw new Error("login not confirmed");
 
         // 같은 기기를 쓰던 다른 회원의 사주 정보가 이어지지 않게 지운다.
-        if (localStorage.getItem("unlog-user-id") !== user.id) {
-          localStorage.removeItem("unlog-user");
+        if (localStorage.getItem(SAVED_USER_ID_KEY) !== user.id) {
+          localStorage.removeItem(SAVED_USER_KEY);
         }
-        localStorage.setItem("unlog-user-id", user.id);
+        localStorage.setItem(SAVED_USER_ID_KEY, user.id);
         localStorage.setItem(
-          "unlog-account",
+          SAVED_ACCOUNT_KEY,
           JSON.stringify({ id: user.id, name: user.name, provider: user.provider })
         );
         if (user.sajuProfile) {
-          localStorage.setItem(
-            "unlog-user",
-            JSON.stringify({ name: user.name, ...user.sajuProfile })
-          );
+          saveUser({ name: user.name, ...user.sajuProfile });
         }
 
         const nextPath = user.sajuProfile ? "/" : "/onboarding/saju";

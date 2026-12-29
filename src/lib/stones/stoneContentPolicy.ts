@@ -1,9 +1,8 @@
 import "server-only";
+import { UUID_PATTERN } from "../uuid";
 
 export const STONE_UNLOCK_POLICY_VERSION = "stone-unlock-v1";
 const STONE_UNLOCK_COST = 1;
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type StoneUnlockContent =
   | {

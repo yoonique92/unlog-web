@@ -29,11 +29,9 @@ export type YearlyFortuneReadResult =
       detail?: Detail;
     };
 
-/**
- * Returns paid yearly interpretation data only after the canonical entitlement
- * has been verified. Profile data and intermediate saju calculation results do
- * not cross this server-only boundary.
- */
+// Returns paid yearly interpretation data only after the canonical entitlement
+// has been verified. Profile data and intermediate saju calculation results do
+// not cross this server-only boundary.
 export async function getYearlyFortuneForUser(
   userId: string,
   year: number,

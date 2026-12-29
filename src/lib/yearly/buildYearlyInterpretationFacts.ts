@@ -1,18 +1,17 @@
 import { getCanonicalTwelveSalId } from "../saju/salCalculator";
-import type { PillarPosition } from "../saju/types";
+
 import type {
   BuildYearlyInterpretationFactsInput,
   YearlyInterpretationFacts,
 } from "./types";
-
-const POSITIONS: PillarPosition[] = ["year", "month", "day", "hour"];
+import { PILLAR_POSITIONS } from "../saju/elements";
 
 export function buildYearlyInterpretationFacts({
   snapshot,
 }: BuildYearlyInterpretationFactsInput): YearlyInterpretationFacts {
   const natalYearBranch = snapshot.natal.pillars.year.branch;
   const salIdsByPosition = Object.fromEntries(
-    POSITIONS.map((position) => [
+    PILLAR_POSITIONS.map((position) => [
       position,
       snapshot.natal.sals[position].sals
         // Gwimun is a relation-level fact. Its pillar entry is display projection only.

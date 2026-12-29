@@ -9,6 +9,7 @@ import {
   ZI_DAY_BOUNDARY_POLICY,
 } from "./policyAdapter";
 import type { NormalizedSaju, PillarPosition, SajuCalculationInput } from "./types";
+import { PILLAR_POSITIONS } from "./elements";
 
 const BASE_INPUT = {
   birthDate: "2002-02-05",
@@ -17,8 +18,6 @@ const BASE_INPUT = {
   timezone: "Asia/Seoul",
   targetYear: 2026,
 } satisfies Omit<SajuCalculationInput, "birthTime">;
-
-const POSITIONS: PillarPosition[] = ["year", "month", "day", "hour"];
 
 function pillarTexts(saju: NormalizedSaju) {
   return {
@@ -263,7 +262,7 @@ describe("KOREA_MINUS_30_V1 + ZI_START_NEXT_DAY_V1 policy adapter", () => {
     const dayStem = "乙";
 
     expect(saju.dayMaster.stem).toBe(dayStem);
-    for (const position of POSITIONS) {
+    for (const position of PILLAR_POSITIONS) {
       const pillar = saju.pillars[position];
       expect(pillar).toBeDefined();
       expect(tenGodAt(saju, position, "stem")).toBe(

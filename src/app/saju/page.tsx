@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import SajuDashboard from "../../components/saju/SajuDashboard";
+import { readSavedUser } from "../../lib/user/savedUser";
 import type { UnlogUser } from "../../lib/user/user";
 
 const dashboardPreviewUser: UnlogUser = {
@@ -18,15 +19,8 @@ export default function SajuPage() {
   const [savedUser, setSavedUser] = useState<UnlogUser>(dashboardPreviewUser);
 
   useEffect(() => {
-    try {
-      const savedProfile = localStorage.getItem("unlog-user");
-      if (savedProfile) {
-        const user = JSON.parse(savedProfile) as UnlogUser;
-        queueMicrotask(() => setSavedUser(user));
-      }
-    } catch (error) {
-      console.error("저장된 사주 정보를 불러오지 못했어요.", error);
-    }
+    const user = readSavedUser();
+    if (user) queueMicrotask(() => setSavedUser(user));
   }, []);
 
   return (

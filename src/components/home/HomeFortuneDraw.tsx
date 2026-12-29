@@ -7,11 +7,12 @@ import { useHomeSceneLayout } from "./useHomeSceneLayout";
 import { useRouter } from "next/navigation";
 import { House, MoonStar } from "../common/icons";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { getSaju } from "../../lib/saju";
-import { toKoreanDayPillar } from "../../lib/saju/dayPillarCharacter";
+import { toKoreanPillar } from "../../lib/saju/dayPillarCharacter";
 import { getHomeFortuneHeadline } from "../../lib/today/homeFortuneHeadline";
 import { getTodayFortuneForUser, GUEST_TODAY_HEADLINE } from "../../lib/today/todayFortuneForUser";
+import { readSavedUser, SAVED_USER_KEYS } from "../../lib/user/savedUser";
 import type { UnlogUser } from "../../lib/user/user";
+import { getUserSaju } from "../../lib/user/userSaju";
 import styles from "./HomeFortuneDraw.module.css";
 import HomeCharacterDialogue from "./HomeCharacterDialogue";
 import HomeCharacterBlink from "./HomeCharacterBlink";
@@ -125,27 +126,11 @@ const characterByDayPillar: Record<SupportedDayPillar, Record<DrawState, string>
 };
 
 function getSupportedDayPillar(profile: Partial<UnlogUser>): SupportedDayPillar | null {
-  if (
-    !profile.birthDate ||
-    profile.birthHour === undefined ||
-    profile.birthMinute === undefined ||
-    !profile.calendarType ||
-    !profile.gender
-  ) {
-    return null;
-  }
-
   try {
-    const saju = getSaju(
-      profile.birthDate,
-      String(profile.birthHour),
-      String(profile.birthMinute),
-      profile.calendarType,
-      profile.gender,
-      Boolean(profile.birthTimeUnknown)
-    );
+    const saju = getUserSaju(profile);
+    if (!saju) return null;
 
-    const dayPillar = toKoreanDayPillar(saju.dayStem, saju.dayBranch);
+    const dayPillar = toKoreanPillar(`${saju.dayStem}${saju.dayBranch}`);
     return dayPillar in characterByDayPillar ? (dayPillar as SupportedDayPillar) : null;
   } catch {
     return null;
@@ -183,16 +168,10 @@ export default function HomeFortuneDraw() {
       const version = ++requestVersion;
       await Promise.resolve();
 
-      const savedUser = localStorage.getItem("unlog-user");
-      let savedProfile: Partial<UnlogUser> | null = null;
-      if (savedUser && !isCancelled) {
-        try {
-          savedProfile = JSON.parse(savedUser) as Partial<UnlogUser>;
-          setCharacterDayPillar(getSupportedDayPillar(savedProfile));
-          setFortuneProfile(savedProfile);
-        } catch {
-          setCharacterDayPillar(null);
-        }
+      const savedProfile = readSavedUser();
+      if (savedProfile && !isCancelled) {
+        setCharacterDayPillar(getSupportedDayPillar(savedProfile));
+        setFortuneProfile(savedProfile);
       }
 
       if (process.env.NEXT_PUBLIC_UNLOG_PAGES === "true") {
@@ -226,7 +205,7 @@ export default function HomeFortuneDraw() {
       if (document.visibilityState === "visible") refreshProfile();
     };
     const handleStorage = (event: StorageEvent) => {
-      if (event.key === null || ["unlog-user", "unlog-account", "unlog-user-id"].includes(event.key)) {
+      if (event.key === null || SAVED_USER_KEYS.includes(event.key)) {
         refreshProfile();
       }
     };

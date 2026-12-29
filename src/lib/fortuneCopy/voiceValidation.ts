@@ -22,7 +22,7 @@ export type FortuneVoiceIssue = {
 
 export type FortuneVoiceValidationOptions = {
   readonly contentKind: FortuneCopyContentKind;
-  /** Strict checks are opt-in so the validator stays a guardrail, not a writer. */
+  // Strict checks are opt-in so the validator stays a guardrail, not a writer.
   readonly checkParagraphTone?: boolean;
   readonly checkAbstractLanguage?: boolean;
 };
@@ -168,4 +168,3 @@ export function findDuplicateFortuneSentences(texts: readonly string[]) {
 
   return [...duplicates];
 }
-

@@ -279,7 +279,7 @@ describe("postgresFriendService", () => {
           userId: ownerUserId,
           name: "초대자",
           birthDate: "",
-          image: "/image/friends/dragon_character_men.png",
+          image: "/image/friends/dragon_character_men.webp",
           isMember: true,
         },
       ],

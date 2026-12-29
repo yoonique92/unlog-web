@@ -1,8 +1,8 @@
-import { NextResponse } from "next/server";
 import { isValidDate } from "../../../../lib/saju/birthDate";
 import { getSessionUser } from "../../../../lib/server/auth/session";
 import { saveUserSajuProfileToPostgres } from "../../../../lib/server/dataSource/postgresUserService";
 import { isNicknameWithinLimit } from "../../../../lib/user/nickname";
+import { errorResponse, loginRequiredResponse, serviceResponse } from "../../../../lib/server/api/responses";
 
 type SajuProfile = {
   name: string;
@@ -16,12 +16,7 @@ type SajuProfile = {
 
 export async function POST(request: Request) {
   const sessionUser = await getSessionUser();
-  if (!sessionUser) {
-    return NextResponse.json(
-      { success: false, error: "로그인이 필요합니다." },
-      { status: 401 }
-    );
-  }
+  if (!sessionUser) return loginRequiredResponse();
 
   try {
     const body = await request.json();
@@ -48,25 +43,16 @@ export async function POST(request: Request) {
       !["solar", "lunar"].includes(profile.calendarType) ||
       !["male", "female"].includes(profile.gender)
     ) {
-      return NextResponse.json(
-        { success: false, error: "사주 정보가 올바르지 않습니다." },
-        { status: 400 }
-      );
+      return errorResponse(400, "사주 정보가 올바르지 않습니다.");
     }
 
-    const result = await saveUserSajuProfileToPostgres({
+    return serviceResponse(await saveUserSajuProfileToPostgres({
       userId: sessionUser.id,
       ...profile,
       birthTimeUnknown: Boolean(profile.birthTimeUnknown),
-    });
-    return result.ok
-      ? NextResponse.json(result.response)
-      : NextResponse.json(result.error.body, { status: result.error.status });
+    }));
   } catch (error) {
     console.error("사주 정보 저장 실패:", error);
-    return NextResponse.json(
-      { success: false, error: "사주 정보를 저장하지 못했습니다." },
-      { status: 500 }
-    );
+    return errorResponse(500, "사주 정보를 저장하지 못했습니다.");
   }
 }

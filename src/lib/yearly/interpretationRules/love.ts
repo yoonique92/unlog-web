@@ -16,7 +16,7 @@ interface LoveTenGodMetadata {
   kind: YearlyOverallSignalKind;
 }
 
-/** Neutral relationship dynamics; these are not partner or outcome predictions. */
+// Neutral relationship dynamics; these are not partner or outcome predictions.
 export const TEN_GOD_LOVE_RULES = {
   비견: { id: "bigyeon", theme: "mutual_independence", kind: "theme" },
   겁재: { id: "geopjae", theme: "relationship_boundaries", kind: "caution" },

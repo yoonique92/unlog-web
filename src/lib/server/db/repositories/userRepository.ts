@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getPostgresClient } from "../postgres";
+import { mapSajuProfile, toIsoTimestamp, toNullableIsoTimestamp } from "./rowValues";
 
 export type AuthProvider = "kakao" | "naver" | "google";
 export type CalendarType = "solar" | "lunar";
@@ -86,18 +87,6 @@ type UserIdentityJoinRow = {
   identity_created_at: string | Date;
 };
 
-function toIsoTimestamp(value: string | Date) {
-  return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
-}
-
-function toNullableIsoTimestamp(value: string | Date | null) {
-  return value === null ? null : toIsoTimestamp(value);
-}
-
-function toDateString(value: string | Date) {
-  return value instanceof Date ? value.toISOString().slice(0, 10) : value.slice(0, 10);
-}
-
 function mapUser(row: UserRow): UserRecord {
   return {
     id: row.id,
@@ -114,20 +103,6 @@ function mapAuthIdentity(row: AuthIdentityRow): AuthIdentityRecord {
     provider: row.provider,
     providerUserId: row.provider_user_id,
     createdAt: toIsoTimestamp(row.created_at),
-  };
-}
-
-function mapSajuProfile(row: SajuProfileRow): SajuProfileRecord {
-  return {
-    userId: row.user_id,
-    name: row.profile_name,
-    birthDate: toDateString(row.birth_date),
-    birthHour: row.birth_hour,
-    birthMinute: row.birth_minute,
-    birthTimeUnknown: row.birth_time_unknown,
-    calendarType: row.calendar_type,
-    gender: row.gender,
-    updatedAt: toNullableIsoTimestamp(row.updated_at),
   };
 }
 

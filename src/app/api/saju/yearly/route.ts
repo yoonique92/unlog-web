@@ -3,13 +3,7 @@ import { NextResponse } from "next/server";
 
 import { getSessionUser } from "../../../../lib/server/auth/session";
 import { getYearlyFortuneForUser } from "../../../../lib/stones/yearlyFortuneReadService";
-
-function errorResponse(status: number, error: string, code?: string) {
-  return NextResponse.json(
-    { success: false as const, error, ...(code ? { code } : {}) },
-    { status }
-  );
-}
+import { errorResponse, loginRequiredResponse } from "../../../../lib/server/api/responses";
 
 function parseYear(searchParams: URLSearchParams) {
   const keys = [...searchParams.keys()];
@@ -25,7 +19,7 @@ function parseYear(searchParams: URLSearchParams) {
 export async function GET(request: Request) {
   const sessionUser = await getSessionUser();
   if (!sessionUser) {
-    return errorResponse(401, "로그인이 필요합니다.");
+    return loginRequiredResponse();
   }
 
   const params = new URL(request.url).searchParams;
@@ -41,7 +35,7 @@ export async function GET(request: Request) {
       ? await getYearlyFortuneForUser(sessionUser.id, year, { love: context.love, career: context.career })
       : await getYearlyFortuneForUser(sessionUser.id, year);
     if (!result.found) {
-      return errorResponse(401, "로그인이 필요합니다.");
+      return loginRequiredResponse();
     }
     if (!result.profileReady) {
       return NextResponse.json({ success: true, profileReady: false });

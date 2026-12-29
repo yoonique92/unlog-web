@@ -23,10 +23,8 @@ type StoneContentReadStateRow = {
   unlock_id: string | null;
 };
 
-/**
- * Reads the canonical wallet balance without creating a wallet. A missing
- * wallet is balance zero, while null means the canonical user does not exist.
- */
+// Reads the canonical wallet balance without creating a wallet. A missing
+// wallet is balance zero, while null means the canonical user does not exist.
 export async function findStoneWalletBalanceForUser(
   userId: string
 ): Promise<number | null> {
@@ -43,10 +41,8 @@ export async function findStoneWalletBalanceForUser(
   return rows[0]?.wallet_balance ?? null;
 }
 
-/**
- * Reads wallet and entitlement state without creating a wallet or mutating any
- * stone data. A null result means the canonical user does not exist.
- */
+// Reads wallet and entitlement state without creating a wallet or mutating any
+// stone data. A null result means the canonical user does not exist.
 export async function findStoneContentStateForUser(
   userId: string,
   content: StoneContentIdentity

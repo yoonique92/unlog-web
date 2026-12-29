@@ -67,10 +67,8 @@ function buildSnapshots(profile: YearlyCalculationProfile, targetYear: number) {
   };
 }
 
-/**
- * Adapts canonical seasonal months to user-facing calendar months.
- * January belongs to the preceding seasonal calculation year (month 12, 丑).
- */
+// Adapts canonical seasonal months to user-facing calendar months.
+// January belongs to the preceding seasonal calculation year (month 12, 丑).
 export function buildMonthlyCalendarSlots(
   profile: YearlyCalculationProfile,
   targetYear: number,
@@ -79,12 +77,10 @@ export function buildMonthlyCalendarSlots(
   return createMonthlyCalendarSlots(snapshots.selected, snapshots.previous);
 }
 
-/**
- * Collects existing canonical facts without deriving relations or signals.
- * January uses the preceding seasonal year's annual context. Canonical daeun
- * periods currently expose only year-level boundaries, so daeun remains the
- * selected target year's period for all display months.
- */
+// Collects existing canonical facts without deriving relations or signals.
+// January uses the preceding seasonal year's annual context. Canonical daeun
+// periods currently expose only year-level boundaries, so daeun remains the
+// selected target year's period for all display months.
 export function buildMonthlyCompositeFacts(
   profile: YearlyCalculationProfile,
   targetYear: number,

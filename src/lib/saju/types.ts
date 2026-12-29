@@ -80,10 +80,10 @@ export interface CanonicalRelationSal {
   id: RelationSalId;
   name: string;
   category: "relation";
-  /** Deterministic canonical position order, not a directional judgment. */
+  // Deterministic canonical position order, not a directional judgment.
   from: PillarPosition;
   to: PillarPosition;
-  /** Branches in the same order as from/to. */
+  // Branches in the same order as from/to.
   branches: [string, string];
 }
 

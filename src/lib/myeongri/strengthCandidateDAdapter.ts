@@ -34,11 +34,9 @@ function isCandidateDLevel(level: string): level is StrengthLevel {
   );
 }
 
-/**
- * Converts frozen Candidate D into the existing ssaju dayStrength contract.
- * The seven-band result remains Candidate D's source of truth; only the
- * legacy three-band projection is exposed through the unchanged API shape.
- */
+// Converts frozen Candidate D into the existing ssaju dayStrength contract.
+// The seven-band result remains Candidate D's source of truth; only the
+// legacy three-band projection is exposed through the unchanged API shape.
 export function createDayStrengthFromCandidateD(
   normalizedSaju: NormalizedSaju,
   analyzeCandidateD: CandidateDAnalyzer = analyzeWithFrozenCandidateD,
@@ -65,12 +63,10 @@ interface ResolveProductionDayStrengthOptions {
   analyzeCandidateD?: CandidateDAnalyzer;
 }
 
-/**
- * Central, side-effect-free selector for the one field that is allowed to
- * switch. Candidate D failures are deliberately isolated from the rest of
- * the user's saju calculation and fall back to the already-computed legacy
- * ssaju-compatible value.
- */
+// Central, side-effect-free selector for the one field that is allowed to
+// switch. Candidate D failures are deliberately isolated from the rest of
+// the user's saju calculation and fall back to the already-computed legacy
+// ssaju-compatible value.
 export function resolveProductionDayStrength(
   normalizedSaju: NormalizedSaju,
   legacyDayStrength: ProductionDayStrength,

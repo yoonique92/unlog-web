@@ -18,7 +18,7 @@ export default function LogHouse() {
   return (
     <section className={`${scene.viewport} ${styles.interior}`} aria-label="로그하우스 내부">
       <div className={`${scene.scene} ${styles.room}`}>
-        <Image src="/image/home/loghouse-interior-oak.webp" alt="" fill preload unoptimized
+        <Image src="/image/home/loghouse-interior-oak.webp" alt="" fill preload fetchPriority="high" unoptimized
           sizes="(max-width: 639px) 100vw, 430px" className={styles.artwork} />
         <button type="button" ref={recordRef} className={`${scene.facilityLabel} ${styles.record}`} onClick={() => setOpen(true)}>
           <NotebookPen aria-hidden="true" strokeWidth={1.7} />

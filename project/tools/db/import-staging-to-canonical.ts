@@ -1,6 +1,13 @@
 import { randomUUID } from "node:crypto";
 import nextEnv from "@next/env";
 import postgres from "postgres";
+import { UUID_PATTERN } from "../../../src/lib/uuid.ts";
+import {
+  ALLOWED_CALENDAR_TYPES,
+  ALLOWED_GENDERS,
+  ALLOWED_PROVIDERS,
+  isObject,
+} from "./jsonChecks.ts";
 
 type JsonPrimitive = boolean | number | string | null;
 type JsonValue = JsonPrimitive | JsonValue[] | { [key: string]: JsonValue };
@@ -98,17 +105,8 @@ const EXPECTED_SOURCE_FILES = new Map([
   ["data/friend-invites.json", 13],
   ["data/friend-connections.json", 1],
 ]);
-const ALLOWED_PROVIDERS = new Set(["kakao", "naver", "google"]);
-const ALLOWED_CALENDAR_TYPES = new Set(["solar", "lunar"]);
-const ALLOWED_GENDERS = new Set(["male", "female"]);
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const CHECKSUM_PATTERN = /^sha256:[0-9a-f]{64}$/;
-
-function isObject(value: JsonValue | undefined): value is JsonObject {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function requireObject(value: JsonValue, context: string): JsonObject {
   if (!isObject(value)) throw new Error(`${context}: expected an object`);

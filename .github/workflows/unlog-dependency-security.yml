@@ -94,8 +94,8 @@ jobs:
           grep -qF 'rounded-[20px]' out/saju/index.html
           grep -qF 'margin-top:16px' out/saju/index.html
           test -s out/image/home/home-outdoor.webp
-          test -s out/image/home/loghouse-interior.webp
-          test -s out/image/friends/logfriends-sunlight.jpeg
+          test -s out/image/home/loghouse-interior-oak.webp
+          test -s out/image/friends/logfriends-sunlight.webp
           while IFS= read -r -d '' file; do
             cmp "$file" "out/${file#public/}"
           done < <(find public/image public/font -type f -print0)

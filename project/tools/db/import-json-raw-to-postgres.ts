@@ -1,8 +1,22 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import nextEnv from "@next/env";
 import postgres from "postgres";
+import {
+  ALLOWED_CALENDAR_TYPES,
+  ALLOWED_GENDERS,
+  ALLOWED_PROVIDERS,
+  addReason,
+  countStatuses,
+  isDate,
+  isIntegerInRange,
+  isNonEmptyString,
+  isObject,
+  isTimestamp,
+  isUuid,
+  sha256,
+} from "./jsonChecks.ts";
 
 type JsonPrimitive = boolean | number | string | null;
 type JsonValue = JsonPrimitive | JsonValue[] | { [key: string]: JsonValue };
@@ -34,12 +48,6 @@ const { loadEnvConfig } = nextEnv;
 const IMPORT_VERSION = "json_raw_import_v1";
 const EXPECTED_MIGRATED_CANDIDATES = 7;
 const EXPECTED_NEEDS_REVIEW = 10;
-const ALLOWED_PROVIDERS = new Set(["kakao", "naver", "google"]);
-const ALLOWED_CALENDAR_TYPES = new Set(["solar", "lunar"]);
-const ALLOWED_GENDERS = new Set(["male", "female"]);
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 const SOURCES: SourceDefinition[] = [
   {
@@ -64,64 +72,6 @@ class DuplicateImportError extends Error {
     super("The same source manifest has already been imported.");
     this.name = "DuplicateImportError";
   }
-}
-
-function isObject(value: JsonValue | undefined): value is JsonObject {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isUuid(value: JsonValue | undefined): value is string {
-  return typeof value === "string" && UUID_PATTERN.test(value);
-}
-
-function isNonEmptyString(value: JsonValue | undefined): value is string {
-  return typeof value === "string" && value.length > 0;
-}
-
-function isTimestamp(value: JsonValue | undefined): value is string {
-  return (
-    typeof value === "string" &&
-    value.length > 0 &&
-    Number.isFinite(Date.parse(value))
-  );
-}
-
-function isDate(value: JsonValue | undefined): value is string {
-  if (typeof value !== "string") return false;
-  const match = DATE_PATTERN.exec(value);
-  if (!match) return false;
-
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const parsed = new Date(Date.UTC(year, month - 1, day));
-
-  return (
-    parsed.getUTCFullYear() === year &&
-    parsed.getUTCMonth() === month - 1 &&
-    parsed.getUTCDate() === day
-  );
-}
-
-function isIntegerInRange(
-  value: JsonValue | undefined,
-  minimum: number,
-  maximum: number
-): value is number {
-  return (
-    typeof value === "number" &&
-    Number.isInteger(value) &&
-    value >= minimum &&
-    value <= maximum
-  );
-}
-
-function addReason(reasons: string[], condition: boolean, reason: string) {
-  if (condition) reasons.push(reason);
-}
-
-function sha256(value: string | Buffer) {
-  return createHash("sha256").update(value).digest("hex");
 }
 
 async function loadSource(definition: SourceDefinition): Promise<LoadedSource> {
@@ -565,20 +515,10 @@ function classifySources(sources: LoadedSource[]) {
   return rawRecords;
 }
 
-function countStatuses(records: RawRecord[]) {
-  return records.reduce(
-    (counts, record) => {
-      counts[record.migrationStatus] += 1;
-      return counts;
-    },
-    { migrated_candidate: 0, needs_review: 0 }
-  );
-}
-
 async function main() {
   const sources = await Promise.all(SOURCES.map(loadSource));
   const rawRecords = classifySources(sources);
-  const statusCounts = countStatuses(rawRecords);
+  const statusCounts = countStatuses(rawRecords.map((row) => row.migrationStatus));
 
   if (
     rawRecords.length !== 17 ||

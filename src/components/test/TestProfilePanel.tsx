@@ -6,6 +6,7 @@ import { PARTNER_STORAGE_KEY } from "../../lib/friends/compatibilityPartner";
 import { CONSISTENCY_PRESETS, checkConsistency, type ConsistencyPreset } from "../../lib/saju/consistency";
 import { toTestUser } from "./testUser";
 import styles from "./TestProfilePanel.module.css";
+import { SAVED_USER_KEY, saveUser } from "../../lib/user/savedUser";
 
 const PAGES = [
   ["/", "홈"],
@@ -20,9 +21,8 @@ type Applied = { label: string; pillars: string; failed: string[] };
 export default function TestProfilePanel({ onApply }: { onApply: () => void }) {
   const [applied, setApplied] = useState<Applied | null>(null);
   const [partner, setPartner] = useState("");
-
   const applyMine = (preset: ConsistencyPreset) => {
-    localStorage.setItem("unlog-user", JSON.stringify(toTestUser(preset)));
+    saveUser(toTestUser(preset));
     const { result, checks } = checkConsistency(preset.input, { expected: preset.expected });
     setApplied({
       label: preset.label,
@@ -39,7 +39,7 @@ export default function TestProfilePanel({ onApply }: { onApply: () => void }) {
   };
 
   const clear = () => {
-    localStorage.removeItem("unlog-user");
+    localStorage.removeItem(SAVED_USER_KEY);
     sessionStorage.removeItem(PARTNER_STORAGE_KEY);
     setApplied(null);
     setPartner("");

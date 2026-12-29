@@ -83,7 +83,7 @@ describe("mapFriendConnectionsForUser", () => {
         gender: "",
         dayPillar: "",
         characterName: "",
-        image: "/image/friends/dragon_character_men.png",
+        image: "/image/friends/dragon_character_men.webp",
         connectionId: "connection-1",
         isMember: true,
       },

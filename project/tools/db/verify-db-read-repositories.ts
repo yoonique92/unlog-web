@@ -1,18 +1,5 @@
-import { existsSync } from "node:fs";
-import * as nodeModule from "node:module";
-import { fileURLToPath } from "node:url";
 import nextEnv from "@next/env";
-
-type ResolveContext = { parentURL?: string };
-type ResolveResult = { url: string; shortCircuit?: boolean };
-type NextResolve = (specifier: string, context: ResolveContext) => ResolveResult;
-type RegisterHooks = (hooks: {
-  resolve: (
-    specifier: string,
-    context: ResolveContext,
-    nextResolve: NextResolve
-  ) => ResolveResult;
-}) => void;
+import { registerServerModuleHooks } from "./loadServerModules.ts";
 
 type CountRow = { table_name: string; row_count: number };
 type UserKey = {
@@ -28,37 +15,7 @@ type ConnectionKey = {
   profile_dedupe_key: string;
 };
 
-const moduleApi = nodeModule as unknown as { registerHooks?: RegisterHooks };
-if (!moduleApi.registerHooks) {
-  throw new Error("This verification script requires Node.js registerHooks support.");
-}
-
-moduleApi.registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier === "server-only") {
-      return {
-        url: "data:text/javascript,export%20{}",
-        shortCircuit: true,
-      };
-    }
-
-    try {
-      return nextResolve(specifier, context);
-    } catch (error) {
-      if (
-        specifier.startsWith(".") &&
-        context.parentURL?.startsWith("file:") &&
-        !specifier.endsWith(".ts")
-      ) {
-        const candidate = new URL(`${specifier}.ts`, context.parentURL);
-        if (existsSync(fileURLToPath(candidate))) {
-          return { url: candidate.href, shortCircuit: true };
-        }
-      }
-      throw error;
-    }
-  },
-});
+registerServerModuleHooks();
 
 const { loadEnvConfig } = nextEnv;
 loadEnvConfig(process.cwd(), false);

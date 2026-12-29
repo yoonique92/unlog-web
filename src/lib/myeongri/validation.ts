@@ -4,8 +4,8 @@ import type { GoldenCase } from "./goldenTypes";
 import { validateGoldenCaseDefinition } from "./goldenTypes";
 import type { GeukgukCandidateType, StrengthContribution, StrengthLevel } from "./types";
 import type { FiveElement } from "../saju/types";
+import { STRENGTH_LEVELS } from "./config";
 
-const STRENGTH_ORDER: StrengthLevel[] = ["very_weak", "weak", "balanced_weak", "balanced", "balanced_strong", "strong", "very_strong"];
 export type MissSeverity = "match" | "near" | "moderate" | "severe";
 
 export interface CheckGroup {
@@ -104,15 +104,15 @@ const ratio = (matched: number, total: number): RatioMetric => ({ matched, total
 
 export function classifyStrengthMiss(actual: StrengthLevel, accepted: StrengthLevel[]): MissSeverity {
   if (!accepted.length || accepted.includes(actual)) return "match";
-  const actualIndex = STRENGTH_ORDER.indexOf(actual);
-  const distance = Math.min(...accepted.map((level) => Math.abs(actualIndex - STRENGTH_ORDER.indexOf(level))));
+  const actualIndex = STRENGTH_LEVELS.indexOf(actual);
+  const distance = Math.min(...accepted.map((level) => Math.abs(actualIndex - STRENGTH_LEVELS.indexOf(level))));
   return distance === 1 ? "near" : distance === 2 ? "moderate" : "severe";
 }
 
 export function getStrengthBandDistance(actual: StrengthLevel, accepted: StrengthLevel[]) {
   if (!accepted.length || accepted.includes(actual)) return 0;
-  const actualIndex = STRENGTH_ORDER.indexOf(actual);
-  return Math.min(...accepted.map((level) => Math.abs(actualIndex - STRENGTH_ORDER.indexOf(level))));
+  const actualIndex = STRENGTH_LEVELS.indexOf(actual);
+  return Math.min(...accepted.map((level) => Math.abs(actualIndex - STRENGTH_LEVELS.indexOf(level))));
 }
 
 function missingByKey<A, E>(actual: A[], expected: E[], actualKey: (value: A) => string, expectedKey: (value: E) => string) {
@@ -222,7 +222,7 @@ export function runGoldenValidation(cases: readonly GoldenCase[] = []): GoldenVa
   const results = cases.map(runGoldenCaseValidation);
   const verificationCounts = { unverified: 0, cross_checked: 0, expert_verified: 0 };
   cases.forEach((item) => { verificationCounts[item.verification.status] += 1; });
-  const confusion = Object.fromEntries(STRENGTH_ORDER.map((expected) => [expected, Object.fromEntries(STRENGTH_ORDER.map((actual) => [actual, 0]))])) as Record<StrengthLevel, Record<StrengthLevel, number>>;
+  const confusion = Object.fromEntries(STRENGTH_LEVELS.map((expected) => [expected, Object.fromEntries(STRENGTH_LEVELS.map((actual) => [actual, 0]))])) as Record<StrengthLevel, Record<StrengthLevel, number>>;
   const severity = { match: 0, near: 0, moderate: 0, severe: 0 };
   const ruleFailures = new Map<string, Set<string>>();
   for (const item of results.filter((entry) => entry.strength.evaluated)) {
@@ -248,12 +248,12 @@ export function runGoldenValidation(cases: readonly GoldenCase[] = []): GoldenVa
   const strengthChecks = results.filter((item) => item.strength.evaluated);
   const strengthBandOutcomes: StrengthBandOutcome[] = strengthChecks.flatMap((item) => {
     if (!item.strength.accepted.length) return [];
-    const indexes = item.strength.accepted.map((level) => STRENGTH_ORDER.indexOf(level));
+    const indexes = item.strength.accepted.map((level) => STRENGTH_LEVELS.indexOf(level));
     return [{
       caseId: item.caseId,
       expectedBand: {
-        min: STRENGTH_ORDER[Math.min(...indexes)],
-        max: STRENGTH_ORDER[Math.max(...indexes)],
+        min: STRENGTH_LEVELS[Math.min(...indexes)],
+        max: STRENGTH_LEVELS[Math.max(...indexes)],
         allowedLevels: [...item.strength.accepted],
       },
       actual: item.strength.actual,
@@ -288,7 +288,7 @@ export function runGoldenValidation(cases: readonly GoldenCase[] = []): GoldenVa
 const metricLine = (name: string, metric: RatioMetric) => `${name}: ${metric.total ? `${metric.matched} / ${metric.total}` : "NO VERIFIED CASES"}`;
 
 export function formatGoldenValidationReport(summary: GoldenValidationSummary) {
-  const singletonMatrixLines = STRENGTH_ORDER.flatMap((expected) => STRENGTH_ORDER.flatMap((actual) => {
+  const singletonMatrixLines = STRENGTH_LEVELS.flatMap((expected) => STRENGTH_LEVELS.flatMap((actual) => {
     const count = summary.strengthConfusionMatrix[expected][actual];
     return count ? [`${expected} -> ${actual}: ${count}`] : [];
   }));

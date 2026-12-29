@@ -1,7 +1,5 @@
-/**
- * 홈에서는 상세 운세의 의미를 유지하되, 반복되는 서술부를 덜어
- * 한눈에 읽히는 문장으로 보여줍니다.
- */
+// 홈에서는 상세 운세의 의미를 유지하되, 반복되는 서술부를 덜어
+// 한눈에 읽히는 문장으로 보여줍니다.
 export function getHomeFortuneHeadline(headline: string) {
   const shortenedHeadline = headline
     .replace(

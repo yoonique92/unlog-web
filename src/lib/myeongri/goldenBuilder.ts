@@ -1,16 +1,18 @@
+import { isRecord } from "../isRecord";
+import { PILLAR_POSITIONS } from "../saju/elements";
+import type { FiveElement } from "../saju/types";
 import type { GoldenCase } from "./goldenTypes";
+import type { GeukgukCandidateType } from "./types";
 import { validateGoldenCaseDefinition } from "./goldenTypes";
+import { STRENGTH_LEVELS } from "./config";
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const onlyKeys = (value: Record<string, unknown>, allowed: string[]) => Object.keys(value).every((key) => allowed.includes(key));
 const isStringArray = (value: unknown) => Array.isArray(value) && value.every((item) => typeof item === "string");
-const strengthLevels = ["very_weak", "weak", "balanced_weak", "balanced", "balanced_strong", "strong", "very_strong"];
-const elements = ["wood", "fire", "earth", "metal", "water"];
-const geukgukTypes = ["jeonggwan", "pyeongwan", "jeongjae", "pyeonjae", "jeongin", "pyeonin", "siksin", "sanggwan", "geonrok", "yangin", "other"];
+export const FIVE_ELEMENTS: FiveElement[] = ["wood", "fire", "earth", "metal", "water"];
+export const GEUKGUK_TYPES: GeukgukCandidateType[] = ["jeonggwan", "pyeongwan", "jeongjae", "pyeonjae", "jeongin", "pyeonin", "siksin", "sanggwan", "geonrok", "yangin", "other"];
 const hiddenLayers = ["main", "middle", "residual"];
-const pillarPositions = ["year", "month", "day", "hour"];
-const isHiddenStem = (value: unknown) => isRecord(value) && onlyKeys(value, ["pillar", "stem", "layer"]) && pillarPositions.includes(String(value.pillar)) && typeof value.stem === "string" && hiddenLayers.includes(String(value.layer));
-const isTenGod = (value: unknown) => isRecord(value) && onlyKeys(value, ["pillar", "target", "name"]) && pillarPositions.includes(String(value.pillar)) && ["stem", "branch"].includes(String(value.target)) && typeof value.name === "string";
+const isHiddenStem = (value: unknown) => isRecord(value) && onlyKeys(value, ["pillar", "stem", "layer"]) && (PILLAR_POSITIONS as string[]).includes(String(value.pillar)) && typeof value.stem === "string" && hiddenLayers.includes(String(value.layer));
+const isTenGod = (value: unknown) => isRecord(value) && onlyKeys(value, ["pillar", "target", "name"]) && (PILLAR_POSITIONS as string[]).includes(String(value.pillar)) && ["stem", "branch"].includes(String(value.target)) && typeof value.name === "string";
 
 export interface GoldenImportResult {
   cases: GoldenCase[];
@@ -43,17 +45,17 @@ export function isGoldenCaseSchema(value: unknown): value is GoldenCase {
     if (strength !== undefined) {
       if (!isRecord(strength) || !onlyKeys(strength, ["allowedLevels", "consensus", "sourceIds"]) || !Array.isArray(strength.allowedLevels)) return false;
       const allowedLevels = strength.allowedLevels;
-      if (!allowedLevels.every((level: unknown) => strengthLevels.includes(String(level))) || (strength.consensus !== undefined && (typeof strength.consensus !== "number" || strength.consensus < 0 || strength.consensus > 1))) return false;
+      if (!allowedLevels.every((level: unknown) => (STRENGTH_LEVELS as string[]).includes(String(level))) || (strength.consensus !== undefined && (typeof strength.consensus !== "number" || strength.consensus < 0 || strength.consensus > 1))) return false;
     }
     const geukguk = value.expected.interpretive.geukguk;
     if (geukguk !== undefined) {
       if (!isRecord(geukguk) || !onlyKeys(geukguk, ["acceptedCandidates", "rejectedCandidates", "sourceIds"]) || !Array.isArray(geukguk.acceptedCandidates)) return false;
-      if (!geukguk.acceptedCandidates.every((item: unknown) => geukgukTypes.includes(String(item))) || (geukguk.rejectedCandidates !== undefined && (!Array.isArray(geukguk.rejectedCandidates) || !geukguk.rejectedCandidates.every((item: unknown) => geukgukTypes.includes(String(item)))))) return false;
+      if (!geukguk.acceptedCandidates.every((item: unknown) => (GEUKGUK_TYPES as string[]).includes(String(item))) || (geukguk.rejectedCandidates !== undefined && (!Array.isArray(geukguk.rejectedCandidates) || !geukguk.rejectedCandidates.every((item: unknown) => (GEUKGUK_TYPES as string[]).includes(String(item)))))) return false;
     }
     for (const key of ["johu", "eokbu"] as const) {
       const section = value.expected.interpretive[key];
       if (section !== undefined && (!isRecord(section) || !onlyKeys(section, ["preferredElements", "sourceIds"]) || (section.preferredElements !== undefined && !Array.isArray(section.preferredElements)))) return false;
-      if (isRecord(section) && section.preferredElements !== undefined && (!isStringArray(section.preferredElements) || !section.preferredElements.every((element) => elements.includes(element)))) return false;
+      if (isRecord(section) && section.preferredElements !== undefined && (!isStringArray(section.preferredElements) || !section.preferredElements.every((element) => (FIVE_ELEMENTS as string[]).includes(element)))) return false;
     }
   }
   if (!isRecord(value.verification) || !onlyKeys(value.verification, ["status", "sources", "notes"])) return false;

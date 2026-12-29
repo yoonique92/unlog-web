@@ -3,6 +3,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { getPostgresClient } from "../postgres";
 import type { AuthProvider } from "./userRepository";
+import { toIsoTimestamp } from "./rowValues";
 
 export type FindOrCreateSocialUserInput = {
   provider: AuthProvider;
@@ -71,10 +72,6 @@ function getSocialUserDatabaseErrorCode(
   return error.message as SocialUserWriteRepositoryErrorCode;
 }
 
-function toIsoTimestamp(value: string | Date) {
-  return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
-}
-
 function mapSocialUser(row: SocialUserRow): SocialUserWriteResult {
   return {
     id: row.user_id,
@@ -86,10 +83,8 @@ function mapSocialUser(row: SocialUserRow): SocialUserWriteResult {
   };
 }
 
-/**
- * Resolves or creates a social user through the database's atomic function.
- * Provider-supplied names are intentionally not accepted by this boundary.
- */
+// Resolves or creates a social user through the database's atomic function.
+// Provider-supplied names are intentionally not accepted by this boundary.
 export async function findOrCreateSocialUser(
   input: FindOrCreateSocialUserInput
 ): Promise<SocialUserWriteResult> {

@@ -1,5 +1,17 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { isRecord } from "../../../src/lib/isRecord.ts";
+import {
+  ALLOWED_CALENDAR_TYPES,
+  ALLOWED_GENDERS,
+  ALLOWED_PROVIDERS,
+  addReason,
+  countStatuses,
+  isDate,
+  isIntegerInRange,
+  isNonEmptyString,
+  isTimestamp,
+  isUuid,
+  readJsonArray,
+} from "./jsonChecks.ts";
 
 type JsonRecord = Record<string, unknown>;
 type RawStatus = "migrated_candidate" | "needs_review";
@@ -10,68 +22,6 @@ type RowAnalysis = {
   reasons: string[];
 };
 
-const DATA_DIRECTORY = path.join(process.cwd(), "data");
-const ALLOWED_PROVIDERS = new Set(["kakao", "naver", "google"]);
-const ALLOWED_CALENDAR_TYPES = new Set(["solar", "lunar"]);
-const ALLOWED_GENDERS = new Set(["male", "female"]);
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
-
-function isRecord(value: unknown): value is JsonRecord {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isUuid(value: unknown): value is string {
-  return typeof value === "string" && UUID_PATTERN.test(value);
-}
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === "string" && value.length > 0;
-}
-
-function isTimestamp(value: unknown): value is string {
-  return (
-    typeof value === "string" &&
-    value.length > 0 &&
-    Number.isFinite(Date.parse(value))
-  );
-}
-
-function isDate(value: unknown): value is string {
-  if (typeof value !== "string") return false;
-
-  const match = DATE_PATTERN.exec(value);
-  if (!match) return false;
-
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const parsed = new Date(Date.UTC(year, month - 1, day));
-
-  return (
-    parsed.getUTCFullYear() === year &&
-    parsed.getUTCMonth() === month - 1 &&
-    parsed.getUTCDate() === day
-  );
-}
-
-function isIntegerInRange(
-  value: unknown,
-  minimum: number,
-  maximum: number
-): value is number {
-  return (
-    typeof value === "number" &&
-    Number.isInteger(value) &&
-    value >= minimum &&
-    value <= maximum
-  );
-}
-
-function addReason(reasons: string[], condition: boolean, reason: string) {
-  if (condition) reasons.push(reason);
-}
 
 function countReasons(rows: RowAnalysis[]) {
   const counts = new Map<string, number>();
@@ -83,27 +33,6 @@ function countReasons(rows: RowAnalysis[]) {
   }
 
   return Object.fromEntries([...counts].sort(([a], [b]) => a.localeCompare(b)));
-}
-
-function countStatuses(rows: RowAnalysis[]) {
-  return rows.reduce(
-    (counts, row) => {
-      counts[row.status] += 1;
-      return counts;
-    },
-    { migrated_candidate: 0, needs_review: 0 }
-  );
-}
-
-async function readJsonArray(fileName: string): Promise<unknown[]> {
-  const filePath = path.join(DATA_DIRECTORY, fileName);
-  const parsed: unknown = JSON.parse(await readFile(filePath, "utf8"));
-
-  if (!Array.isArray(parsed)) {
-    throw new Error(`${fileName}: root value is not an array`);
-  }
-
-  return parsed;
 }
 
 function profileDedupeKey(profile: JsonRecord) {
@@ -242,9 +171,9 @@ function analyzeFriendProfile(profile: unknown) {
 
 async function main() {
   const [usersSource, invitesSource, connectionsSource] = await Promise.all([
-    readJsonArray("users.json"),
-    readJsonArray("friend-invites.json"),
-    readJsonArray("friend-connections.json"),
+    readJsonArray<unknown>("users.json"),
+    readJsonArray<unknown>("friend-invites.json"),
+    readJsonArray<unknown>("friend-connections.json"),
   ]);
 
   const duplicateUserIds = new Set<string>();
@@ -647,7 +576,7 @@ async function main() {
       authIdentityCandidates,
       sajuProfilesPresent,
       sajuProfileCandidates,
-      ...countStatuses(userRows),
+      ...countStatuses(userRows.map((row) => row.status)),
       issueCounts: countReasons(userRows),
       reviewRows: userRows.filter((row) => row.status === "needs_review"),
     },
@@ -663,7 +592,7 @@ async function main() {
       activeInviteCandidates,
       inactiveInviteCandidates,
       legacyFriendObjects,
-      ...countStatuses(inviteRows),
+      ...countStatuses(inviteRows.map((row) => row.status)),
       issueCounts: countReasons(inviteRows),
       reviewRows: inviteRows.filter((row) => row.status === "needs_review"),
     },
@@ -674,13 +603,13 @@ async function main() {
       fallbackUsage: Object.fromEntries(
         [...fallbackUsageCounts].sort(([a], [b]) => a.localeCompare(b))
       ),
-      ...countStatuses(connectionRows),
+      ...countStatuses(connectionRows.map((row) => row.status)),
       issueCounts: countReasons(connectionRows),
       reviewRows: connectionRows.filter((row) => row.status === "needs_review"),
     },
     rawMigration: {
       total: allRows.length,
-      ...countStatuses(allRows),
+      ...countStatuses(allRows.map((row) => row.status)),
     },
   };
 

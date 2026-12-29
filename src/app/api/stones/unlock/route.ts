@@ -1,18 +1,19 @@
 import { NextResponse } from "next/server";
 
 import { getSessionUser } from "../../../../lib/server/auth/session";
-import { findFriendConnectionWithProfileById } from "../../../../lib/server/db/repositories/friendRepository";
 import {
   StoneServiceError,
   type StoneUnlockContent,
   unlockStoneContent,
 } from "../../../../lib/stones/stoneService";
 import { getYearlyFortuneForUser } from "../../../../lib/stones/yearlyFortuneReadService";
+import { UUID_PATTERN } from "../../../../lib/uuid";
+import { isRecord } from "../../../../lib/isRecord";
+import { errorResponse, loginRequiredResponse } from "../../../../lib/server/api/responses";
+import { getFriendAccessError } from "../../../../lib/server/friendAccess";
 
 const REQUEST_ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type UnlockRequest = {
   requestId: string;
@@ -25,10 +26,6 @@ type UnlockRequestParseResult =
       ok: false;
       code: "INVALID_REQUEST" | "INVALID_CONTENT" | "INVALID_IDEMPOTENCY";
     };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function hasExactlyKeys(
   value: Record<string, unknown>,
@@ -89,17 +86,6 @@ function parseUnlockRequest(value: unknown): UnlockRequestParseResult {
   };
 }
 
-function errorResponse(
-  status: number,
-  error: string,
-  code?: string
-) {
-  return NextResponse.json(
-    { success: false as const, error, ...(code ? { code } : {}) },
-    { status }
-  );
-}
-
 function mapStoneServiceError(error: StoneServiceError) {
   if (error.code === "INSUFFICIENT_STONES") {
     return errorResponse(409, "운석이 부족해요.", error.code);
@@ -115,7 +101,7 @@ function mapStoneServiceError(error: StoneServiceError) {
     return errorResponse(400, "요청 정보가 올바르지 않아요.", error.code);
   }
   if (error.code === "USER_NOT_FOUND") {
-    return errorResponse(401, "로그인이 필요합니다.");
+    return loginRequiredResponse();
   }
   return null;
 }
@@ -123,7 +109,7 @@ function mapStoneServiceError(error: StoneServiceError) {
 export async function POST(request: Request) {
   const sessionUser = await getSessionUser();
   if (!sessionUser) {
-    return errorResponse(401, "로그인이 필요합니다.");
+    return loginRequiredResponse();
   }
 
   let body: unknown;
@@ -146,7 +132,7 @@ export async function POST(request: Request) {
         input.content.year
       );
       if (!yearlyState.found) {
-        return errorResponse(401, "로그인이 필요합니다.");
+        return loginRequiredResponse();
       }
       if (!yearlyState.profileReady) {
         return errorResponse(
@@ -158,26 +144,8 @@ export async function POST(request: Request) {
     }
 
     if (input.content.kind === "friendCompatibility") {
-      const connection = await findFriendConnectionWithProfileById(
-        input.content.connectionId
-      );
-      if (!connection) {
-        return errorResponse(
-          404,
-          "친구 관계를 찾을 수 없어요.",
-          "CONNECTION_NOT_FOUND"
-        );
-      }
-      if (
-        connection.ownerUserId !== sessionUser.id &&
-        connection.friendUserId !== sessionUser.id
-      ) {
-        return errorResponse(
-          403,
-          "이 친구 관계에 접근할 권한이 없어요.",
-          "FORBIDDEN"
-        );
-      }
+      const accessError = await getFriendAccessError(input.content.connectionId, sessionUser.id);
+      if (accessError) return accessError;
     }
 
     const result = await unlockStoneContent({

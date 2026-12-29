@@ -3,6 +3,7 @@ import type {
   PillarPosition,
   RelationSalId,
 } from "./types";
+import { PILLAR_POSITIONS } from "./elements";
 
 export interface RelationSalDefinition {
   id: RelationSalId;
@@ -26,7 +27,6 @@ export const RELATION_SAL_DEFINITIONS = {
   },
 } as const satisfies Record<RelationSalId, RelationSalDefinition>;
 
-const POSITIONS: PillarPosition[] = ["year", "month", "day", "hour"];
 const GWIMUN_PAIRS = ["子酉", "丑午", "寅未", "卯申", "辰亥", "巳戌"] as const;
 
 type RelationSalPillar = { branch: string };
@@ -44,7 +44,7 @@ export function getRelationSalKey(relation: Pick<CanonicalRelationSal, "id" | "f
 export function calculateCanonicalRelationSals(
   pillars: Partial<Record<PillarPosition, RelationSalPillar>>,
 ): CanonicalRelationSal[] {
-  const visible = POSITIONS.flatMap((position) => {
+  const visible = PILLAR_POSITIONS.flatMap((position) => {
     const pillar = pillars[position];
     return pillar ? [{ position, branch: pillar.branch }] : [];
   });

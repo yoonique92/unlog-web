@@ -2,6 +2,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 import { getPostgresClient } from "../postgres";
+import { toIsoTimestamp, toNullableIsoTimestamp } from "./rowValues";
 
 export type FriendSnapshotInput = {
   name: string;
@@ -133,14 +134,6 @@ function getFriendMutationDatabaseErrorCode(
   return error.message as FriendWriteRepositoryErrorCode;
 }
 
-function toIsoTimestamp(value: string | Date) {
-  return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
-}
-
-function toNullableIsoTimestamp(value: string | Date | null) {
-  return value === null ? null : toIsoTimestamp(value);
-}
-
 function mapConnection(row: FriendConnectionMutationRow): FriendConnectionMutationRecord {
   return {
     id: row.connection_id,
@@ -161,11 +154,9 @@ function mapExpectedDatabaseError(error: unknown): never {
   throw error;
 }
 
-/**
- * Creates the connection and snapshot through PostgreSQL's atomic mutation
- * function. A future API adapter maps INVITE_NOT_FOUND/INVITE_INACTIVE to the
- * current public INVALID_INVITE response without changing this DB-level code.
- */
+// Creates the connection and snapshot through PostgreSQL's atomic mutation
+// function. A future API adapter maps INVITE_NOT_FOUND/INVITE_INACTIVE to the
+// current public INVALID_INVITE response without changing this DB-level code.
 export async function createFriendConnection(
   input: CreateFriendConnectionInput
 ): Promise<FriendConnectionMutationRecord> {
@@ -209,11 +200,9 @@ export async function createFriendConnection(
   }
 }
 
-/**
- * Uses a read-only pre-lock solely to distinguish an idempotent re-link from a
- * newly linked connection. The installed PostgreSQL function performs the only
- * mutation. A future API adapter maps ALREADY_LINKED to ALREADY_CONNECTED.
- */
+// Uses a read-only pre-lock solely to distinguish an idempotent re-link from a
+// newly linked connection. The installed PostgreSQL function performs the only
+// mutation. A future API adapter maps ALREADY_LINKED to ALREADY_CONNECTED.
 export async function linkFriendConnectionUser(
   input: LinkFriendConnectionUserInput
 ): Promise<LinkFriendConnectionUserResult> {

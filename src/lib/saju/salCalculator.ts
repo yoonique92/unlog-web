@@ -1,6 +1,7 @@
 import type { CanonicalRelationSal, PillarPosition } from "./types";
 import { RELATION_SAL_DEFINITIONS } from "./relationSalCalculator";
 import { BONG_START_BRANCH, getAdjacentBranches, getGeonrokBranch } from "./twelveStagePolicy";
+import { PILLAR_POSITIONS } from "./elements";
 
 export type SalCategory =
   | "twelve_sal"
@@ -59,15 +60,15 @@ export const SAL_DEFINITIONS = {
   dohwa_sal: { id: "dohwa_sal", name: "도화살", category: "relationship", displayOrder: 400 },
   yeokma_sal: { id: "yeokma_sal", name: "역마살", category: "movement", displayOrder: 410 },
   hwagae_sal: { id: "hwagae_sal", name: "화개살", category: "special", displayOrder: 420 },
-  /** 天門星: canonical pillar branch가 戌 또는 亥인지 독립 판정한다. */
+  // 天門星: canonical pillar branch가 戌 또는 亥인지 독립 판정한다.
   cheonmun_seong: { id: "cheonmun_seong", name: "천문성", category: "special", displayOrder: 430 },
-  /** 皇恩大赦: canonical 월지로 target을 정해 일지와 시지만 판정한다. */
+  // 皇恩大赦: canonical 월지로 target을 정해 일지와 시지만 판정한다.
   hwangeun_daesa: { id: "hwangeun_daesa", name: "황은대사", category: "special", displayOrder: 440 },
-  /** 天醫星: canonical 월지의 이전 지지를 연지·일지·시지에서 판정한다. */
+  // 天醫星: canonical 월지의 이전 지지를 연지·일지·시지에서 판정한다.
   cheonui_seong: { id: "cheonui_seong", name: "천의성", category: "special", displayOrder: 450 },
-  /** 孤鸞煞: 현대 한국 만세력의 L5 완전 간지를 네 pillar에서 독립 판정한다. */
+  // 孤鸞煞: 현대 한국 만세력의 L5 완전 간지를 네 pillar에서 독립 판정한다.
   goran_sal: { id: "goran_sal", name: "고란살", category: "relationship", displayOrder: 460 },
-  /** 寡宿煞: canonical 년지의 방합 group에서 target 지지를 파생한다. */
+  // 寡宿煞: canonical 년지의 방합 group에서 target 지지를 파생한다.
   gwasuk_sal: { id: "gwasuk_sal", name: "과숙살", category: "relationship", displayOrder: 470 },
 } as const satisfies Record<string, SalDefinition>;
 
@@ -77,10 +78,10 @@ export type SpecialSalId = Exclude<SalId, TwelveSalId>;
 export type SalResult = (typeof SAL_DEFINITIONS)[SalId];
 
 export interface CanonicalSal {
-  /** Legacy UI/API compatibility fields. */
+  // Legacy UI/API compatibility fields.
   twelveSal: string;
   specialSals: string[];
-  /** Stable identifiers and metadata for new consumers. */
+  // Stable identifiers and metadata for new consumers.
   twelveSalId: TwelveSalId | null;
   sals: SalResult[];
 }
@@ -89,7 +90,7 @@ export type CanonicalSals = Record<PillarPosition, CanonicalSal>;
 
 interface CanonicalSalInput {
   pillars: Record<PillarPosition, { stem: string; branch: string }>;
-  /** Canonical 봉법 12운성 결과. 건록 판정을 중복 계산하지 않고 재사용한다. */
+  // Canonical 봉법 12운성 결과. 건록 판정을 중복 계산하지 않고 재사용한다.
   bongStages?: Partial<Record<PillarPosition, string>>;
   birthTimeUnknown?: boolean;
   relationSals?: readonly CanonicalRelationSal[];
@@ -245,13 +246,11 @@ const CHEONUI_SEONG_BY_MONTH_BRANCH: Readonly<Record<string, string>> = {
   申: "未", 酉: "申", 戌: "酉", 亥: "戌",
 };
 
-const POSITIONS: PillarPosition[] = ["year", "month", "day", "hour"];
-
 function findGroup(branch: string, table: Record<string, unknown>) {
   return Object.keys(table).find((group) => group.includes(branch));
 }
 
-/** Canonical 12-sal lookup shared by natal pillars and non-pillar timing facts. */
+// Canonical 12-sal lookup shared by natal pillars and non-pillar timing facts.
 export function getCanonicalTwelveSalId(
   natalYearBranch: string,
   targetBranch: string,
@@ -313,7 +312,7 @@ function calculateBokseongGwiin(context: SalContext, pillar: SalPillar): Special
     : null;
 }
 
-/** 정관 천간의 canonical 건록지를 천복귀인 target으로 사용한다. */
+// 정관 천간의 canonical 건록지를 천복귀인 target으로 사용한다.
 export function getCheonbokGwiinBranch(dayStem: string): string | undefined {
   const jeonggwanStem = JEONGGWAN_BY_DAY_STEM[dayStem];
   return jeonggwanStem ? getGeonrokBranch(jeonggwanStem) : undefined;
@@ -489,7 +488,7 @@ export function calculateCanonicalSals({
     dayStem: pillars.day.stem,
   };
 
-  return Object.fromEntries(POSITIONS.map((position) => {
+  return Object.fromEntries(PILLAR_POSITIONS.map((position) => {
     if (position === "hour" && birthTimeUnknown) {
       return [position, {
         twelveSal: "", specialSals: [], twelveSalId: null, sals: [],

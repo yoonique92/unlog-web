@@ -1,7 +1,7 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import nextEnv from "@next/env";
 import postgres from "postgres";
+import { UUID_PATTERN } from "../../../src/lib/uuid.ts";
+import { isObject, readJsonArray } from "./jsonChecks.ts";
 
 type JsonPrimitive = boolean | number | string | null;
 type JsonValue = JsonPrimitive | JsonValue[] | { [key: string]: JsonValue };
@@ -70,19 +70,6 @@ type FriendProfileRow = {
 };
 
 const { loadEnvConfig } = nextEnv;
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-function isObject(value: JsonValue | undefined): value is JsonObject {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-async function readJsonArray(fileName: string): Promise<JsonValue[]> {
-  const absolutePath = path.join(process.cwd(), "data", fileName);
-  const parsed: unknown = JSON.parse(await readFile(absolutePath, "utf8"));
-  if (!Array.isArray(parsed)) throw new Error(`${fileName}: root is not an array`);
-  return parsed as JsonValue[];
-}
 
 function normalizeTimestamp(value: string | Date | null | undefined) {
   if (value === null || value === undefined) return null;
@@ -130,9 +117,9 @@ function booleanFallback(value: JsonValue | undefined, fallback: boolean) {
 
 async function main() {
   const [usersJson, invitesJson, connectionsJson] = await Promise.all([
-    readJsonArray("users.json"),
-    readJsonArray("friend-invites.json"),
-    readJsonArray("friend-connections.json"),
+    readJsonArray<JsonValue>("users.json"),
+    readJsonArray<JsonValue>("friend-invites.json"),
+    readJsonArray<JsonValue>("friend-connections.json"),
   ]);
 
   loadEnvConfig(process.cwd(), false);

@@ -5,7 +5,7 @@ const friend = {
   name: "친구", birthDate: "1994-03-15", birthHour: "14", birthMinute: "30",
   birthTimeUnknown: false, calendarType: "solar", gender: "male",
   dayPillar: "庚子", characterName: "하얀 쥐",
-  image: "/image/friends/mouse_character_men.png",
+  image: "/image/friends/mouse_character_men.webp",
 };
 
 describe("친구 등록 입력 검사", () => {

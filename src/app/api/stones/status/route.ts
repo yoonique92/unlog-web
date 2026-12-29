@@ -1,15 +1,14 @@
 import { NextResponse } from "next/server";
 
 import { getSessionUser } from "../../../../lib/server/auth/session";
-import { findFriendConnectionWithProfileById } from "../../../../lib/server/db/repositories/friendRepository";
 import { findStoneContentStateForUser } from "../../../../lib/server/db/repositories/stoneReadRepository";
 import {
   resolveStoneContentPolicy,
   type StoneUnlockContent,
 } from "../../../../lib/stones/stoneContentPolicy";
-
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { UUID_PATTERN } from "../../../../lib/uuid";
+import { errorResponse, loginRequiredResponse } from "../../../../lib/server/api/responses";
+import { getFriendAccessError } from "../../../../lib/server/friendAccess";
 
 function hasExactlyQueryKeys(
   searchParams: URLSearchParams,
@@ -50,21 +49,10 @@ function parseContent(searchParams: URLSearchParams): StoneUnlockContent | null 
   return null;
 }
 
-function errorResponse(
-  status: number,
-  error: string,
-  code?: string
-) {
-  return NextResponse.json(
-    { success: false as const, error, ...(code ? { code } : {}) },
-    { status }
-  );
-}
-
 export async function GET(request: Request) {
   const sessionUser = await getSessionUser();
   if (!sessionUser) {
-    return errorResponse(401, "로그인이 필요합니다.");
+    return loginRequiredResponse();
   }
 
   const content = parseContent(new URL(request.url).searchParams);
@@ -75,26 +63,8 @@ export async function GET(request: Request) {
 
   try {
     if (content.kind === "friendCompatibility") {
-      const connection = await findFriendConnectionWithProfileById(
-        content.connectionId
-      );
-      if (!connection) {
-        return errorResponse(
-          404,
-          "친구 관계를 찾을 수 없어요.",
-          "CONNECTION_NOT_FOUND"
-        );
-      }
-      if (
-        connection.ownerUserId !== sessionUser.id &&
-        connection.friendUserId !== sessionUser.id
-      ) {
-        return errorResponse(
-          403,
-          "이 친구 관계에 접근할 권한이 없어요.",
-          "FORBIDDEN"
-        );
-      }
+      const accessError = await getFriendAccessError(content.connectionId, sessionUser.id);
+      if (accessError) return accessError;
     }
 
     const state = await findStoneContentStateForUser(sessionUser.id, {
@@ -102,7 +72,7 @@ export async function GET(request: Request) {
       contentKey: policy.contentKey,
     });
     if (!state) {
-      return errorResponse(401, "로그인이 필요합니다.");
+      return loginRequiredResponse();
     }
 
     return NextResponse.json({ success: true, ...state });

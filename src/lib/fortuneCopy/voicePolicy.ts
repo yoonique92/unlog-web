@@ -18,13 +18,10 @@ export type FortuneCopyToneProfile = {
   readonly guidance: readonly string[];
 };
 
-/**
- * Shared writing policy for user-facing fortune interpretations.
- *
- * This is an authoring contract for deterministic copy builders. It must not be
- * used as a runtime rewriting layer: calculations produce evidence, builders
- * choose copy, and this policy only constrains how that copy is written.
- */
+// Shared writing policy for user-facing fortune interpretations.
+// This is an authoring contract for deterministic copy builders. It must not be
+// used as a runtime rewriting layer: calculations produce evidence, builders
+// choose copy, and this policy only constrains how that copy is written.
 export const UNLOG_FORTUNE_VOICE_POLICY = {
   identity:
     "차분하지만 딱딱하지 않고, 실제 생활 장면을 구체적으로 짚어주며, 과장하지 않고 현실적인 방향을 알려주는 사람",
@@ -147,4 +144,3 @@ export const UNLOG_FORTUNE_VOICE_POLICY = {
     "runtime 문자열 치환으로 말투를 자동 변환하지 않는다.",
   ],
 } as const;
-

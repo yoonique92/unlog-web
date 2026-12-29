@@ -54,7 +54,7 @@ type MapFriendConnectionsOptions = {
   resolveFriendProfile: (profile: FriendProfileSource) => ResolvedFriendProfile;
 };
 
-const OWNER_PLACEHOLDER_IMAGE = "/image/friends/dragon_character_men.png";
+const OWNER_PLACEHOLDER_IMAGE = "/image/friends/dragon_character_men.webp";
 
 export function mapFriendConnectionsForUser({
   userId,
