@@ -12,6 +12,18 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 모든 페이지와 기능에 적용한다. 특정 기기에서 보고된 문제는 전체 반응형 구조에서 드러난 증상으로 보고 공통 원인을 고친다.
 
+## 지침서 안내
+
+작업을 시작하기 전에 해당하는 지침서를 읽는다. 지침끼리 다르면 이 문서가 우선한다.
+
+| 하려는 일 | 읽을 지침서 |
+|---|---|
+| 모든 작업 | 이 문서 |
+| 문구, 색, 그림, 배치 | [project/docs/design.md](project/docs/design.md) |
+| 처음 실행, 환경변수, 폴더 위치 | [README.md](README.md)의 실행, 환경변수, 폴더 구조 |
+| 테스트, 테스트 계정, 관리자 잠금 | [README.md](README.md)의 테스트 |
+| Next.js 코드 | `node_modules/next/dist/docs/`에서 해당 기능 문서 |
+
 ## 작업 순서
 
 여러 사람이 각자 AI로 작업한다. 기획·디자인 담당은 개발자가 아닐 수 있으니 쉬운 말로 설명하고, 명령은 대신 실행한다.

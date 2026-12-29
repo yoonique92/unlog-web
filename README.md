@@ -2,6 +2,8 @@
 
 오늘의 운세, 사주, 궁합, 신년운세를 보여주는 Next.js 웹 서비스입니다.
 
+AI로 작업할 때는 [AGENTS.md](AGENTS.md)의 지침서 안내부터 읽습니다. 디자인 작업은 [project/docs/design.md](project/docs/design.md)를 함께 봅니다.
+
 ## 실행
 
 Node.js 24가 필요합니다.
@@ -42,6 +44,7 @@ npm run dev
 | `src/lib/friends`, `src/lib/stones`, `src/lib/user` | 친구와 궁합, 운석, 사용자 정보 |
 | `src/lib/server` | 서버에서만 쓰는 로그인, DB, 데이터 연결, AI 지시문 |
 | `public/` | 화면에 내려가는 이미지와 글꼴 |
+| `project/docs` | 작업별 지침서 |
 | `project/db`, `project/tests` | DB 마이그레이션, 여러 기능에 걸친 테스트 |
 | `project/tools` | 관리자 잠금, 정적 빌드와 브라우저 검증, DB 이전, 글꼴·이미지 변환, 테스트 계정 |
 | `project/pages` | GitHub Pages에 올리는 관리자 입구 화면 |
