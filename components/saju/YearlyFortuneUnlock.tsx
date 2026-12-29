@@ -1,12 +1,12 @@
 "use client";
 
-import { Gem } from "lucide-react";
+import { Gem } from "../common/icons";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { sectionNames, type Situation, type Detail } from "../../lib/yearlyReading";
-import YearlyCard from "../YearlyCard";
-import type { YearlyInterpretation } from "../../lib/yearlyInterpretation";
+import { sectionNames, type Situation, type Detail } from "../../lib/yearly/yearlyReading";
+import YearlyCard from "./YearlyCard";
+import type { YearlyInterpretation } from "../../lib/yearly/yearlyInterpretation";
 
 type YearlyFortuneResponse =
   | {

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, X } from "../common/icons";
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
 import styles from "./HomeFortuneResult.module.css";
 
@@ -53,7 +53,7 @@ export default function HomeFortuneResult({ children, onClose, onDetails, return
         <div className={styles.artwork} aria-hidden="true">
           <span className={styles.glow} />
           <Image
-            src="/image/home/fortune-result-orb.png"
+            src="/image/home/fortune-result-orb.webp"
             alt=""
             width={1254}
             height={1254}

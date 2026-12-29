@@ -1,0 +1,61 @@
+.panel {
+  flex: 0 0 260px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 16px;
+  color: #222;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.panel h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.panel ul,
+.panel nav,
+.panel [role="status"] {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.panel li {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+
+.panel nav {
+  grid-template-columns: 1fr 1fr;
+}
+
+.panel button,
+.panel a {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #999;
+  border-radius: 4px;
+  background: #fff;
+  text-align: left;
+  word-break: keep-all;
+}
+
+.panel a,
+.panel button + button {
+  text-align: center;
+}
+
+.panel > button {
+  margin-top: 6px;
+  text-align: center;
+}
+
+.panel button[aria-pressed="true"] {
+  border-color: #222;
+  background: #222;
+  color: #fff;
+}

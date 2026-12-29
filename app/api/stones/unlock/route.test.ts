@@ -7,11 +7,11 @@ const mocks = vi.hoisted(() => ({
   unlockStoneContent: vi.fn(),
 }));
 
-vi.mock("../../../../lib/auth/session", () => ({
+vi.mock("../../../../lib/server/auth/session", () => ({
   getSessionUser: mocks.getSessionUser,
 }));
 
-vi.mock("../../../../lib/db/repositories/friendRepository", async (importOriginal) => ({
+vi.mock("../../../../lib/server/db/repositories/friendRepository", async (importOriginal) => ({
   ...(await importOriginal()),
   findFriendConnectionWithProfileById:
     mocks.findFriendConnectionWithProfileById,

@@ -13,7 +13,7 @@ import { buildYearlyMoneyCopy } from "../../../lib/yearly/buildYearlyMoneyCopy";
 import { buildYearlyOverallCopy } from "../../../lib/yearly/buildYearlyOverallCopy";
 import { buildYearlyMonthlySignals } from "../../../lib/yearly/interpretationRules/monthly";
 import type { YearlyCalculationProfile } from "../../../lib/yearly/types";
-import type { CareerSituationKey, LoveSituationKey } from "../../../lib/yearlyReadingContext";
+import type { CareerSituationKey, LoveSituationKey } from "../../../lib/yearly/yearlyReadingContext";
 
 export function buildYearlyReadingDevPreview({ profile, targetYear, love, career }: {
   profile: YearlyCalculationProfile;

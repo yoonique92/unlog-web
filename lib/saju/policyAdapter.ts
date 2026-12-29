@@ -1,10 +1,10 @@
 import { calculateSaju, type SajuResult } from "ssaju";
-import { getTenGodForBranch, getTenGodForStem } from "../tenGodUtils";
+import { getTenGodForBranch, getTenGodForStem } from "./tenGodUtils";
 import { calculateSajuRaw } from "./calculator";
 import { normalizeSaju } from "./normalize";
 import { calculateCanonicalRelationSals } from "./relationSalCalculator";
 import { evaluateCanonicalRelations } from "./canonicalRelationEvaluator";
-import { BONG_START_BRANCH } from "./twelveStagePolicy";
+import { BRANCHES, getBongStage } from "./twelveStagePolicy";
 import type {
   CalculatedSaju,
   FiveElement,
@@ -46,9 +46,6 @@ export interface SajuPolicyAdapterResult {
 }
 
 const POSITIONS: PillarPosition[] = ["year", "month", "day", "hour"];
-const BRANCHES = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"] as const;
-const STAGES = ["장생", "목욕", "관대", "건록", "제왕", "쇠", "병", "사", "묘", "절", "태", "양"] as const;
-const YANG_STEMS = new Set(["甲", "丙", "戊", "庚", "壬"]);
 const GEO_STAGES: Record<string, readonly string[]> = {
   甲: ["장생", "목욕", "관대", "건록", "제왕", "쇠", "병", "사", "묘", "절", "태", "양"],
   乙: ["양", "태", "절", "묘", "사", "병", "쇠", "제왕", "건록", "관대", "목욕", "장생"],
@@ -61,7 +58,6 @@ const GEO_STAGES: Record<string, readonly string[]> = {
   壬: ["건록", "관대", "목욕", "장생", "양", "태", "절", "묘", "사", "병", "쇠", "제왕"],
   癸: ["관대", "목욕", "장생", "양", "태", "절", "묘", "사", "병", "쇠", "제왕", "건록"],
 };
-
 
 function pad(value: number) {
   return String(value).padStart(2, "0");
@@ -83,17 +79,6 @@ function addUtcDays(date: { year: number; month: number; day: number }, amount: 
 
 function pillarText(pillar: Pillar) {
   return `${pillar.stem}${pillar.branch}`;
-}
-
-function getBongStage(dayStem: string, branch: string) {
-  const start = BONG_START_BRANCH[dayStem];
-  const startIndex = BRANCHES.indexOf(start as (typeof BRANCHES)[number]);
-  const branchIndex = BRANCHES.indexOf(branch as (typeof BRANCHES)[number]);
-  if (startIndex < 0 || branchIndex < 0) return "";
-  const distance = YANG_STEMS.has(dayStem)
-    ? (branchIndex - startIndex + 12) % 12
-    : (startIndex - branchIndex + 12) % 12;
-  return STAGES[distance];
 }
 
 function getGeoStage(dayStem: string, branch: string) {
@@ -224,11 +209,9 @@ function asCalculatedSource(raw: SajuResult, actual: CalculatedSaju): Calculated
   };
 }
 
-/**
- * Production wiring 전용 후보 adapter입니다.
- * 기존 calculateSajuRaw 또는 ssaju 내부는 변경하지 않고, 두 기준 시각의
- * 독립 계산 결과를 이용해 정규화된 원국을 구성합니다.
- */
+// Production wiring 전용 후보 adapter입니다.
+// 기존 calculateSajuRaw 또는 ssaju 내부는 변경하지 않고, 두 기준 시각의
+// 독립 계산 결과를 이용해 정규화된 원국을 구성합니다.
 export function calculateSajuWithBoundaryPolicies(
   input: SajuCalculationInput,
 ): SajuPolicyAdapterResult {
@@ -259,9 +242,8 @@ export function calculateSajuWithBoundaryPolicies(
   const dayHourNormalized = boundaryApplied
     ? normalizeSaju(dayHourCalculated, input)
     : actualNormalized;
-  const normalized = boundaryApplied
-    ? buildCanonicalNormalized(actualNormalized, dayHourNormalized)
-    : actualNormalized;
+  // 경계 적용 여부와 무관하게 같은 규칙으로 구성해야 오행·관계 형식이 출생 시각에 따라 달라지지 않는다.
+  const normalized = buildCanonicalNormalized(actualNormalized, dayHourNormalized);
 
   return {
     normalized,

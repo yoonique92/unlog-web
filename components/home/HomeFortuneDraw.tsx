@@ -2,12 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { preload } from "react-dom";
 import { useHomeSceneLayout } from "./useHomeSceneLayout";
 import { useRouter } from "next/navigation";
-import { House, MoonStar } from "lucide-react";
+import { House, MoonStar } from "../common/icons";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { getSaju } from "../../lib/saju";
-import type { UnlogUser } from "../../lib/user";
+import { toKoreanDayPillar } from "../../lib/saju/dayPillarCharacter";
+import { getHomeFortuneHeadline } from "../../lib/today/homeFortuneHeadline";
+import { getTodayFortuneForUser, GUEST_TODAY_HEADLINE } from "../../lib/today/todayFortuneForUser";
+import type { UnlogUser } from "../../lib/user/user";
 import styles from "./HomeFortuneDraw.module.css";
 import HomeCharacterDialogue from "./HomeCharacterDialogue";
 import HomeCharacterBlink from "./HomeCharacterBlink";
@@ -19,104 +23,104 @@ type SupportedDayPillar = "갑자" | "갑오" | "갑진" | "갑술" | "경자" |
 
 const characterByDayPillar: Record<SupportedDayPillar, Record<DrawState, string>> = {
   갑자: {
-    idle: "/image/home/gapja-idle.png",
-    drawing: "/image/home/gapja-drawing-v2.png",
-    result: "/image/home/gapja-result-v2.png",
+    idle: "/image/home/gapja-idle.webp",
+    drawing: "/image/home/gapja-drawing-v2.webp",
+    result: "/image/home/gapja-result-v2.webp",
   },
   갑오: {
-    idle: "/image/home/gapo-idle.png",
-    drawing: "/image/home/gapo-drawing-v2.png",
-    result: "/image/home/gapo-result-v2.png",
+    idle: "/image/home/gapo-idle.webp",
+    drawing: "/image/home/gapo-drawing-v2.webp",
+    result: "/image/home/gapo-result-v2.webp",
   },
   갑진: {
-    idle: "/image/home/gapjin-idle-v2.png",
-    drawing: "/image/home/gapjin-drawing-v2.png",
-    result: "/image/home/gapjin-result-v2.png",
+    idle: "/image/home/gapjin-idle-v2.webp",
+    drawing: "/image/home/gapjin-drawing-v2.webp",
+    result: "/image/home/gapjin-result-v2.webp",
   },
   갑술: {
-    idle: "/image/home/gapsul-idle.png",
-    drawing: "/image/home/gapsul-drawing.png",
-    result: "/image/home/gapsul-result.png",
+    idle: "/image/home/gapsul-idle.webp",
+    drawing: "/image/home/gapsul-drawing.webp",
+    result: "/image/home/gapsul-result.webp",
   },
   경자: {
-    idle: "/image/home/gyeongja-idle.png",
-    drawing: "/image/home/gyeongja-drawing-v2.png",
-    result: "/image/home/gyeongja-result.png",
+    idle: "/image/home/gyeongja-idle.webp",
+    drawing: "/image/home/gyeongja-drawing-v2.webp",
+    result: "/image/home/gyeongja-result.webp",
   },
   경오: {
-    idle: "/image/home/gyeongo-idle-v2.png",
-    drawing: "/image/home/gyeongo-drawing.png",
-    result: "/image/home/gyeongo-result.png",
+    idle: "/image/home/gyeongo-idle-v2.webp",
+    drawing: "/image/home/gyeongo-drawing.webp",
+    result: "/image/home/gyeongo-result.webp",
   },
   경신: {
-    idle: "/image/home/gyeongsin-idle-v3.png",
-    drawing: "/image/home/gyeongsin-drawing-v2.png",
-    result: "/image/home/gyeongsin-result-v2.png",
+    idle: "/image/home/gyeongsin-idle-v3.webp",
+    drawing: "/image/home/gyeongsin-drawing-v2.webp",
+    result: "/image/home/gyeongsin-result-v2.webp",
   },
   경술: {
-    idle: "/image/home/gyeongsul-idle.png",
-    drawing: "/image/home/gyeongsul-drawing.png",
-    result: "/image/home/gyeongsul-result.png",
+    idle: "/image/home/gyeongsul-idle.webp",
+    drawing: "/image/home/gyeongsul-drawing.webp",
+    result: "/image/home/gyeongsul-result.webp",
   },
   경진: {
-    idle: "/image/home/gyeongjin-idle-v2.png",
-    drawing: "/image/home/gyeongjin-drawing.png",
-    result: "/image/home/gyeongjin-result-v2.png",
+    idle: "/image/home/gyeongjin-idle-v2.webp",
+    drawing: "/image/home/gyeongjin-drawing.webp",
+    result: "/image/home/gyeongjin-result-v2.webp",
   },
   경인: {
-    idle: "/image/home/gyeongin-idle.png",
-    drawing: "/image/home/gyeongin-drawing.png",
-    result: "/image/home/gyeongin-result.png",
+    idle: "/image/home/gyeongin-idle.webp",
+    drawing: "/image/home/gyeongin-drawing.webp",
+    result: "/image/home/gyeongin-result.webp",
   },
   을미: {
-    idle: "/image/home/eulmi-idle.png",
-    drawing: "/image/home/eulmi-drawing.png",
-    result: "/image/home/eulmi-result.png",
+    idle: "/image/home/eulmi-idle.webp",
+    drawing: "/image/home/eulmi-drawing.webp",
+    result: "/image/home/eulmi-result.webp",
   },
   을유: {
-    idle: "/image/home/eulyu-idle.png",
-    drawing: "/image/home/eulyu-drawing.png",
-    result: "/image/home/eulyu-result.png",
+    idle: "/image/home/eulyu-idle.webp",
+    drawing: "/image/home/eulyu-drawing.webp",
+    result: "/image/home/eulyu-result.webp",
   },
   을축: {
-    idle: "/image/home/eulchuk-idle.png",
-    drawing: "/image/home/eulchuk-drawing.png",
-    result: "/image/home/eulchuk-result.png",
+    idle: "/image/home/eulchuk-idle.webp",
+    drawing: "/image/home/eulchuk-drawing.webp",
+    result: "/image/home/eulchuk-result.webp",
   },
   을해: {
-    idle: "/image/home/eulhae-idle.png",
-    drawing: "/image/home/eulhae-drawing.png",
-    result: "/image/home/eulhae-result-v3.png",
+    idle: "/image/home/eulhae-idle.webp",
+    drawing: "/image/home/eulhae-drawing.webp",
+    result: "/image/home/eulhae-result-v3.webp",
   },
   신미: {
-    idle: "/image/home/shinmi-outdoor.png",
-    drawing: "/image/home/shinmi-drawing-v2.png",
-    result: "/image/home/shinmi-result.png",
+    idle: "/image/home/shinmi-outdoor.webp",
+    drawing: "/image/home/shinmi-drawing-v2.webp",
+    result: "/image/home/shinmi-result.webp",
   },
   신묘: {
-    idle: "/image/home/sinmyo-idle.png",
-    drawing: "/image/home/sinmyo-drawing.png",
-    result: "/image/home/sinmyo-result.png",
+    idle: "/image/home/sinmyo-idle.webp",
+    drawing: "/image/home/sinmyo-drawing.webp",
+    result: "/image/home/sinmyo-result.webp",
   },
   신유: {
-    idle: "/image/home/shinyu-idle.png",
-    drawing: "/image/home/shinyu-drawing.png",
-    result: "/image/home/shinyu-result.png",
+    idle: "/image/home/shinyu-idle.webp",
+    drawing: "/image/home/shinyu-drawing.webp",
+    result: "/image/home/shinyu-result.webp",
   },
   신축: {
-    idle: "/image/home/sinchuk-idle.png",
-    drawing: "/image/home/sinchuk-drawing.png",
-    result: "/image/home/sinchuk-result.png",
+    idle: "/image/home/sinchuk-idle.webp",
+    drawing: "/image/home/sinchuk-drawing.webp",
+    result: "/image/home/sinchuk-result.webp",
   },
   신해: {
-    idle: "/image/home/sinhae-idle.png",
-    drawing: "/image/home/sinhae-drawing.png",
-    result: "/image/home/sinhae-result-v2.png",
+    idle: "/image/home/sinhae-idle.webp",
+    drawing: "/image/home/sinhae-drawing.webp",
+    result: "/image/home/sinhae-result-v2.webp",
   },
   신사: {
-    idle: "/image/home/sinsa-idle.png",
-    drawing: "/image/home/sinsa-drawing-v2.png",
-    result: "/image/home/sinsa-result.png",
+    idle: "/image/home/sinsa-idle.webp",
+    drawing: "/image/home/sinsa-drawing-v2.webp",
+    result: "/image/home/sinsa-result.webp",
   },
 };
 
@@ -141,31 +145,20 @@ function getSupportedDayPillar(profile: Partial<UnlogUser>): SupportedDayPillar 
       Boolean(profile.birthTimeUnknown)
     );
 
-    const dayPillar = `${saju.dayStem}${saju.dayBranch}`;
-    return dayPillar === "갑자" ||
-      dayPillar === "갑오" ||
-      dayPillar === "갑진" ||
-      dayPillar === "갑술" ||
-      dayPillar === "경자" ||
-      dayPillar === "경오" ||
-      dayPillar === "경신" ||
-      dayPillar === "경술" ||
-      dayPillar === "경진" ||
-      dayPillar === "경인" ||
-      dayPillar === "을미" ||
-      dayPillar === "을유" ||
-      dayPillar === "을축" ||
-      dayPillar === "을해" ||
-      dayPillar === "신미" ||
-      dayPillar === "신묘" ||
-      dayPillar === "신유" ||
-      dayPillar === "신축" ||
-      dayPillar === "신해" ||
-      dayPillar === "신사"
-      ? dayPillar
-      : null;
+    const dayPillar = toKoreanDayPillar(saju.dayStem, saju.dayBranch);
+    return dayPillar in characterByDayPillar ? (dayPillar as SupportedDayPillar) : null;
   } catch {
     return null;
+  }
+}
+
+// 팝업과 상세 페이지가 같은 한 줄 운세를 보여준다.
+function getTodayHeadline(profile: Partial<UnlogUser> | null) {
+  try {
+    const result = profile && getTodayFortuneForUser(profile);
+    return getHomeFortuneHeadline(result ? result.fortune.headline : GUEST_TODAY_HEADLINE);
+  } catch {
+    return getHomeFortuneHeadline(GUEST_TODAY_HEADLINE);
   }
 }
 
@@ -175,6 +168,7 @@ export default function HomeFortuneDraw() {
   const router = useRouter();
   const [drawState, setDrawState] = useState<DrawState>("idle");
   const [characterDayPillar, setCharacterDayPillar] = useState<SupportedDayPillar | null>(null);
+  const [fortuneProfile, setFortuneProfile] = useState<Partial<UnlogUser> | null>(null);
   const [nickname, setNickname] = useState("");
   const sceneRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLElement>(null);
@@ -195,6 +189,7 @@ export default function HomeFortuneDraw() {
         try {
           savedProfile = JSON.parse(savedUser) as Partial<UnlogUser>;
           setCharacterDayPillar(getSupportedDayPillar(savedProfile));
+          setFortuneProfile(savedProfile);
         } catch {
           setCharacterDayPillar(null);
         }
@@ -219,6 +214,7 @@ export default function HomeFortuneDraw() {
         setNickname(typeof data?.user?.name === "string" ? data.user.name.trim() : "");
         if (data?.user?.sajuProfile) {
           setCharacterDayPillar(getSupportedDayPillar(data.user.sajuProfile));
+          setFortuneProfile(data.user.sajuProfile);
         }
       } catch {
         // 로그인 프로필을 불러오지 못하면 로컬 사주 정보를 유지한다.
@@ -289,18 +285,25 @@ export default function HomeFortuneDraw() {
     };
   }, [dialogue]);
 
+  // 화면에서 가장 큰 배경을 먼저 받는다. AVIF를 모르는 브라우저는 이 요청을 건너뛴다.
+  preload("/image/home/home-outdoor.avif", { as: "image", type: "image/avif", fetchPriority: "high" });
+
   return (
     <section ref={viewportRef} className={styles.viewport} aria-label="운로그 야외 홈">
       <div ref={sceneRef} className={styles.scene}>
-        <Image
-          src="/image/home/home-outdoor.webp"
-          alt=""
-          fill
-          preload
-          unoptimized
-          sizes="(max-width: 639px) 100vw, 430px"
-          className={styles.background}
-        />
+        <picture>
+          <source srcSet="/image/home/home-outdoor.avif" type="image/avif" />
+          <Image
+            src="/image/home/home-outdoor.webp"
+            alt=""
+            fill
+            loading="eager"
+            fetchPriority="high"
+            unoptimized
+            sizes="(max-width: 639px) 100vw, 430px"
+            className={styles.background}
+          />
+        </picture>
         <div className={styles.character} data-day-pillar={activeCharacterDayPillar}>
           <span className={styles.shadow} aria-hidden="true" />
           <Image
@@ -308,7 +311,8 @@ export default function HomeFortuneDraw() {
             alt={`${activeCharacterDayPillar}일주 캐릭터`}
             width={1254}
             height={1254}
-            preload
+            loading="eager"
+            fetchPriority="low"
             unoptimized
             className={styles.characterImage}
           />
@@ -359,7 +363,7 @@ export default function HomeFortuneDraw() {
           onDetails={handleButtonClick}
           returnFocusRef={resultOpener}
         >
-          내가 아는 것을 정리하고 설명할수록<br />이해가 깊어져요.
+          {getTodayHeadline(fortuneProfile)}
         </HomeFortuneResult>
       )}
       {drawState !== "result" && (

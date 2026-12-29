@@ -7,7 +7,7 @@ import {
   type StoneWriteRepositoryErrorCode,
   type UnlockContentWithStonesResult,
   unlockContentWithStones,
-} from "../db/repositories/stoneWriteRepository";
+} from "../server/db/repositories/stoneWriteRepository";
 import {
   resolveStoneContentPolicy,
   STONE_UNLOCK_POLICY_VERSION,

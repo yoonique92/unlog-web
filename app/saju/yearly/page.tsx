@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, UserRound } from "lucide-react";
+import { ChevronLeft, UserRound } from "../../../components/common/icons";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 
@@ -10,14 +10,14 @@ import YearlyFortuneYearPicker, {
   createYearRange,
   getRecommendedYear,
 } from "../../../components/saju/YearlyFortuneYearPicker";
-import type { UnlogUser } from "../../../lib/user";
+import type { UnlogUser } from "../../../lib/user/user";
 import {
   CAREER_SITUATIONS,
   LOVE_SITUATIONS,
   parseYearlyReadingContext,
   type CareerSituationKey,
   type LoveSituationKey,
-} from "../../../lib/yearlyReadingContext";
+} from "../../../lib/yearly/yearlyReadingContext";
 
 type AuthMeResponse = {
   success: true;
@@ -220,7 +220,7 @@ function YearlyFortuneFlow({
           activeYear === null
             ? {
                 backgroundImage:
-                  'url("/image/saju/신년운세_배경화면_01.png")',
+                  'url("/image/saju/신년운세_배경화면_01.webp")',
                 backgroundPosition: "top center",
                 backgroundRepeat: "no-repeat",
                 backgroundSize: "100% auto",

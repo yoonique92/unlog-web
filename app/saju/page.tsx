@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import SajuDashboard from "../../components/saju/SajuDashboard";
-import type { UnlogUser } from "../../lib/user";
+import type { UnlogUser } from "../../lib/user/user";
 
 const dashboardPreviewUser: UnlogUser = {
   name: "나",
@@ -32,7 +32,7 @@ export default function SajuPage() {
   return (
     <SajuDashboard
       user={savedUser}
-      bannerImage="/image/saju/saju-story-banner-v9.png"
+      bannerImage="/image/saju/saju-story-banner-v9.webp"
     />
   );
 }

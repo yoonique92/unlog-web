@@ -14,6 +14,8 @@ vi.mock("next/image", () => ({
     return <img {...props} alt={props.alt ?? ""} />;
   },
 }));
+import { getHomeFortuneHeadline } from "../../lib/today/homeFortuneHeadline";
+import { GUEST_TODAY_HEADLINE } from "../../lib/today/todayFortuneForUser";
 import HomeFortuneDraw from "./HomeFortuneDraw";
 
 describe("outdoor home interactions", () => {
@@ -50,14 +52,25 @@ describe("outdoor home interactions", () => {
     }));
     await act(async () => { render(<HomeFortuneDraw />); });
     expect(screen.getByRole("img", { name: "갑자일주 캐릭터" }).getAttribute("src"))
-      .toBe("/image/home/gapja-idle.png");
+      .toBe("/image/home/gapja-idle.webp");
     expect(mocks.getSaju).toHaveBeenCalled();
+  });
+
+  it("matches the character table when the calculator returns hanja", async () => {
+    mocks.getSaju.mockReturnValue({ dayStem: "乙", dayBranch: "亥" });
+    localStorage.setItem("unlog-user", JSON.stringify({
+      birthDate: "1990-05-10", birthHour: 12, birthMinute: 0,
+      calendarType: "solar", gender: "female",
+    }));
+    await act(async () => { render(<HomeFortuneDraw />); });
+    expect(screen.getByRole("img", { name: "을해일주 캐릭터" }).getAttribute("src"))
+      .toBe("/image/home/eulhae-idle.webp");
   });
 
   it("shows the supplied Sinmi artwork as the unconfigured home default", async () => {
     await act(async () => { render(<HomeFortuneDraw />); });
     expect(screen.getByRole("img", { name: "신미일주 캐릭터" }).getAttribute("src"))
-      .toBe("/image/home/shinmi-outdoor.png");
+      .toBe("/image/home/shinmi-outdoor.webp");
   });
 
   it("draws once from the crystal ball and opens the existing today route", async () => {
@@ -73,7 +86,7 @@ describe("outdoor home interactions", () => {
     act(() => vi.advanceTimersByTime(1));
     expect(screen.getByRole("dialog", { name: "오늘의 운세" }).textContent).toContain("오늘의 운세");
     expect(screen.getByRole("img", { name: "신미일주 캐릭터" }).getAttribute("src"))
-      .toBe("/image/home/shinmi-outdoor.png");
+      .toBe("/image/home/shinmi-outdoor.webp");
     fireEvent.click(screen.getByRole("button", { name: "자세히 보기" }));
     expect(mocks.push).toHaveBeenCalledExactlyOnceWith("/today");
   });
@@ -90,7 +103,7 @@ describe("outdoor home interactions", () => {
       expect(screen.getByText("로그하우스").parentElement?.getAttribute("aria-hidden")).toBe("true");
       expect(screen.getByText("오늘의 운세", { selector: "span" }).parentElement?.getAttribute("aria-hidden"))
         .toBe("true");
-      expect(dialog.textContent).toContain("내가 아는 것을 정리하고 설명할수록이해가 깊어져요.");
+      expect(dialog.textContent).toContain(getHomeFortuneHeadline(GUEST_TODAY_HEADLINE));
       expect(dialog.getAttribute("aria-describedby")).toBeTruthy();
       if (escape) fireEvent(dialog, new Event("cancel", { cancelable: true }));
       else fireEvent.click(screen.getByRole("button", { name: "운세 결과 닫기" }));

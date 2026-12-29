@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-import type { UnlogUser } from "../../lib/user";
+import type { UnlogUser } from "../../lib/user/user";
 
 export default function MyProfileBirthDate() {
   const [savedProfile, setSavedProfile] = useState<string | null>(null);
@@ -36,10 +36,12 @@ export default function MyProfileBirthDate() {
     }
   }, [savedProfile]);
 
-  const profileLabel = birthDate ?? "로그인 후\n내 정보 불러오기";
+  const profileLabel = birthDate ?? (process.env.NEXT_PUBLIC_UNLOG_TEST_TOOLS === "true"
+    ? "테스트 정보를\n골라주세요"
+    : "로그인 후\n내 정보 불러오기");
 
   return (
-    <span className={`absolute left-1/2 top-[134px] -translate-x-1/2 whitespace-pre text-center font-medium leading-[1.45] tracking-[-0.03em] text-[#A6A3AC] sm:top-[126px] ${birthDate ? "text-[10px]" : "text-[11px] sm:text-[10px]"}`}>
+    <span className={`mt-[26px] block whitespace-pre text-center font-medium leading-[1.45] tracking-[-0.03em] text-[#A6A3AC] ${birthDate ? "text-[10px]" : "text-[11px] sm:text-[10px]"}`}>
       {profileLabel}
     </span>
   );

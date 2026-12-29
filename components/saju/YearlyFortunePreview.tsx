@@ -1,19 +1,19 @@
 "use client";
 
 import YearlyFortuneUnlock from "./YearlyFortuneUnlock";
-import type { Preview } from "../../lib/yearlyReading";
+import type { Preview } from "../../lib/yearly/yearlyReading";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import type { UnlogUser } from "../../lib/user";
+import type { UnlogUser } from "../../lib/user/user";
 import type {
   CareerSituationKey,
   LoveSituationKey,
-} from "../../lib/yearlyReadingContext";
+} from "../../lib/yearly/yearlyReadingContext";
 import {
   CAREER_SITUATIONS,
   LOVE_SITUATIONS,
-} from "../../lib/yearlyReadingContext";
+} from "../../lib/yearly/yearlyReadingContext";
 import SajuManse from "./SajuManse";
 
 type PreviewResponse =

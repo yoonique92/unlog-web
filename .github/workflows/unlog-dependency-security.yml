@@ -95,7 +95,7 @@ jobs:
           grep -qF 'margin-top:16px' out/saju/index.html
           test -s out/image/home/home-outdoor.webp
           test -s out/image/home/loghouse-interior.webp
-          test -s out/image/friends/friends_bgr_garden_v2.webp
+          test -s out/image/friends/logfriends-sunlight.jpeg
           while IFS= read -r -d '' file; do
             cmp "$file" "out/${file#public/}"
           done < <(find public/image public/font -type f -print0)
@@ -177,7 +177,7 @@ jobs:
             ['diary','house/',async p=>{await p.getByRole('button',{name:'오늘의 기록',exact:true}).click();await p.getByRole('dialog').waitFor();}],
             ['diary-history','house/',async p=>{await p.getByRole('button',{name:'오늘의 기록',exact:true}).click();await p.getByRole('tab',{name:'지난 기록'}).click();}],
             ['friends','friends/',null],
-            ['friend-list','friends/',async p=>{await p.getByRole('heading',{name:'친구 목록'}).scrollIntoViewIfNeeded();}],
+            ['friend-list','friends/',async p=>{await p.getByRole('heading',{name:'친구 목록'}).or(p.getByRole('region',{name:'친구 목록'})).scrollIntoViewIfNeeded();}],
             ['friend-popup','friends/',async p=>{await p.locator('img[alt="푸름"][src*="preview-v2/"]').first().click();await p.getByRole('button',{name:'오늘의 궁합 확인하기'}).waitFor();}],
             ['saju','saju/',null],
             ['compatibility','compatibility/',null],

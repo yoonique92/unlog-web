@@ -1,4 +1,4 @@
-import { getTenGodForStem } from "../tenGodUtils";
+import { getTenGodForStem } from "../saju/tenGodUtils";
 import type { NormalizedSaju } from "../saju/types";
 import { GEUKGUK_RULES, isJianLuMonth, TEN_GOD_TO_GEUKGUK } from "./geukgukRules";
 import type { Evidence, GeukgukAnalysis, GeukgukCandidate, MonthCommandAnalysis, StrengthAnalysis } from "./types";

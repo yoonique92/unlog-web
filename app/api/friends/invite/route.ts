@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { promises as fs } from "fs";
 import path from "path";
-import { randomBytes } from "crypto";
-import { getSessionUser } from "../../../../lib/auth/session";
-import { getProductionDataSource } from "../../../../lib/dataSource/config";
-import { getOrCreateInviteFromPostgres } from "../../../../lib/dataSource/postgresFriendService";
+import { getSessionUser } from "../../../../lib/server/auth/session";
+import { getProductionDataSource } from "../../../../lib/server/dataSource/config";
+import { createInviteCode } from "../../../../lib/friends/inviteCode";
+import { getOrCreateInviteFromPostgres } from "../../../../lib/server/dataSource/postgresFriendService";
 
 type InviteRecord = {
   code: string;
@@ -139,10 +139,6 @@ export async function POST() {
       );
 
     if (existingInvite) {
-      console.log(
-        "✅ 기존 고정 초대 코드 반환:",
-        existingInvite
-      );
 
       return NextResponse.json({
         success: true,
@@ -164,9 +160,7 @@ export async function POST() {
     */
 
     do {
-      code =
-        randomBytes(4)
-          .toString("hex");
+      code = createInviteCode();
     } while (
       invites.some(
         (invite) =>
@@ -192,10 +186,6 @@ export async function POST() {
       invites
     );
 
-    console.log(
-      "✅ 새 고정 초대 코드 생성:",
-      newInvite
-    );
 
     return NextResponse.json({
       success: true,

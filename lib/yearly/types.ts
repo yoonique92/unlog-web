@@ -1,4 +1,4 @@
-import type { SajuProfileRecord } from "../db/repositories/userRepository";
+import type { SajuProfileRecord } from "../server/db/repositories/userRepository";
 import type { getSaju } from "../saju";
 import type {
   CanonicalRelationSal,
@@ -13,7 +13,7 @@ import type { CanonicalRelationName } from "../saju/canonicalRelationEvaluator";
 import type {
   CareerSituationKey,
   LoveSituationKey,
-} from "../yearlyReadingContext";
+} from "./yearlyReadingContext";
 
 export type YearlyCalculationProfile = Pick<
   SajuProfileRecord,

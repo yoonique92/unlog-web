@@ -1,10 +1,11 @@
 import { promises as fs } from "fs";
 import path from "path";
 import { NextResponse } from "next/server";
-import { createSession, getSessionUser } from "../../../../lib/auth/session";
-import { getProductionDataSource } from "../../../../lib/dataSource/config";
-import { saveUserSajuProfileToPostgres } from "../../../../lib/dataSource/postgresUserService";
-import { isNicknameWithinLimit } from "../../../../lib/nickname";
+import { isValidDate } from "../../../../lib/saju/birthDate";
+import { createSession, getSessionUser } from "../../../../lib/server/auth/session";
+import { getProductionDataSource } from "../../../../lib/server/dataSource/config";
+import { saveUserSajuProfileToPostgres } from "../../../../lib/server/dataSource/postgresUserService";
+import { isNicknameWithinLimit } from "../../../../lib/user/nickname";
 
 type SajuProfile = {
   name: string;
@@ -23,22 +24,6 @@ type StoredUser = {
 };
 
 const usersPath = path.join(process.cwd(), "data", "users.json");
-
-function isValidDate(value: string) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match) return false;
-
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const date = new Date(Date.UTC(year, month - 1, day));
-
-  return (
-    date.getUTCFullYear() === year &&
-    date.getUTCMonth() === month - 1 &&
-    date.getUTCDate() === day
-  );
-}
 
 export async function POST(request: Request) {
   const sessionUser = await getSessionUser();

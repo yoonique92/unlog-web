@@ -6,7 +6,7 @@ export type CharacterEye = {
 };
 
 export const characterEyes: Record<string, readonly CharacterEye[]> = {
-  "/image/home/gapja-idle.png": [
+  "/image/home/gapja-idle.webp": [
     {
       "x": 73.285,
       "y": 38.596,
@@ -24,7 +24,7 @@ export const characterEyes: Record<string, readonly CharacterEye[]> = {
       "bottom": "#faf6fa"
     }
   ],
-  "/image/home/gapo-idle.png": [
+  "/image/home/gapo-idle.webp": [
     {
       "x": 73.684,
       "y": 36.842,
@@ -42,7 +42,7 @@ export const characterEyes: Record<string, readonly CharacterEye[]> = {
       "bottom": "#edf5fc"
     }
   ],
-  "/image/home/gapjin-idle-v2.png": [
+  "/image/home/gapjin-idle-v2.webp": [
     {
       "x": 74.482,
       "y": 40.829,
@@ -60,7 +60,7 @@ export const characterEyes: Record<string, readonly CharacterEye[]> = {
       "bottom": "#e5f4fd"
     }
   ],
-  "/image/home/gapsul-idle.png": [
+  "/image/home/gapsul-idle.webp": [
     {
       "x": 71.292,
       "y": 29.745,
@@ -78,7 +78,7 @@ export const characterEyes: Record<string, readonly CharacterEye[]> = {
       "bottom": "#fbf3ed"
     }
   ],
-  "/image/home/gyeongja-idle.png": [
+  "/image/home/gyeongja-idle.webp": [
     {
       "x": 73.285,
       "y": 38.596,
@@ -96,7 +96,7 @@ export const characterEyes: Record<string, readonly CharacterEye[]> = {
       "bottom": "#fdf7f8"
     }
   ],
-  "/image/home/gyeongo-idle-v2.png": [
+  "/image/home/gyeongo-idle-v2.webp": [
     {
       "x": 73.764,
       "y": 36.842,
@@ -114,7 +114,7 @@ export const characterEyes: Record<string, readonly CharacterEye[]> = {
       "bottom": "#faf9fa"
     }
   ],
-  "/image/home/gyeongsin-idle-v3.png": [
+  "/image/home/gyeongsin-idle-v3.webp": [
     {
       "x": 70.016,
       "y": 34.37,
@@ -132,7 +132,7 @@ export const characterEyes: Record<string, readonly CharacterEye[]> = {
       "bottom": "#fdf6f3"
     }
   ],
-  "/image/home/gyeongsul-idle.png": [
+  "/image/home/gyeongsul-idle.webp": [
     {
       "x": 71.292,
       "y": 29.745,
@@ -150,7 +150,7 @@ export const characterEyes: Record<string, readonly CharacterEye[]> = {
       "bottom": "#fcf3ee"
     }
   ],
-  "/image/home/gyeongjin-idle-v2.png": [
+  "/image/home/gyeongjin-idle-v2.webp": [
     {
       "x": 74.482,
       "y": 40.909,
@@ -168,7 +168,7 @@ export const characterEyes: Record<string, readonly CharacterEye[]> = {
       "bottom": "#f9f7f3"
     }
   ],
-  "/image/home/gyeongin-idle.png": [
+  "/image/home/gyeongin-idle.webp": [
     {
       "x": 70.734,
       "y": 29.585,
@@ -186,7 +186,7 @@ export const characterEyes: Record<string, readonly CharacterEye[]> = {
       "bottom": "#faf5eb"
     }
   ],
-  "/image/home/eulmi-idle.png": [
+  "/image/home/eulmi-idle.webp": [
     {
       "x": 72.089,
       "y": 34.051,
@@ -204,7 +204,7 @@ export const characterEyes: Record<string, readonly CharacterEye[]> = {
       "bottom": "#fcf1ef"
     }
   ],
-  "/image/home/eulyu-idle.png": [
+  "/image/home/eulyu-idle.webp": [
     {
       "x": 72.01,
       "y": 37.879,
@@ -222,7 +222,7 @@ export const characterEyes: Record<string, readonly CharacterEye[]> = {
       "bottom": "#f3f3fa"
     }
   ],
-  "/image/home/eulchuk-idle.png": [
+  "/image/home/eulchuk-idle.webp": [
     {
       "x": 73.046,
       "y": 32.536,
@@ -240,7 +240,7 @@ export const characterEyes: Record<string, readonly CharacterEye[]> = {
       "bottom": "#f6f6fc"
     }
   ],
-  "/image/home/eulhae-idle.png": [
+  "/image/home/eulhae-idle.webp": [
     {
       "x": 76.874,
       "y": 32.137,
@@ -258,7 +258,7 @@ export const characterEyes: Record<string, readonly CharacterEye[]> = {
       "bottom": "#faf8fa"
     }
   ],
-  "/image/home/shinmi-outdoor.png": [
+  "/image/home/shinmi-outdoor.webp": [
     {
       "x": 34.37,
       "y": 35.805,
@@ -276,7 +276,7 @@ export const characterEyes: Record<string, readonly CharacterEye[]> = {
       "bottom": "#fbeee6"
     }
   ],
-  "/image/home/sinmyo-idle.png": [
+  "/image/home/sinmyo-idle.webp": [
     {
       "x": 70.654,
       "y": 45.455,
@@ -294,7 +294,7 @@ export const characterEyes: Record<string, readonly CharacterEye[]> = {
       "bottom": "#fbfbfa"
     }
   ],
-  "/image/home/shinyu-idle.png": [
+  "/image/home/shinyu-idle.webp": [
     {
       "x": 72.01,
       "y": 37.879,
@@ -312,7 +312,7 @@ export const characterEyes: Record<string, readonly CharacterEye[]> = {
       "bottom": "#f9f1f0"
     }
   ],
-  "/image/home/sinchuk-idle.png": [
+  "/image/home/sinchuk-idle.webp": [
     {
       "x": 72.967,
       "y": 32.616,
@@ -330,7 +330,7 @@ export const characterEyes: Record<string, readonly CharacterEye[]> = {
       "bottom": "#fbf1f1"
     }
   ],
-  "/image/home/sinhae-idle.png": [
+  "/image/home/sinhae-idle.webp": [
     {
       "x": 73.923,
       "y": 31.419,
@@ -348,7 +348,7 @@ export const characterEyes: Record<string, readonly CharacterEye[]> = {
       "bottom": "#fbf5f3"
     }
   ],
-  "/image/home/sinsa-idle.png": [
+  "/image/home/sinsa-idle.webp": [
     {
       "x": 72.089,
       "y": 19.378,

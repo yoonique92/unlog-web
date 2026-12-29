@@ -2,9 +2,9 @@ import { randomUUID } from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
 import { NextRequest, NextResponse } from "next/server";
-import { createSession } from "../../../../../lib/auth/session";
-import { getProductionDataSource } from "../../../../../lib/dataSource/config";
-import { findOrCreateOAuthUserForSession } from "../../../../../lib/dataSource/postgresUserService";
+import { createSession } from "../../../../../lib/server/auth/session";
+import { getProductionDataSource } from "../../../../../lib/server/dataSource/config";
+import { findOrCreateOAuthUserForSession } from "../../../../../lib/server/dataSource/postgresUserService";
 
 export const runtime = "nodejs";
 

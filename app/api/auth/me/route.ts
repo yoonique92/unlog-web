@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { promises as fs } from "fs";
 import path from "path";
-import { getSessionUser } from "../../../../lib/auth/session";
-import { getProductionDataSource } from "../../../../lib/dataSource/config";
-import { getAuthMeUserFromPostgres } from "../../../../lib/dataSource/postgresUserService";
+import { getSessionUser } from "../../../../lib/server/auth/session";
+import { getProductionDataSource } from "../../../../lib/server/dataSource/config";
+import { getAuthMeUserFromPostgres } from "../../../../lib/server/dataSource/postgresUserService";
 
 export async function GET() {
   const user = await getSessionUser();

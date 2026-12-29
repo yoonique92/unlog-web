@@ -1,15 +1,15 @@
 import { NextResponse } from "next/server";
 import { promises as fs } from "fs";
 import path from "path";
-import { getSessionUser } from "../../../lib/auth/session";
+import { getSessionUser } from "../../../lib/server/auth/session";
 import { getSaju } from "../../../lib/saju";
-import { getDayPillarCharacterName } from "../../../lib/dayPillarCharacter";
-import type { FourPillars } from "../../../lib/friendRelationship";
-import { getProductionDataSource } from "../../../lib/dataSource/config";
+import { getDayPillarCharacterName } from "../../../lib/saju/dayPillarCharacter";
+import type { FourPillars } from "../../../lib/friends/friendRelationship";
+import { getProductionDataSource } from "../../../lib/server/dataSource/config";
 import {
   deleteFriendFromPostgres,
   getFriendsFromPostgres,
-} from "../../../lib/dataSource/postgresFriendService";
+} from "../../../lib/server/dataSource/postgresFriendService";
 
 /* ========================================
    타입

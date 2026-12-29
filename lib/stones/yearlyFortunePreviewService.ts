@@ -1,10 +1,10 @@
 import "server-only";
 import { yearlyReader } from "./yearlyReadingAI";
-import type { Situation, Preview } from "../yearlyReading";
+import type { Situation, Preview } from "../yearly/yearlyReading";
 
-import { findSajuProfileByUserId } from "../db/repositories/userRepository";
+import { findSajuProfileByUserId } from "../server/db/repositories/userRepository";
 import { getSaju } from "../saju";
-import { getYearlyInterpretation } from "../yearlyInterpretation";
+import { getYearlyInterpretation } from "../yearly/yearlyInterpretation";
 
 export type YearlyFortunePreviewResult =
   | { profileReady: false }

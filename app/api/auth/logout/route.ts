@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { deleteSession } from "../../../../lib/auth/session";
+import { deleteSession } from "../../../../lib/server/auth/session";
 
 export async function POST() {
   await deleteSession();

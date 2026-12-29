@@ -1,4 +1,4 @@
-import type { CareerSituationKey } from "../../yearlyReadingContext";
+import type { CareerSituationKey } from "../yearlyReadingContext";
 import type {
   YearlyActivityPhase,
   YearlyInterpretationSignal,

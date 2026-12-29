@@ -2,9 +2,10 @@ import { NextResponse } from "next/server";
 import { promises as fs } from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
-import { isNicknameWithinLimit } from "../../../../../lib/nickname";
-import { getProductionDataSource } from "../../../../../lib/dataSource/config";
-import { registerFriendFromPostgres } from "../../../../../lib/dataSource/postgresFriendService";
+import { parseFriendSnapshot, parseInviteCode } from "../../../../../lib/friends/registerInput";
+import { isNicknameWithinLimit } from "../../../../../lib/user/nickname";
+import { getProductionDataSource } from "../../../../../lib/server/dataSource/config";
+import { registerFriendFromPostgres } from "../../../../../lib/server/dataSource/postgresFriendService";
 import { acquireFriendConnectionMutationLock } from "../../../../../lib/friends/connectionMutationLock";
 import {
   FRIEND_LIMIT_REACHED_CODE,
@@ -233,51 +234,24 @@ export async function POST(
     const body =
       await request.json();
 
-    const {
-      code,
-      friend,
-    }: {
-      code: string;
-      friend: FriendData;
-    } = body;
+    const code = parseInviteCode(body?.code);
+    const friend = parseFriendSnapshot(body?.friend);
 
-    /* ========================================
-       필수값 확인
-    ======================================== */
-
-    if (
-      !code ||
-      !friend
-    ) {
+    if (!code) {
       return NextResponse.json(
         {
           success: false,
-          error:
-            "필수 정보가 없습니다.",
+          error: "유효하지 않은 초대입니다.",
+          code: "INVALID_INVITE",
         },
-        {
-          status: 400,
-        }
+        { status: 404 }
       );
     }
 
-    if (
-      !friend.name ||
-      !friend.birthDate ||
-      !friend.gender ||
-      !friend.dayPillar ||
-      !friend.characterName ||
-      !friend.image
-    ) {
+    if (!friend) {
       return NextResponse.json(
-        {
-          success: false,
-          error:
-            "친구 정보가 올바르지 않습니다.",
-        },
-        {
-          status: 400,
-        }
+        { success: false, error: "친구 정보가 올바르지 않습니다." },
+        { status: 400 }
       );
     }
 
@@ -470,10 +444,6 @@ export async function POST(
       connections
     );
 
-    console.log(
-      "✅ 로그 프렌즈 관계 등록:",
-      newConnection
-    );
 
     /* ========================================
        결과 반환

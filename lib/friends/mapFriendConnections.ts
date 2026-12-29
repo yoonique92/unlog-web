@@ -1,4 +1,4 @@
-import type { FourPillars } from "../friendRelationship";
+import type { FourPillars } from "./friendRelationship";
 
 export type FriendProfileSource = {
   name: string;

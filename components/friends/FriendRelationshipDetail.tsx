@@ -6,77 +6,22 @@ import {
   useRouter,
   useSearchParams,
 } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "../common/icons";
 
-import type { UnlogUser } from "../../lib/user";
-import type { FriendRelationshipResult } from "../../lib/friendRelationship";
-import type { FourPillars } from "../../lib/friendRelationship";
+import type { UnlogUser } from "../../lib/user/user";
+import type { FriendRelationshipResult } from "../../lib/friends/friendRelationship";
+import type { FourPillars } from "../../lib/friends/friendRelationship";
 
+import { getDayPillarCharacterName } from "../../lib/saju/dayPillarCharacter";
 import { getSaju } from "../../lib/saju";
-import { getTodaySaju } from "../../lib/today";
-import { getFriendRelationship } from "../../lib/friendRelationship";
+import { getTodaySaju } from "../../lib/today/today";
+import { getFriendRelationship } from "../../lib/friends/friendRelationship";
 
 type TodayChemistryCopy = {
   headline: string;
   body: string;
   advice: string;
 };
-
-function getDayPillarCharacterName(
-  dayPillar: string
-) {
-  const stem =
-    dayPillar.charAt(0);
-
-  const branch =
-    dayPillar.charAt(1);
-
-  const stemColor: Record<
-    string,
-    string
-  > = {
-    갑: "푸른",
-    을: "푸른",
-
-    병: "붉은",
-    정: "붉은",
-
-    무: "황금",
-    기: "황금",
-
-    경: "하얀",
-    신: "하얀",
-
-    임: "검은",
-    계: "검은",
-  };
-
-  const branchAnimal: Record<
-    string,
-    string
-  > = {
-    자: "쥐",
-    축: "소",
-    인: "호랑이",
-    묘: "토끼",
-    진: "용",
-    사: "뱀",
-    오: "말",
-    미: "양",
-    신: "원숭이",
-    유: "닭",
-    술: "개",
-    해: "돼지",
-  };
-
-  const color =
-    stemColor[stem] ?? "";
-
-  const animal =
-    branchAnimal[branch] ?? "";
-
-  return `${color} ${animal}`.trim();
-}
 
 export function getTodayChemistryCopy(
   score: number

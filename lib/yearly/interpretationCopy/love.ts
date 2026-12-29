@@ -1,4 +1,4 @@
-import type { LoveSituationKey } from "../../yearlyReadingContext";
+import type { LoveSituationKey } from "../yearlyReadingContext";
 import type {
   YearlyActivityPhase,
   YearlyInterpretationSignal,

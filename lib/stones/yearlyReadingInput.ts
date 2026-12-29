@@ -1,9 +1,9 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { getSaju } from "../saju";
-import type { findSajuProfileByUserId } from "../db/repositories/userRepository";
-import type { Situation } from "../yearlyReading";
-import { LOVE_SITUATIONS, CAREER_SITUATIONS } from "../yearlyReadingContext";
+import type { findSajuProfileByUserId } from "../server/db/repositories/userRepository";
+import type { Situation } from "../yearly/yearlyReading";
+import { LOVE_SITUATIONS, CAREER_SITUATIONS } from "../yearly/yearlyReadingContext";
 
 type Profile = NonNullable<Awaited<ReturnType<typeof findSajuProfileByUserId>>>;
 export function readingSource(profile: Profile, year: number, situation: Situation) {

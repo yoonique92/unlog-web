@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 
-import { getSessionUser } from "../../../lib/auth/session";
-import { findSajuProfileByUserId } from "../../../lib/db/repositories/userRepository";
+import { getSessionUser } from "../../../lib/server/auth/session";
+import { findSajuProfileByUserId } from "../../../lib/server/db/repositories/userRepository";
 import type { YearlyCareerCopy, YearlyConditionCopy, YearlyLoveCopy, YearlyMoneyCopy, YearlyOverallCopy } from "../../../lib/yearly/types";
-import { CAREER_SITUATIONS, LOVE_SITUATIONS, isCareerSituationKey, isLoveSituationKey } from "../../../lib/yearlyReadingContext";
+import { CAREER_SITUATIONS, LOVE_SITUATIONS, isCareerSituationKey, isLoveSituationKey } from "../../../lib/yearly/yearlyReadingContext";
 import { MonthlyFortuneAccordion } from "./MonthlyFortuneAccordion";
 import { buildYearlyReadingDevPreview } from "./preview";
 

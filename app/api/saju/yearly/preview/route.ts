@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 
-import { getSessionUser } from "../../../../../lib/auth/session";
+import { getSessionUser } from "../../../../../lib/server/auth/session";
 import { getYearlyFortunePreviewForUser } from "../../../../../lib/stones/yearlyFortunePreviewService";
-import { parseYearlyReadingContext } from "../../../../../lib/yearlyReadingContext";
+import { parseYearlyReadingContext } from "../../../../../lib/yearly/yearlyReadingContext";
 
 function errorResponse(status: number, error: string, code?: string) {
   return NextResponse.json(

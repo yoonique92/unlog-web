@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
-import { getSessionUser } from "../../../../lib/auth/session";
-import { findFriendConnectionWithProfileById } from "../../../../lib/db/repositories/friendRepository";
+import { getSessionUser } from "../../../../lib/server/auth/session";
+import { findFriendConnectionWithProfileById } from "../../../../lib/server/db/repositories/friendRepository";
 import {
   StoneServiceError,
   type StoneUnlockContent,

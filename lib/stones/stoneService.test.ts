@@ -4,7 +4,7 @@ const mocks = vi.hoisted(() => ({
   unlockContentWithStones: vi.fn(),
 }));
 
-vi.mock("../db/repositories/stoneWriteRepository", async (importOriginal) => ({
+vi.mock("../server/db/repositories/stoneWriteRepository", async (importOriginal) => ({
   ...(await importOriginal()),
   unlockContentWithStones: mocks.unlockContentWithStones,
 }));
@@ -12,7 +12,7 @@ vi.mock("../db/repositories/stoneWriteRepository", async (importOriginal) => ({
 import {
   StoneWriteRepositoryError,
   type UnlockContentWithStonesInput,
-} from "../db/repositories/stoneWriteRepository";
+} from "../server/db/repositories/stoneWriteRepository";
 import {
   StoneServiceError,
   type UnlockStoneContentInput,
