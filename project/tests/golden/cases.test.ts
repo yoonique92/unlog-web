@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runGoldenCaseValidation } from "../../../lib/myeongri/validation";
+import { runGoldenCaseValidation } from "../../../src/lib/myeongri/validation";
 import { GOLDEN_CASES } from "./cases";
 
 describe("myeongri golden cases", () => {

@@ -8,7 +8,7 @@ import type {
   FriendConnectionSource,
   FriendProfileSource,
   FriendUserSource,
-} from "../../../lib/friends/mapFriendConnections";
+} from "../../../src/lib/friends/mapFriendConnections";
 
 type AuthProvider = "kakao" | "naver" | "google";
 type CalendarType = "solar" | "lunar";
@@ -187,23 +187,23 @@ async function main() {
   loadEnvConfig(process.cwd(), false);
 
   const postgresModule = await import(
-    new URL("../../../lib/server/db/postgres.ts", import.meta.url).href
+    new URL("../../../src/lib/server/db/postgres.ts", import.meta.url).href
   );
   const userRepository = await import(
-    new URL("../../../lib/server/db/repositories/userRepository.ts", import.meta.url).href
+    new URL("../../../src/lib/server/db/repositories/userRepository.ts", import.meta.url).href
   );
   const friendRepository = await import(
-    new URL("../../../lib/server/db/repositories/friendRepository.ts", import.meta.url).href
+    new URL("../../../src/lib/server/db/repositories/friendRepository.ts", import.meta.url).href
   );
   const friendMapper = await import(
-    new URL("../../../lib/friends/mapFriendConnections.ts", import.meta.url).href
+    new URL("../../../src/lib/friends/mapFriendConnections.ts", import.meta.url).href
   );
   const friendLimit = await import(
-    new URL("../../../lib/friends/limit.ts", import.meta.url).href
+    new URL("../../../src/lib/friends/limit.ts", import.meta.url).href
   );
-  const sajuModule = await import(new URL("../../../lib/saju/index.ts", import.meta.url).href);
+  const sajuModule = await import(new URL("../../../src/lib/saju/index.ts", import.meta.url).href);
   const characterModule = await import(
-    new URL("../../../lib/saju/dayPillarCharacter.ts", import.meta.url).href
+    new URL("../../../src/lib/saju/dayPillarCharacter.ts", import.meta.url).href
   );
 
   const differences: Difference[] = [];

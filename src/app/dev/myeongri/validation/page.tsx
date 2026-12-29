@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { GOLDEN_CASES } from "../../../../project/tests/golden/cases";
+import { GOLDEN_CASES } from "../../../../../project/tests/golden/cases";
 import { formatGoldenValidationReport, runGoldenValidation } from "../../../../lib/myeongri/validation";
 import { serializeValidationSnapshot } from "../../../../lib/myeongri/validationSnapshot";
 

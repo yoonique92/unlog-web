@@ -1,4 +1,4 @@
-import type { FiveElement, NormalizedSaju, Pillar, PillarPosition } from "../../../lib/saju/types";
+import type { FiveElement, NormalizedSaju, Pillar, PillarPosition } from "../../../src/lib/saju/types";
 
 // 실제 인물의 명리 판정을 주장하지 않고 규칙 방향의 회귀만 검사하는 합성 fixture다.
 export function createSyntheticSaju(

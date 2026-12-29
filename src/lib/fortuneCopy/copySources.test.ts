@@ -37,8 +37,7 @@ function koreanCopy(file: string) {
 
 it("코드에 적힌 모든 안내·풀이 문장이 어색한 표현 검사를 통과한다", () => {
   const root = process.cwd();
-  const problems = ["app", "components", "lib"]
-    .flatMap((directory) => sourceFiles(path.join(root, directory)))
+  const problems = sourceFiles(path.join(root, "src"))
     .flatMap((file) => koreanCopy(file).flatMap(({ text, line }) =>
       reviewReading([{ label: "문구", text, contentKind: "today_fortune" }])
         .map(({ code, excerpt }) => `${path.relative(root, file)}:${line} ${code} ${excerpt ?? ""} | ${text}`)));

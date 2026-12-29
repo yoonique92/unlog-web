@@ -1,6 +1,6 @@
-import type { GoldenCase } from "../../../lib/myeongri/goldenTypes";
+import type { GoldenCase } from "../../../src/lib/myeongri/goldenTypes";
 
-export type { GoldenCase, GoldenSource } from "../../../lib/myeongri/goldenTypes";
+export type { GoldenCase, GoldenSource } from "../../../src/lib/myeongri/goldenTypes";
 
 export const GOLDEN_CASES: GoldenCase[] = [
   {

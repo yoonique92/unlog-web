@@ -1,4 +1,4 @@
-import type { StrengthLevel } from "../../../lib/myeongri/types";
+import type { StrengthLevel } from "../../../src/lib/myeongri/types";
 
 export type ValidationMatchStatus = "exact_match" | "near_miss" | "miss";
 export type StrengthBandDirection = "within" | "weaker" | "stronger";

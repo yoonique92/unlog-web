@@ -9,12 +9,12 @@ const mocks = vi.hoisted(() => ({
   writeFile: vi.fn(),
 }));
 
-vi.mock("../../lib/server/auth/session", () => ({
+vi.mock("../../src/lib/server/auth/session", () => ({
   createSession: mocks.createSession,
   getSessionUser: mocks.getSessionUser,
 }));
 
-vi.mock("../../lib/server/dataSource/postgresUserService", () => ({
+vi.mock("../../src/lib/server/dataSource/postgresUserService", () => ({
   getAuthMeUserFromPostgres: mocks.getAuthMeUserFromPostgres,
   saveUserSajuProfileToPostgres: mocks.saveUserSajuProfileToPostgres,
 }));
@@ -29,8 +29,8 @@ vi.mock("fs", async (importOriginal) => {
   return { ...actual, default: { ...actual, promises }, promises };
 });
 
-import { GET as getAuthMe } from "../../app/api/auth/me/route";
-import { POST as saveSaju } from "../../app/api/users/saju/route";
+import { GET as getAuthMe } from "../../src/app/api/auth/me/route";
+import { POST as saveSaju } from "../../src/app/api/users/saju/route";
 
 const sessionUser = {
   id: "00000000-0000-4000-8000-000000000001",

@@ -65,13 +65,13 @@ loadEnvConfig(process.cwd(), false);
 
 async function main() {
   const postgresModule = await import(
-    new URL("../../../lib/server/db/postgres.ts", import.meta.url).href
+    new URL("../../../src/lib/server/db/postgres.ts", import.meta.url).href
   );
   const userRepository = await import(
-    new URL("../../../lib/server/db/repositories/userRepository.ts", import.meta.url).href
+    new URL("../../../src/lib/server/db/repositories/userRepository.ts", import.meta.url).href
   );
   const friendRepository = await import(
-    new URL("../../../lib/server/db/repositories/friendRepository.ts", import.meta.url).href
+    new URL("../../../src/lib/server/db/repositories/friendRepository.ts", import.meta.url).href
   );
 
   const sql = postgresModule.getPostgresClient();

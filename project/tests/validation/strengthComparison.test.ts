@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   compareStrengthAAndD,
   STRENGTH_FORMULA_A_VERSION,
-} from "../../../lib/myeongri/strengthComparison";
-import { FROZEN_CANDIDATE_D_VERSION } from "../../../lib/myeongri/strengthCandidateD";
-import type { StrengthLevel } from "../../../lib/myeongri/types";
-import { calculateSajuWithBoundaryPolicies } from "../../../lib/saju/policyAdapter";
+} from "../../../src/lib/myeongri/strengthComparison";
+import { FROZEN_CANDIDATE_D_VERSION } from "../../../src/lib/myeongri/strengthCandidateD";
+import type { StrengthLevel } from "../../../src/lib/myeongri/types";
+import { calculateSajuWithBoundaryPolicies } from "../../../src/lib/saju/policyAdapter";
 import { STRENGTH_VALIDATION_CASES } from "./strengthValidationCases";
 
 const strengthLevelOrder: readonly StrengthLevel[] = [

@@ -37,11 +37,11 @@ const mocks = vi.hoisted(() => ({
   writeFile: vi.fn(),
 }));
 
-vi.mock("../../lib/server/auth/session", () => ({
+vi.mock("../../src/lib/server/auth/session", () => ({
   getSessionUser: mocks.getSessionUser,
 }));
 
-vi.mock("../../lib/server/dataSource/postgresFriendService", () => ({
+vi.mock("../../src/lib/server/dataSource/postgresFriendService", () => ({
   getFriendsFromPostgres: mocks.getFriendsFromPostgres,
   deleteFriendFromPostgres: mocks.deleteFriendFromPostgres,
   getOrCreateInviteFromPostgres: mocks.getOrCreateInviteFromPostgres,
@@ -49,7 +49,7 @@ vi.mock("../../lib/server/dataSource/postgresFriendService", () => ({
   connectFriendUserFromPostgres: mocks.connectFriendUserFromPostgres,
 }));
 
-vi.mock("../../lib/friends/connectionMutationLock", () => ({
+vi.mock("../../src/lib/friends/connectionMutationLock", () => ({
   acquireFriendConnectionMutationLock: mocks.acquireFriendConnectionMutationLock,
 }));
 
@@ -65,10 +65,10 @@ vi.mock("fs", async (importOriginal) => {
   return { ...actual, default: { ...actual, promises }, promises };
 });
 
-import { GET as getFriends, DELETE as deleteFriend } from "../../app/api/friends/route";
-import { POST as getInvite } from "../../app/api/friends/invite/route";
-import { POST as registerFriend } from "../../app/api/friends/invite/register/route";
-import { POST as connectFriend } from "../../app/api/friends/connect-user/route";
+import { GET as getFriends, DELETE as deleteFriend } from "../../src/app/api/friends/route";
+import { POST as getInvite } from "../../src/app/api/friends/invite/route";
+import { POST as registerFriend } from "../../src/app/api/friends/invite/register/route";
+import { POST as connectFriend } from "../../src/app/api/friends/connect-user/route";
 
 function registerRequest() {
   return new Request("http://localhost/api/friends/invite/register", {
