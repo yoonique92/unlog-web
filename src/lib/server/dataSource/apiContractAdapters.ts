@@ -82,7 +82,7 @@ export function toSessionUserFromSocialUser(
 }
 
 export function toAuthMeSuccessResponse(
-  user: Pick<UserWithAuthAndSaju, "id" | "name" | "sajuProfile">,
+  user: Pick<UserWithAuthAndSaju, "id" | "name" | "sajuProfile" | "authIdentities">,
   provider: AuthProvider
 ) {
   return {
@@ -91,6 +91,7 @@ export function toAuthMeSuccessResponse(
       id: user.id,
       name: user.name,
       provider,
+      providers: user.authIdentities.map((identity) => identity.provider),
       sajuProfile: user.sajuProfile
         ? toApiSajuProfile(user.sajuProfile)
         : null,
@@ -102,11 +103,8 @@ export function toUserSajuSuccessContract(
   result: UpsertUserSajuProfileResult
 ) {
   return {
-    sessionName: result.displayName,
-    body: {
-      success: true as const,
-      sajuProfile: toApiSajuProfile(result.sajuProfile),
-    },
+    success: true as const,
+    sajuProfile: toApiSajuProfile(result.sajuProfile),
   };
 }
 

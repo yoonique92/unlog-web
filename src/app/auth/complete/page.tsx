@@ -3,62 +3,67 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
+type Notice = { message: string; label: string; href: string };
+
 export default function SocialLoginCompletePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [message, setMessage] = useState("로그인 중입니다. 잠시만 기다려주세요.");
+  const [notice, setNotice] = useState<Notice | null>(null);
 
   useEffect(() => {
     async function completeLogin() {
       try {
         const response = await fetch("/api/auth/me", { cache: "no-store" });
         const data = await response.json();
+        const user = data?.user;
 
-        if (!response.ok || !data?.user?.id) {
-          throw new Error(data?.error || "사용자 정보를 확인하지 못했습니다.");
+        if (!response.ok || !user?.id) throw new Error("login not confirmed");
+
+        // 같은 기기를 쓰던 다른 회원의 사주 정보가 이어지지 않게 지운다.
+        if (localStorage.getItem("unlog-user-id") !== user.id) {
+          localStorage.removeItem("unlog-user");
         }
-
-        localStorage.setItem("unlog-user-id", data.user.id);
+        localStorage.setItem("unlog-user-id", user.id);
         localStorage.setItem(
           "unlog-account",
-          JSON.stringify({
-            id: data.user.id,
-            name: data.user.name,
-            provider: data.user.provider,
-          })
+          JSON.stringify({ id: user.id, name: user.name, provider: user.provider })
         );
+        if (user.sajuProfile) {
+          localStorage.setItem(
+            "unlog-user",
+            JSON.stringify({ name: user.name, ...user.sajuProfile })
+          );
+        }
 
+        const nextPath = user.sajuProfile ? "/" : "/onboarding/saju";
         const connectionId = searchParams.get("connectionId");
         if (connectionId) {
-          const connectResponse = await fetch("/api/friends/connect-user", {
+          const connected = await fetch("/api/friends/connect-user", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ connectionId }),
-          });
+          })
+            .then((result) => result.ok)
+            .catch(() => false);
 
-          if (!connectResponse.ok) {
-            setMessage("로그인은 완료됐지만 친구 연결에 문제가 생겼어요.");
+          if (!connected) {
+            setNotice({
+              message: "로그인은 됐지만 친구와 연결하지 못했어요.",
+              label: "연결 없이 계속하기",
+              href: nextPath,
+            });
             return;
           }
         }
 
-        if (data.user.sajuProfile) {
-          localStorage.setItem(
-            "unlog-user",
-            JSON.stringify({
-              name: data.user.name,
-              ...data.user.sajuProfile,
-            })
-          );
-          router.replace("/");
-          return;
-        }
-
-        router.replace("/onboarding/saju");
+        router.replace(nextPath);
       } catch (error) {
-        setMessage(
-          error instanceof Error ? error.message : "로그인을 완료하지 못했습니다."
-        );
+        console.error("로그인 완료 처리 실패:", error);
+        setNotice({
+          message: "로그인을 마치지 못했어요.",
+          label: "다시 로그인하기",
+          href: "/login?error=failed",
+        });
       }
     }
 
@@ -68,7 +73,21 @@ export default function SocialLoginCompletePage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#F5F2FF] px-5">
       <div className="rounded-[24px] bg-white px-8 py-10 text-center shadow-[0_10px_30px_rgba(77,60,138,0.08)]">
-        <p className="text-[15px] font-bold text-[#6048C8]">{message}</p>
+        <p
+          role={notice ? "alert" : "status"}
+          className="break-keep text-[15px] font-bold text-[#6048C8]"
+        >
+          {notice?.message ?? "로그인 중입니다. 잠시만 기다려주세요."}
+        </p>
+        {notice && (
+          <button
+            type="button"
+            onClick={() => router.replace(notice.href)}
+            className="mt-5 w-full rounded-[15px] bg-[#654AE7] px-4 py-[14px] text-[15px] font-extrabold text-white transition active:scale-[0.98]"
+          >
+            {notice.label}
+          </button>
+        )}
       </div>
     </main>
   );

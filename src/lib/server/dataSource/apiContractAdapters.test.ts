@@ -43,6 +43,13 @@ describe("API contract adapters", () => {
             gender: "male",
             updatedAt: "2026-09-28T12:00:00.000Z",
           },
+          authIdentities: (["kakao", "naver"] as const).map((provider) => ({
+            id: `identity-${provider}`,
+            userId,
+            provider,
+            providerUserId: `${provider}-user`,
+            createdAt: "2026-09-28T12:00:00.000Z",
+          })),
         },
         "naver"
       )
@@ -52,6 +59,7 @@ describe("API contract adapters", () => {
         id: userId,
         name: "운로그",
         provider: "naver",
+        providers: ["kakao", "naver"],
         sajuProfile: {
           birthDate: "1994-03-15",
           birthHour: 14,
@@ -64,7 +72,7 @@ describe("API contract adapters", () => {
     });
   });
 
-  it("maps a saved profile to the existing response and session name", () => {
+  it("maps a saved profile to the existing response", () => {
     expect(
       toUserSajuSuccessContract({
         id: userId,
@@ -82,18 +90,15 @@ describe("API contract adapters", () => {
         },
       })
     ).toEqual({
-      sessionName: "새 이름",
-      body: {
-        success: true,
-        sajuProfile: {
-          name: "새 이름",
-          birthDate: "1994-03-15",
-          birthHour: 12,
-          birthMinute: 0,
-          birthTimeUnknown: true,
-          calendarType: "solar",
-          gender: "male",
-        },
+      success: true,
+      sajuProfile: {
+        name: "새 이름",
+        birthDate: "1994-03-15",
+        birthHour: 12,
+        birthMinute: 0,
+        birthTimeUnknown: true,
+        calendarType: "solar",
+        gender: "male",
       },
     });
   });

@@ -1,6 +1,10 @@
 import "server-only";
 
 import type { SessionUser } from "../auth/session";
+import {
+  linkAuthIdentity,
+  type LinkIdentityResult,
+} from "../db/repositories/authIdentityWriteRepository";
 import { findOrCreateSocialUser } from "../db/repositories/socialUserWriteRepository";
 import {
   UserWriteRepositoryError,
@@ -33,8 +37,7 @@ export type AuthMePostgresResult =
 export type SaveUserSajuPostgresResult =
   | {
       ok: true;
-      sessionName: string;
-      response: ReturnType<typeof toUserSajuSuccessContract>["body"];
+      response: ReturnType<typeof toUserSajuSuccessContract>;
     }
   | {
       ok: false;
@@ -50,6 +53,18 @@ export async function findOrCreateOAuthUserForSession(
     return toSessionUserFromSocialUser(user);
   } catch (error) {
     return throwPostgresServiceInternalError("oauth-user", error);
+  }
+}
+
+export async function linkOAuthIdentity(
+  userId: string,
+  provider: AuthProvider,
+  providerUserId: string
+): Promise<LinkIdentityResult> {
+  try {
+    return await linkAuthIdentity({ userId, provider, providerUserId });
+  } catch (error) {
+    return throwPostgresServiceInternalError("oauth-link", error);
   }
 }
 
@@ -89,11 +104,9 @@ export async function saveUserSajuProfileToPostgres(
 ): Promise<SaveUserSajuPostgresResult> {
   try {
     const saved = await upsertUserSajuProfile(input);
-    const contract = toUserSajuSuccessContract(saved);
     return {
       ok: true,
-      sessionName: contract.sessionName,
-      response: contract.body,
+      response: toUserSajuSuccessContract(saved),
     };
   } catch (error) {
     if (error instanceof UserWriteRepositoryError) {

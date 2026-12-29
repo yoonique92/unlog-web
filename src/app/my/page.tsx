@@ -5,6 +5,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, LogOut } from "../../components/common/icons";
+import {
+  AUTH_PROVIDERS,
+  PROVIDER_NAMES,
+  getLinkErrorMessage,
+  isLoginProvider,
+  type LoginProvider,
+} from "../../lib/auth/providers";
 import type { UnlogUser } from "../../lib/user/user";
 import { getSaju } from "../../lib/saju";
 import { getDayPillarCharacterName } from "../../lib/saju/dayPillarCharacter";
@@ -12,7 +19,8 @@ import { getDayPillarCharacterName } from "../../lib/saju/dayPillarCharacter";
 type MyUser = {
   id: string;
   name: string;
-  provider: "kakao" | "naver" | "google";
+  provider: LoginProvider;
+  providers: LoginProvider[];
 };
 
 type SajuSummary = {
@@ -21,17 +29,22 @@ type SajuSummary = {
   timeLabel: string;
 };
 
-const providerLabels: Record<MyUser["provider"], string> = {
-  kakao: "카카오로 로그인 중",
-  naver: "네이버로 로그인 중",
-  google: "Google로 로그인 중",
-};
+function readLinkResult() {
+  const params = new URLSearchParams(window.location.search);
+  const linked = params.get("linked");
+  const linkError = params.get("linkError");
+
+  if (isLoginProvider(linked)) return `${PROVIDER_NAMES[linked]} 로그인을 연결했어요.`;
+  return linkError ? getLinkErrorMessage(linkError) : "";
+}
 
 export default function MyPage() {
   const router = useRouter();
   const [user, setUser] = useState<MyUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [linking, setLinking] = useState(false);
+  const [linkMessage, setLinkMessage] = useState("");
   const [sajuSummary, setSajuSummary] = useState<SajuSummary | null>(null);
 
   useEffect(() => {
@@ -47,17 +60,16 @@ export default function MyPage() {
 
         setUser(data.user as MyUser);
 
-        const savedSajuUser = localStorage.getItem("unlog-user");
+        setLinkMessage(readLinkResult());
+
         const accountSajuProfile = data.user.sajuProfile;
 
-        if (accountSajuProfile || savedSajuUser) {
+        if (accountSajuProfile) {
           try {
-            const sajuUser = accountSajuProfile
-              ? ({
-                  name: data.user.name,
-                  ...accountSajuProfile,
-                } as UnlogUser)
-              : (JSON.parse(savedSajuUser as string) as UnlogUser);
+            const sajuUser = {
+              name: data.user.name,
+              ...accountSajuProfile,
+            } as UnlogUser;
 
             if (
               sajuUser.birthDate &&
@@ -108,6 +120,31 @@ export default function MyPage() {
 
     void loadUser();
   }, [router]);
+
+  const handleLink = async (provider: LoginProvider) => {
+    if (linking) return;
+
+    setLinking(true);
+    setLinkMessage("");
+    try {
+      const response = await fetch(`/api/auth/${provider}`, { method: "POST" });
+      const data = await response.json();
+
+      if (response.status === 401) {
+        router.replace("/login?error=expired");
+        return;
+      }
+      if (response.ok && data?.url) {
+        window.location.assign(data.url);
+        return;
+      }
+      setLinkMessage(getLinkErrorMessage(data?.code ?? "failed"));
+    } catch (error) {
+      console.error("로그인 방법 연결 실패:", error);
+      setLinkMessage(getLinkErrorMessage("failed"));
+    }
+    setLinking(false);
+  };
 
   const handleLogout = async () => {
     if (loggingOut) return;
@@ -195,12 +232,45 @@ export default function MyPage() {
             <div className="border-b border-[#EEEAF4] px-5 py-4">
               <h2 className="text-[15px] font-extrabold text-[#393344]">계정</h2>
             </div>
-            <div className="flex items-center justify-between px-5 py-5">
-              <span className="text-[14px] font-medium text-[#393344]">로그인 계정</span>
-              <span className="text-[13px] font-medium text-[#918B99]">
-                {user ? providerLabels[user.provider] : "확인 중"}
-              </span>
-            </div>
+            <ul className="py-2">
+              {AUTH_PROVIDERS.map((provider) => (
+                <li
+                  key={provider}
+                  className="flex min-h-[52px] items-center justify-between px-5"
+                >
+                  <span className="text-[14px] font-medium text-[#393344]">
+                    {PROVIDER_NAMES[provider]}
+                  </span>
+                  {!user ? (
+                    <span className="text-[13px] font-medium text-[#918B99]">확인 중</span>
+                  ) : user.providers.includes(provider) ? (
+                    <span className="text-[13px] font-medium text-[#918B99]">
+                      {user.provider === provider ? "로그인 중" : "연결됨"}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleLink(provider)}
+                      disabled={linking}
+                      aria-label={`${PROVIDER_NAMES[provider]} 로그인 연결하기`}
+                      className="-mr-3 min-h-[44px] px-3 text-[13px] font-bold text-[#654AE7] disabled:opacity-50"
+                    >
+                      연결하기
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <p
+              role="status"
+              className={
+                linkMessage
+                  ? "break-keep px-5 pb-5 text-[13px] font-medium leading-[1.6] text-[#6048C8]"
+                  : "sr-only"
+              }
+            >
+              {linkMessage}
+            </p>
           </section>
 
           <section className="mt-5 overflow-hidden rounded-[22px] bg-white shadow-[0_8px_24px_rgba(77,60,138,0.06)]">

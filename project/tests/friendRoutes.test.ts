@@ -20,11 +20,6 @@ const friend = {
   image: "/friend.png",
 };
 
-const storage = vi.hoisted(() => ({
-  invites: [] as object[],
-  connections: [] as object[],
-  users: [] as object[],
-}));
 const mocks = vi.hoisted(() => ({
   getSessionUser: vi.fn(),
   getFriendsFromPostgres: vi.fn(),
@@ -32,9 +27,6 @@ const mocks = vi.hoisted(() => ({
   getOrCreateInviteFromPostgres: vi.fn(),
   registerFriendFromPostgres: vi.fn(),
   connectFriendUserFromPostgres: vi.fn(),
-  acquireFriendConnectionMutationLock: vi.fn(),
-  readFile: vi.fn(),
-  writeFile: vi.fn(),
 }));
 
 vi.mock("../../src/lib/server/auth/session", () => ({
@@ -48,22 +40,6 @@ vi.mock("../../src/lib/server/dataSource/postgresFriendService", () => ({
   registerFriendFromPostgres: mocks.registerFriendFromPostgres,
   connectFriendUserFromPostgres: mocks.connectFriendUserFromPostgres,
 }));
-
-vi.mock("../../src/lib/friends/connectionMutationLock", () => ({
-  acquireFriendConnectionMutationLock: mocks.acquireFriendConnectionMutationLock,
-}));
-
-vi.mock("fs", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("fs")>();
-  const promises = {
-    ...actual.promises,
-    mkdir: vi.fn(async () => undefined),
-    access: vi.fn(async () => undefined),
-    readFile: mocks.readFile,
-    writeFile: mocks.writeFile,
-  };
-  return { ...actual, default: { ...actual, promises }, promises };
-});
 
 import { GET as getFriends, DELETE as deleteFriend } from "../../src/app/api/friends/route";
 import { POST as getInvite } from "../../src/app/api/friends/invite/route";
@@ -108,79 +84,42 @@ function publicFailure(status: number, code?: string, connection?: string) {
   };
 }
 
-describe("friend route data-source cutover", () => {
+describe("friend routes", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    delete process.env.UNLOG_POSTGRES_SOURCE_V1;
-    storage.invites = [];
-    storage.connections = [];
-    storage.users = [];
     mocks.getSessionUser.mockResolvedValue(sessionUser);
-    mocks.acquireFriendConnectionMutationLock.mockResolvedValue(vi.fn());
-    mocks.readFile.mockImplementation(async (filePath: string) => {
-      if (filePath.endsWith("friend-invites.json")) {
-        return JSON.stringify(storage.invites);
-      }
-      if (filePath.endsWith("friend-connections.json")) {
-        return JSON.stringify(storage.connections);
-      }
-      return JSON.stringify(storage.users);
-    });
-    mocks.writeFile.mockImplementation(async (filePath: string, value: string) => {
-      if (filePath.endsWith("friend-invites.json")) {
-        storage.invites = JSON.parse(value) as object[];
-      } else if (filePath.endsWith("friend-connections.json")) {
-        storage.connections = JSON.parse(value) as object[];
-      }
-    });
   });
 
   afterEach(() => {
-    vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
 
-  it("friends GET OFF keeps JSON and ON uses only the PostgreSQL service", async () => {
-    const offResponse = await getFriends();
-    await expect(offResponse.json()).resolves.toEqual({ success: true, friends: [] });
-    expect(mocks.readFile).toHaveBeenCalled();
-    expect(mocks.getFriendsFromPostgres).not.toHaveBeenCalled();
+  it("requires a signed-in user", async () => {
+    mocks.getSessionUser.mockResolvedValue(null);
 
-    vi.clearAllMocks();
-    vi.stubEnv("UNLOG_POSTGRES_SOURCE_V1", "true");
-    mocks.getSessionUser.mockResolvedValue(sessionUser);
+    const responses = await Promise.all([
+      getFriends(),
+      deleteFriend(deleteRequest()),
+      getInvite(),
+      connectFriend(connectRequest()),
+    ]);
+
+    expect(responses.map(({ status }) => status)).toEqual([401, 401, 401, 401]);
+    expect(mocks.connectFriendUserFromPostgres).not.toHaveBeenCalled();
+  });
+
+  it("friends GET returns the friends of the signed-in user", async () => {
     mocks.getFriendsFromPostgres.mockResolvedValue({
       success: true,
       friends: [{ connectionId, name: "친구" }],
     });
 
-    const onResponse = await getFriends();
-    await expect(onResponse.json()).resolves.toMatchObject({
+    const response = await getFriends();
+    await expect(response.json()).resolves.toMatchObject({
       success: true,
       friends: [{ connectionId }],
     });
     expect(mocks.getFriendsFromPostgres).toHaveBeenCalledWith(sessionUser.id);
-    expect(mocks.readFile).not.toHaveBeenCalled();
-  });
-
-  it("friends DELETE OFF keeps JSON deletion", async () => {
-    storage.connections = [
-      {
-        id: connectionId,
-        ownerUserId,
-        friendUserId: sessionUser.id,
-        inviteCode: "a1b2c3d4",
-        friendProfile: friend,
-        createdAt: "2026-09-28T12:00:00.000Z",
-      },
-    ];
-
-    const response = await deleteFriend(deleteRequest());
-
-    expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ success: true });
-    expect(storage.connections).toHaveLength(0);
-    expect(mocks.deleteFriendFromPostgres).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -188,9 +127,8 @@ describe("friend route data-source cutover", () => {
     [publicFailure(404), 404],
     [publicFailure(403), 403],
   ] as const)(
-    "friends DELETE ON returns its service contract",
+    "friends DELETE returns its service contract",
     async (serviceResult, expectedStatus) => {
-      vi.stubEnv("UNLOG_POSTGRES_SOURCE_V1", "true");
       mocks.deleteFriendFromPostgres.mockResolvedValue(serviceResult);
 
       const response = await deleteFriend(deleteRequest());
@@ -200,12 +138,10 @@ describe("friend route data-source cutover", () => {
         connectionId,
         sessionUser.id
       );
-      expect(mocks.readFile).not.toHaveBeenCalled();
     }
   );
 
-  it("friends DELETE ON keeps internal failures on the generic 500 path", async () => {
-    vi.stubEnv("UNLOG_POSTGRES_SOURCE_V1", "true");
+  it("friends DELETE keeps internal failures on the generic 500 path", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     mocks.deleteFriendFromPostgres.mockRejectedValue(new Error("sensitive DB error"));
 
@@ -217,29 +153,19 @@ describe("friend route data-source cutover", () => {
     expect(JSON.stringify(body)).not.toContain("sensitive DB error");
   });
 
-  it("invite OFF keeps JSON creation and ON returns isNew from the service", async () => {
-    const offResponse = await getInvite();
-    const offBody = await offResponse.json();
-    expect(offBody).toMatchObject({ success: true, isNew: true });
-    expect(storage.invites).toHaveLength(1);
-    expect(mocks.getOrCreateInviteFromPostgres).not.toHaveBeenCalled();
-
-    vi.clearAllMocks();
-    vi.stubEnv("UNLOG_POSTGRES_SOURCE_V1", "true");
-    mocks.getSessionUser.mockResolvedValue(sessionUser);
+  it("invite returns isNew from the service", async () => {
     mocks.getOrCreateInviteFromPostgres.mockResolvedValue({
       success: true,
       code: "deadbeef",
       isNew: false,
     });
 
-    const onResponse = await getInvite();
-    await expect(onResponse.json()).resolves.toEqual({
+    const response = await getInvite();
+    await expect(response.json()).resolves.toEqual({
       success: true,
       code: "deadbeef",
       isNew: false,
     });
-    expect(mocks.readFile).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -259,9 +185,8 @@ describe("friend route data-source cutover", () => {
     ],
     [publicFailure(429, "FRIEND_LIMIT_REACHED"), 429, "FRIEND_LIMIT_REACHED"],
   ] as const)(
-    "register ON preserves success and public error contracts",
+    "register preserves success and public error contracts",
     async (serviceResult, expectedStatus, expectedCode) => {
-      vi.stubEnv("UNLOG_POSTGRES_SOURCE_V1", "true");
       mocks.registerFriendFromPostgres.mockResolvedValue(serviceResult);
 
       const response = await registerFriend(registerRequest());
@@ -272,8 +197,6 @@ describe("friend route data-source cutover", () => {
       if (expectedCode === "ALREADY_REGISTERED") {
         expect(body.connectionId).toBe(connectionId);
       }
-      expect(mocks.acquireFriendConnectionMutationLock).not.toHaveBeenCalled();
-      expect(mocks.readFile).not.toHaveBeenCalled();
     }
   );
 
@@ -308,9 +231,8 @@ describe("friend route data-source cutover", () => {
     [publicFailure(400), 400, undefined, undefined],
     [publicFailure(429, "FRIEND_LIMIT_REACHED"), 429, undefined, "FRIEND_LIMIT_REACHED"],
   ] as const)(
-    "connect ON preserves success, idempotency, and public error contracts",
+    "connect preserves success, idempotency, and public error contracts",
     async (serviceResult, expectedStatus, alreadyConnected, expectedCode) => {
-      vi.stubEnv("UNLOG_POSTGRES_SOURCE_V1", "true");
       mocks.connectFriendUserFromPostgres.mockResolvedValue(serviceResult);
 
       const response = await connectFriend(connectRequest());
@@ -321,30 +243,6 @@ describe("friend route data-source cutover", () => {
         expect(body.alreadyConnected).toBe(alreadyConnected);
       }
       if (expectedCode) expect(body.code).toBe(expectedCode);
-      expect(mocks.acquireFriendConnectionMutationLock).not.toHaveBeenCalled();
-      expect(mocks.readFile).not.toHaveBeenCalled();
     }
   );
-
-  it("connect OFF retains the JSON lock and write path", async () => {
-    storage.connections = [
-      {
-        id: connectionId,
-        ownerUserId,
-        friendUserId: null,
-        inviteCode: "a1b2c3d4",
-        friendProfile: friend,
-        createdAt: "2026-09-28T12:00:00.000Z",
-      },
-    ];
-
-    const response = await connectFriend(connectRequest());
-    const body = await response.json();
-
-    expect(response.status).toBe(200);
-    expect(body.alreadyConnected).toBe(false);
-    expect(mocks.acquireFriendConnectionMutationLock).toHaveBeenCalled();
-    expect(mocks.writeFile).toHaveBeenCalled();
-    expect(mocks.connectFriendUserFromPostgres).not.toHaveBeenCalled();
-  });
 });
