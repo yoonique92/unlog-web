@@ -63,17 +63,17 @@ export type CalendarMonth =
 
 export type SeasonalMonthOrdinal = CalendarMonth;
 
-/** Maps a user-facing calendar month to the canonical seasonal month period. */
+// Maps a user-facing calendar month to the canonical seasonal month period.
 export interface MonthlyCalendarSlot {
   displayYear: number;
   displayMonth: CalendarMonth;
   seasonalYear: number;
-  /** Canonical seasonal ordinal: 1=寅 ... 11=子, 12=丑. */
+  // Canonical seasonal ordinal: 1=寅 ... 11=子, 12=丑.
   seasonalOrdinal: SeasonalMonthOrdinal;
   period: WolunPeriod;
 }
 
-/** Calculation facts required by a future composite monthly interpretation. */
+// Calculation facts required by a future composite monthly interpretation.
 export interface MonthlyCompositeFacts {
   calendar: MonthlyCalendarSlot;
   natal: {
@@ -158,7 +158,7 @@ export interface MonthlyCompositeSignal {
   kind: MonthlyCompositeSignalKind;
   theme: string;
   activityPhase?: YearlyActivityPhase;
-  /** Deterministic presentation ordering only; never a fortune score. */
+  // Deterministic presentation ordering only; never a fortune score.
   priority: number;
   evidence: MonthlyCompositeEvidence[];
 }
@@ -188,7 +188,7 @@ export interface YearlyInterpretationFacts {
   targetYear: number;
   natal: {
     dayMaster: NormalizedSaju["dayMaster"];
-    /** Relation-level sals are excluded here and retained in relationSals. */
+    // Relation-level sals are excluded here and retained in relationSals.
     salIdsByPosition: Record<PillarPosition, SalId[]>;
     relationSals: CanonicalRelationSal[];
   };
@@ -244,7 +244,7 @@ export interface YearlyInterpretationSignal {
   kind: YearlyOverallSignalKind;
   theme: string;
   activityPhase?: YearlyActivityPhase;
-  /** Deterministic presentation ordering metadata, not a fortune score. */
+  // Deterministic presentation ordering metadata, not a fortune score.
   priority: number;
   evidence: YearlyInterpretationEvidence[];
 }
@@ -260,7 +260,7 @@ export interface YearlyInterpretationSignals {
 
 export interface YearlyMonthlySignal
   extends Omit<YearlyInterpretationSignal, "section"> {
-  /** Canonical seasonal month ordinal: 1=寅 month ... 12=丑 month. */
+  // Canonical seasonal month ordinal: 1=寅 month ... 12=丑 month.
   month: number;
 }
 

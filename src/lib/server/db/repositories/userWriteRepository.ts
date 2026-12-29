@@ -2,6 +2,7 @@ import "server-only";
 
 import { getPostgresClient } from "../postgres";
 import type { CalendarType, Gender } from "./userRepository";
+import { mapSajuProfile } from "./rowValues";
 
 export type UpsertUserSajuProfileInput = {
   userId: string;
@@ -89,33 +90,9 @@ function isSajuProfileDatabaseError(error: unknown): error is PostgresErrorLike 
   );
 }
 
-function toDateString(value: string | Date) {
-  return value instanceof Date ? value.toISOString().slice(0, 10) : value.slice(0, 10);
-}
-
-function toIsoTimestamp(value: string | Date) {
-  return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
-}
-
-function mapSajuProfile(row: SajuProfileRow): SavedSajuProfile {
-  return {
-    userId: row.user_id,
-    name: row.profile_name,
-    birthDate: toDateString(row.birth_date),
-    birthHour: row.birth_hour,
-    birthMinute: row.birth_minute,
-    birthTimeUnknown: row.birth_time_unknown,
-    calendarType: row.calendar_type,
-    gender: row.gender,
-    updatedAt: toIsoTimestamp(row.updated_at),
-  };
-}
-
-/**
- * Persists values that the users/saju API has already validated and normalized.
- * Input validation belongs to the API boundary; this repository only guarantees
- * that the user name and saju profile are written atomically.
- */
+// Persists values that the users/saju API has already validated and normalized.
+// Input validation belongs to the API boundary; this repository only guarantees
+// that the user name and saju profile are written atomically.
 export async function upsertUserSajuProfile(
   input: UpsertUserSajuProfileInput
 ): Promise<UpsertUserSajuProfileResult> {

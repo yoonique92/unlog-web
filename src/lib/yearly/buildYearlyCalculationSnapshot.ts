@@ -20,13 +20,10 @@ function containsYear(period: DaeunPeriod, year: number) {
   );
 }
 
-/**
- * Builds calculation-only data for a single yearly reading.
- *
- * Natal data deliberately comes from the existing production getSaju facade.
- * Timing data uses the same canonical policy adapter with an explicit target
- * year, so it does not inherit getSaju's runtime-relative cycle window.
- */
+// Builds calculation-only data for a single yearly reading.
+// Natal data deliberately comes from the existing production getSaju facade.
+// Timing data uses the same canonical policy adapter with an explicit target
+// year, so it does not inherit getSaju's runtime-relative cycle window.
 export function buildYearlyCalculationSnapshot({
   profile,
   targetYear,

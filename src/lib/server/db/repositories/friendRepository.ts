@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getPostgresClient } from "../postgres";
+import { toIsoTimestamp, toNullableIsoTimestamp } from "./rowValues";
 
 export type FriendInviteRecord = {
   code: string;
@@ -72,14 +73,6 @@ export class FriendConnectionProfileMissingError extends Error {
     this.name = "FriendConnectionProfileMissingError";
     this.connectionId = connectionId;
   }
-}
-
-function toIsoTimestamp(value: string | Date) {
-  return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
-}
-
-function toNullableIsoTimestamp(value: string | Date | null) {
-  return value === null ? null : toIsoTimestamp(value);
 }
 
 function mapInvite(row: FriendInviteRow): FriendInviteRecord {

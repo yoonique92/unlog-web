@@ -16,7 +16,7 @@ interface ConditionTenGodMetadata {
   kind: YearlyOverallSignalKind;
 }
 
-/** Daily pace metadata only; none of these rules represent medical conditions. */
+// Daily pace metadata only; none of these rules represent medical conditions.
 export const TEN_GOD_CONDITION_RULES = {
   비견: { id: "bigyeon", theme: "self_pacing", kind: "theme" },
   겁재: { id: "geopjae", theme: "competing_demands", kind: "caution" },

@@ -123,14 +123,14 @@ export interface SajuDiagnosticReport {
   verificationRule: string;
 }
 
-const PILLAR_KEYS: DiagnosticPillarKey[] = [
+export const PILLAR_KEYS: DiagnosticPillarKey[] = [
   "year",
   "month",
   "day",
   "hour",
 ];
 
-const PILLAR_LABELS: Record<DiagnosticPillarKey, string> = {
+export const PILLAR_LABELS: Record<DiagnosticPillarKey, string> = {
   year: "년주",
   month: "월주",
   day: "일주",
@@ -200,7 +200,6 @@ function buildUnadjustedCalculation(
   const hour = parsedTime.hour;
   const minute = parsedTime.minute;
   const targetYear = input.targetYear ?? new Date().getFullYear();
-
   const ssajuInput: SajuInput = {
     year,
     month,

@@ -2,6 +2,7 @@ import "server-only";
 
 import { createInviteCode } from "../../../friends/inviteCode";
 import { getPostgresClient } from "../postgres";
+import { toIsoTimestamp } from "./rowValues";
 
 const MAX_INVITE_CODE_ATTEMPTS = 5;
 
@@ -38,10 +39,6 @@ type FriendInviteRow = {
   is_active: boolean;
 };
 
-function toIsoTimestamp(value: string | Date) {
-  return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
-}
-
 function mapInvite(row: FriendInviteRow, created: boolean): ActiveFriendInvite {
   return {
     code: row.code,
@@ -52,11 +49,9 @@ function mapInvite(row: FriendInviteRow, created: boolean): ActiveFriendInvite {
   };
 }
 
-/**
- * Returns the owner's active invite or creates one atomically.
- * Locking the owner row serializes cooperating requests for the same owner;
- * the partial unique index remains the database-level final safeguard.
- */
+// Returns the owner's active invite or creates one atomically.
+// Locking the owner row serializes cooperating requests for the same owner;
+// the partial unique index remains the database-level final safeguard.
 export async function getOrCreateActiveInvite(
   ownerUserId: string
 ): Promise<ActiveFriendInvite> {

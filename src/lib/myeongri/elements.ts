@@ -16,6 +16,4 @@ export function isSupportive(dayMaster: FiveElement, other: FiveElement) {
   return effect === "same" || effect === "resource";
 }
 
-export const ELEMENT_LABELS: Record<FiveElement, string> = {
-  wood: "목", fire: "화", earth: "토", metal: "금", water: "수",
-};
+export { ELEMENT_LABELS } from "../saju/elements";

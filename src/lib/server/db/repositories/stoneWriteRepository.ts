@@ -140,11 +140,9 @@ function mapUnlockResult(
   };
 }
 
-/**
- * Grants positive stones only through PostgreSQL's atomic grant_stones
- * function. Pricing, authentication, and authorization belong above this
- * repository boundary.
- */
+// Grants positive stones only through PostgreSQL's atomic grant_stones
+// function. Pricing, authentication, and authorization belong above this
+// repository boundary.
 export async function grantStones(
   input: GrantStonesInput
 ): Promise<GrantStonesResult> {
@@ -176,11 +174,9 @@ export async function grantStones(
   }
 }
 
-/**
- * Deducts stones and creates an entitlement only through PostgreSQL's atomic
- * unlock_content_with_stones function. The caller supplies server-owned cost
- * and content identity values.
- */
+// Deducts stones and creates an entitlement only through PostgreSQL's atomic
+// unlock_content_with_stones function. The caller supplies server-owned cost
+// and content identity values.
 export async function unlockContentWithStones(
   input: UnlockContentWithStonesInput
 ): Promise<UnlockContentWithStonesResult> {

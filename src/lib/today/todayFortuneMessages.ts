@@ -39,7 +39,6 @@ export const tenGodFortuneMessages: Record<
       "무리하지 않고 일정한 리듬을 지켜보세요.",
     ],
   },
-
   겁재: {
     headline: [
       "적극적으로 움직일수록 기회를 발견하기",
@@ -66,7 +65,6 @@ export const tenGodFortuneMessages: Record<
       "활동 후에는 충분한 휴식을 챙겨주세요.",
     ],
   },
-
   식신: {
     headline: [
       "꾸준히 움직일수록 결과가 따라오는",
@@ -93,7 +91,6 @@ export const tenGodFortuneMessages: Record<
       "잘 먹고 충분히 쉬는 것이 중요해요.",
     ],
   },
-
   상관: {
     headline: [
       "새로운 생각을 표현할수록 흐름이 살아나는 날",
@@ -120,7 +117,6 @@ export const tenGodFortuneMessages: Record<
       "긴장을 풀 수 있는 시간을 챙겨보세요.",
     ],
   },
-
   편재: {
     headline: [
       "새로운 기회가 눈에 들어오기 쉬운",
@@ -147,7 +143,6 @@ export const tenGodFortuneMessages: Record<
       "일정을 너무 빽빽하게 채우지 않는 게 좋아요.",
     ],
   },
-
   정재: {
     headline: [
       "계획한 일을 차근차근 챙기기",
@@ -174,7 +169,6 @@ export const tenGodFortuneMessages: Record<
       "생활 리듬을 일정하게 맞춰보세요.",
     ],
   },
-
   편관: {
     headline: [
       "긴장감을 잘 다루면 추진력이 살아나는 날",
@@ -201,7 +195,6 @@ export const tenGodFortuneMessages: Record<
       "스스로를 너무 몰아붙이지 않는 게 중요해요.",
     ],
   },
-
   정관: {
     headline: [
       "책임과 순서를 지킬수록 흐름이 안정되는 날",
@@ -228,7 +221,6 @@ export const tenGodFortuneMessages: Record<
       "정해진 휴식 시간을 챙겨보세요.",
     ],
   },
-
   편인: {
     headline: [
       "평소와 다른 관점에서 답을 발견하기",
@@ -255,7 +247,6 @@ export const tenGodFortuneMessages: Record<
       "혼자 조용히 쉬며 피로를 풀어보세요.",
     ],
   },
-
   정인: {
     headline: [
       "배우고 정리할수록 생각이 선명해지는 날",

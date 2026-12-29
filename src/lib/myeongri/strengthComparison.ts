@@ -5,18 +5,9 @@ import {
   FROZEN_CANDIDATE_D_VERSION,
 } from "./strengthCandidateD";
 import type { StrengthLevel } from "./types";
+import { STRENGTH_LEVELS } from "./config";
 
 export const STRENGTH_FORMULA_A_VERSION = "A_V1" as const;
-
-const STRENGTH_LEVEL_ORDER: readonly StrengthLevel[] = [
-  "very_weak",
-  "weak",
-  "balanced_weak",
-  "balanced",
-  "balanced_strong",
-  "strong",
-  "very_strong",
-];
 
 export type StrengthBandDifference =
   | "same"
@@ -39,21 +30,21 @@ export interface StrengthAAndDComparison {
   candidateD: StrengthComparisonSnapshot<
     typeof FROZEN_CANDIDATE_D_VERSION
   >;
-  /** Candidate D band index minus formula A band index. */
+  // Candidate D band index minus formula A band index.
   bandDelta: number;
   difference: StrengthBandDifference;
   direction: StrengthBandDirection;
 }
 
-/** Pure, side-effect-free shadow comparison over one normalized saju. */
+// Pure, side-effect-free shadow comparison over one normalized saju.
 export function compareStrengthAAndD(
   normalizedSaju: NormalizedSaju,
 ): StrengthAAndDComparison {
   const formulaA = analyzeStrength(normalizedSaju);
   const candidateD = analyzeWithFrozenCandidateD(normalizedSaju);
   const bandDelta =
-    STRENGTH_LEVEL_ORDER.indexOf(candidateD.level) -
-    STRENGTH_LEVEL_ORDER.indexOf(formulaA.level);
+    STRENGTH_LEVELS.indexOf(candidateD.level) -
+    STRENGTH_LEVELS.indexOf(formulaA.level);
   const absoluteBandDelta = Math.abs(bandDelta);
 
   return {

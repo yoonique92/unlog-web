@@ -3,17 +3,11 @@ import { NextResponse } from "next/server";
 import { getSessionUser } from "../../../../../lib/server/auth/session";
 import { getYearlyFortunePreviewForUser } from "../../../../../lib/stones/yearlyFortunePreviewService";
 import { parseYearlyReadingContext } from "../../../../../lib/yearly/yearlyReadingContext";
-
-function errorResponse(status: number, error: string, code?: string) {
-  return NextResponse.json(
-    { success: false as const, error, ...(code ? { code } : {}) },
-    { status }
-  );
-}
+import { errorResponse, loginRequiredResponse } from "../../../../../lib/server/api/responses";
 
 export async function GET(request: Request) {
   const sessionUser = await getSessionUser();
-  if (!sessionUser) return errorResponse(401, "로그인이 필요합니다.");
+  if (!sessionUser) return loginRequiredResponse();
 
   const currentYear = new Date().getFullYear();
   const context = parseYearlyReadingContext(

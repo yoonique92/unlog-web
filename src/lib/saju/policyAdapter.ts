@@ -10,11 +10,11 @@ import type {
   FiveElement,
   NormalizedSaju,
   Pillar,
-  PillarPosition,
   Relation,
   SajuCalculationInput,
   AdjustedBirthTime,
 } from "./types";
+import { PILLAR_POSITIONS } from "./elements";
 
 export const KOREA_TIME_ADJUSTMENT_POLICY = "KOREA_MINUS_30_V1" as const;
 export const ZI_DAY_BOUNDARY_POLICY = "ZI_START_NEXT_DAY_V1" as const;
@@ -45,7 +45,6 @@ export interface SajuPolicyAdapterResult {
   };
 }
 
-const POSITIONS: PillarPosition[] = ["year", "month", "day", "hour"];
 const GEO_STAGES: Record<string, readonly string[]> = {
   甲: ["장생", "목욕", "관대", "건록", "제왕", "쇠", "병", "사", "묘", "절", "태", "양"],
   乙: ["양", "태", "절", "묘", "사", "병", "쇠", "제왕", "건록", "관대", "목욕", "장생"],
@@ -87,7 +86,7 @@ function getGeoStage(dayStem: string, branch: string) {
 }
 
 function rebuildRelations(pillars: NormalizedSaju["pillars"]): NormalizedSaju["relations"] {
-  const visible = POSITIONS.flatMap((position) => {
+  const visible = PILLAR_POSITIONS.flatMap((position) => {
     const pillar = pillars[position];
     return pillar ? [{ position, pillar }] : [];
   });
@@ -120,7 +119,7 @@ function rebuildElementDistribution(pillars: NormalizedSaju["pillars"]) {
     metal: 0,
     water: 0,
   };
-  for (const position of POSITIONS) {
+  for (const position of PILLAR_POSITIONS) {
     const pillar = pillars[position];
     if (!pillar) continue;
     result[pillar.stemElement] += 1;
@@ -158,7 +157,7 @@ function buildCanonicalNormalized(
     ...(dayHourReference.pillars.hour ? { hour: dayHourReference.pillars.hour } : {}),
   };
   const dayMaster = dayHourReference.dayMaster;
-  const visiblePositions = POSITIONS.filter((position) => pillars[position]);
+  const visiblePositions = PILLAR_POSITIONS.filter((position) => pillars[position]);
   const hiddenStems = [
     ...actual.hiddenStems.filter(({ pillar }) => pillar === "year" || pillar === "month"),
     ...dayHourReference.hiddenStems.filter(({ pillar }) => pillar === "day" || pillar === "hour"),
@@ -221,7 +220,6 @@ export function calculateSajuWithBoundaryPolicies(
   const boundaryApplied = !actualCalculated.birthTimeUnknown && adjusted.hour === 23;
   const actualSolarDate = actualCalculated.raw.solar;
   const effectiveDayDate = boundaryApplied ? addUtcDays(actualSolarDate, 1) : actualSolarDate;
-
   const dayHourRaw = boundaryApplied
     ? calculateSaju({
         year: effectiveDayDate.year,

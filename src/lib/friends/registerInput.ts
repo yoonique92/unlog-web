@@ -1,3 +1,4 @@
+import { isRecord } from "../isRecord";
 import { isValidDate } from "../saju/birthDate";
 import type { FriendSnapshotInput } from "../server/db/repositories/friendWriteRepository";
 
@@ -9,10 +10,6 @@ const DAY_PILLAR_PATTERN =
 // 외부 주소나 상위 경로를 저장하지 못하도록 사이트 안의 이미지 경로만 받는다.
 const IMAGE_PATTERN = /^\/(?:[\w-]+\/)*[\w-]+\.(?:png|webp)$/;
 const MAX_CHARACTER_NAME_LENGTH = 20;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function isText(value: unknown, maxLength: number): value is string {
   return typeof value === "string" && value.trim() !== "" && value.length <= maxLength;

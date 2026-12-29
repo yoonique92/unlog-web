@@ -1,19 +1,8 @@
 import type { TenGodName } from "../saju/tenGodUtils";
+import type { TodayCategoryScores } from "./todayFortuneCategoryScores";
+import { getTenGodGroup } from "./todayFortuneGroupInteractions";
 
-export type TodayFortuneDetailItem = {
-  title: string;
-  icon: string;
-  comment: string;
-};
-
-type TodayCategoryScores = {
-  love: number;
-  money: number;
-  career: number;
-  study: number;
-  health: number;
-  people: number;
-};
+export type TodayFortuneDetailItem = { title: string; icon: string; comment: string };
 
 type TodayFortuneDetailInput = {
   todayStemTenGod: TenGodName;
@@ -22,65 +11,13 @@ type TodayFortuneDetailInput = {
   scores: TodayCategoryScores;
 };
 
-type TenGodGroup =
-  | "self"
-  | "expression"
-  | "wealth"
-  | "responsibility"
-  | "resource";
+type ScoreTone = "high" | "mid" | "low";
 
-type ScoreTone =
-  | "high"
-  | "mid"
-  | "low";
-
-/*
-  십성을 5개의 큰 성향으로 묶습니다.
-*/
-function getTenGodGroup(
-  tenGod: TenGodName
-): TenGodGroup {
-  if (
-    tenGod === "비견" ||
-    tenGod === "겁재"
-  ) {
-    return "self";
-  }
-
-  if (
-    tenGod === "식신" ||
-    tenGod === "상관"
-  ) {
-    return "expression";
-  }
-
-  if (
-    tenGod === "편재" ||
-    tenGod === "정재"
-  ) {
-    return "wealth";
-  }
-
-  if (
-    tenGod === "편관" ||
-    tenGod === "정관"
-  ) {
-    return "responsibility";
-  }
-
-  return "resource";
-}
-
-/*
-  분야별 점수를 세 구간으로 나눕니다.
-
-  high : 80점 이상
-  mid  : 65 ~ 79점
-  low  : 64점 이하
-*/
-function getScoreTone(
-  score: number
-): ScoreTone {
+// 분야별 점수를 세 구간으로 나눕니다.
+// high : 80점 이상
+// mid  : 65 ~ 79점
+// low  : 64점 이하
+function getScoreTone(score: number): ScoreTone {
   if (score >= 80) {
     return "high";
   }
@@ -91,41 +28,17 @@ function getScoreTone(
 
   return "low";
 }
-function removeTodayPrefix(
-  text: string
-) {
-  return text.replace(
-    /^오늘은\s*/,
-    ""
-  );
+function removeTodayPrefix(text: string) {
+  return text.replace(/^오늘은\s*/, "");
 }
-/*
-  =============================
-  연애운
-  =============================
-*/
+// 연애운
+function getLoveDetail(stem: TenGodName, branch: TenGodName, score: number) {
+  const stemGroup = getTenGodGroup(stem);
+  const branchGroup = getTenGodGroup(branch);
+  const tone = getScoreTone(score);
 
-function getLoveDetail(
-  stem: TenGodName,
-  branch: TenGodName,
-  score: number
-) {
-  const stemGroup =
-    getTenGodGroup(stem);
-
-  const branchGroup =
-    getTenGodGroup(branch);
-
-  const tone =
-    getScoreTone(score);
-
-  /*
-    책임 + 현실
-  */
-  if (
-    stemGroup === "responsibility" &&
-    branchGroup === "wealth"
-  ) {
+  // 책임 + 현실
+  if (stemGroup === "officer" && branchGroup === "wealth") {
     if (tone === "high") {
       return "가까운 사람과 평소보다 편안하게 속마음을 나눌 수 있어요. 새로운 만남에서도 믿음이 가는 상대에게 관심이 향할 수 있습니다. 관계를 서둘러 정의하기보다 지금의 편안한 분위기를 이어가도 좋아요.";
     }
@@ -137,13 +50,8 @@ function getLoveDetail(
     return "오늘은 가벼운 만남보다 서로에 대한 신뢰와 안정감이 중요하게 느껴지는 날이에요. 가까운 관계일수록 상대의 진심이나 앞으로의 방향을 확인하고 싶은 마음이 자연스럽게 커질 수 있습니다. 관계를 빠르게 정의하려 하기보다 지금 오가는 말과 행동을 천천히 살펴보는 편이 좋습니다.";
   }
 
-  /*
-    표현 + 현실
-  */
-  if (
-    stemGroup === "expression" &&
-    branchGroup === "wealth"
-  ) {
+  // 표현 + 현실
+  if (stemGroup === "expression" && branchGroup === "wealth") {
     if (tone === "high") {
       return "오늘은 마음을 표현하는 힘과 상대의 반응을 읽는 감각이 함께 살아나는 날이에요. 평소 마음에 담아두었던 이야기도 자연스럽게 꺼낼 수 있고, 상대 역시 그 표현을 편안하게 받아들일 가능성이 높습니다. 분위기를 너무 계산하기보다 솔직하고 가벼운 대화부터 시작해도 좋습니다.";
     }
@@ -155,9 +63,7 @@ function getLoveDetail(
     return "오늘은 마음을 표현하는 힘과 관계를 현실적으로 바라보는 감각이 함께 살아나는 날이에요. 하고 싶은 이야기를 자연스럽게 꺼낼 수 있지만 상대가 어떻게 받아들이는지도 함께 신경 쓰게 될 수 있습니다. 내 마음을 먼저 결론짓기보다 편안한 대화 속에서 서로의 생각을 확인해두면 좋습니다.";
   }
 
-  /*
-    재성 중심
-  */
+  // 재성 중심
   if (stemGroup === "wealth") {
     if (tone === "high") {
       return "오늘은 사람과의 만남이나 대화에서 좋은 인상을 주고받기 쉬운 날이에요. 익숙한 관계에서는 편안함이 깊어지고 새로운 관계에서는 자연스럽게 호감이 생길 가능성도 있습니다. 마음에 가는 사람이 있다면 부담 없는 대화로 조금 더 가까워져보세요.";
@@ -170,9 +76,7 @@ function getLoveDetail(
     return "평소보다 사람을 만나거나 이야기를 나누고 싶은 마음이 커질 수 있어요. 익숙한 사이에서는 편안함을 확인하고 싶고, 새로운 만남에서는 상대의 분위기를 빨리 파악하고 싶어질 수 있습니다. 첫인상만으로 정하기보다 대화를 조금 더 이어가며 알아가는 편이 좋습니다.";
   }
 
-  /*
-    인성 중심
-  */
+  // 인성 중심
   if (stemGroup === "resource") {
     if (tone === "high") {
       return "평소 지나쳤던 작은 표현에서 상대의 진심을 알아차릴 수 있어요. 가까운 사이일수록 서로를 이해하는 대화도 깊어질 수 있습니다. 상대의 이야기를 충분히 들은 뒤 내 마음도 솔직하게 나누는 편이 좋습니다.";
@@ -185,10 +89,8 @@ function getLoveDetail(
     return "상대의 작은 말이나 행동도 평소보다 깊게 받아들일 수 있어요. 관계를 세심하게 보는 데에는 도움이 되지만 생각이 지나치게 길어질 수도 있습니다. 마음속에서 결론을 만들기보다 궁금한 부분은 대화로 확인해두면 좋습니다.";
   }
 
-  /*
-    비겁 중심
-  */
-  if (stemGroup === "self") {
+  // 비겁 중심
+  if (stemGroup === "companion") {
     if (tone === "high") {
       return "오늘은 관계 속에서도 자신의 마음을 분명하게 표현하면서 상대의 입장까지 여유 있게 받아들일 수 있는 날이에요. 서로 다른 생각이 있더라도 대화를 통해 자연스럽게 조율할 가능성이 높습니다. 내 마음을 숨기기보다 상대의 이야기도 함께 들으면서 솔직하게 표현해보세요.";
     }
@@ -200,9 +102,7 @@ function getLoveDetail(
     return "오늘은 관계 속에서도 자신의 기준과 감정이 또렷해지기 쉬운 날이에요. 상대가 나와 다른 방식으로 반응하면 답답하게 느껴질 수 있지만 서로의 속도가 다를 뿐일 가능성도 있습니다. 내 마음을 지키면서도 상대의 입장을 한 번 더 들어보는 것도 도움이 됩니다.";
   }
 
-  /*
-    기본
-  */
+  // 기본
   if (tone === "high") {
     return "편하게 이야기를 나누다 보면 평소 마음에 담아두었던 말도 생각보다 자연스럽게 꺼낼 수 있어요. 상대의 반응을 미리 걱정하기보다 가벼운 이야기부터 시작하면, 대화도 한결 편하게 이어질 수 있습니다.";
   }
@@ -214,30 +114,13 @@ function getLoveDetail(
   return "오늘은 편안한 표현과 자연스러운 대화가 관계의 분위기를 바꿀 수 있는 날이에요. 마음속에 담아두었던 이야기가 있다면 생각보다 부담 없이 꺼낼 수 있습니다. 너무 많은 의미를 먼저 생각하기보다 가벼운 대화부터 시작해도 좋습니다.";
 }
 
-/*
-  =============================
-  금전운
-  =============================
-*/
+// 금전운
+function getMoneyDetail(stem: TenGodName, branch: TenGodName, score: number) {
+  const stemGroup = getTenGodGroup(stem);
+  const branchGroup = getTenGodGroup(branch);
+  const tone = getScoreTone(score);
 
-function getMoneyDetail(
-  stem: TenGodName,
-  branch: TenGodName,
-  score: number
-) {
-  const stemGroup =
-    getTenGodGroup(stem);
-
-  const branchGroup =
-    getTenGodGroup(branch);
-
-  const tone =
-    getScoreTone(score);
-
-  if (
-    stemGroup === "wealth" &&
-    branchGroup === "wealth"
-  ) {
+  if (stemGroup === "wealth" && branchGroup === "wealth") {
     if (tone === "high") {
       return "오늘은 돈의 흐름을 안정적으로 관리하면서 좋은 선택을 만들어가기 좋은 날이에요. 필요한 곳에 자원을 적절하게 활용하면 지출도 만족스러운 결과로 이어질 가능성이 있습니다. 모두 아끼려 하기보다 지금 나에게 가치 있는 선택이 무엇인지 살펴보는 편이 좋습니다.";
     }
@@ -249,10 +132,7 @@ function getMoneyDetail(
     return "오늘은 금전적인 판단과 현실적인 선택이 중요하게 느껴지는 날이에요. 돈의 흐름을 꼼꼼하게 살펴볼수록 필요한 지출과 불필요한 지출이 분명하게 보일 수 있습니다. 큰 결정을 서두르기보다 현재 가진 자원을 먼저 정리해두면 좋습니다.";
   }
 
-  if (
-    stemGroup === "responsibility" &&
-    branchGroup === "wealth"
-  ) {
+  if (stemGroup === "officer" && branchGroup === "wealth") {
     if (tone === "high") {
       return "오늘은 해야 할 지출과 앞으로의 계획을 현실적으로 정리하기 좋은 날이에요. 책임감 있는 판단이 자연스럽게 살아나기 때문에 필요한 곳에는 과감하게 쓰고 불필요한 지출은 줄일 수 있습니다. 앞으로의 계획까지 생각하면서 돈의 우선순위를 정해보세요.";
     }
@@ -264,7 +144,7 @@ function getMoneyDetail(
     return "오늘은 해야 할 지출과 앞으로의 계획을 함께 생각하게 되는 때예요. 현실적인 책임감이 커지는 만큼 돈을 쓰는 기준도 평소보다 신중해질 수 있습니다. 당장의 편리함보다 이후의 부담까지 함께 생각하면서 선택해보세요.";
   }
 
-  if (stemGroup === "self") {
+  if (stemGroup === "companion") {
     if (tone === "high") {
       return "오늘은 자신의 기준에 맞춰 돈을 관리할 때 안정적인 흐름을 만들 수 있는 날이에요. 주변의 분위기에 휩쓸리기보다 지금 나에게 필요한 선택이 무엇인지 분명하게 판단하기 좋습니다. 다른 사람과 비교하지 말고 내 계획에 맞춰 지출해보세요.";
     }
@@ -311,30 +191,13 @@ function getMoneyDetail(
   return "평소에는 대수롭지 않던 작은 지출이 자꾸 눈에 들어올 수 있어요. 하나씩 보면 부담이 적어도 계속 쌓이면 생각보다 차이가 커질 수 있습니다. 최근 결제 내역에서 불필요하게 반복된 항목만 가볍게 확인해두면 좋습니다.";
 }
 
-/*
-  =============================
-  직장운
-  =============================
-*/
+// 직장운
+function getCareerDetail(stem: TenGodName, branch: TenGodName, score: number) {
+  const stemGroup = getTenGodGroup(stem);
+  const branchGroup = getTenGodGroup(branch);
+  const tone = getScoreTone(score);
 
-function getCareerDetail(
-  stem: TenGodName,
-  branch: TenGodName,
-  score: number
-) {
-  const stemGroup =
-    getTenGodGroup(stem);
-
-  const branchGroup =
-    getTenGodGroup(branch);
-
-  const tone =
-    getScoreTone(score);
-
-  if (
-    stemGroup === "responsibility" &&
-    branchGroup === "wealth"
-  ) {
+  if (stemGroup === "officer" && branchGroup === "wealth") {
     if (tone === "high") {
       return "오늘은 맡은 역할을 성과로 연결하기 좋은 흐름이 들어오는 날이에요. 책임감과 현실적인 판단이 함께 살아나기 때문에 평소보다 업무의 완성도가 높아지고 주변의 신뢰도 얻기 쉬울 수 있습니다. 새로운 일을 벌이기보다 지금 맡은 업무를 확실하게 마무리해보세요.";
     }
@@ -346,10 +209,7 @@ function getCareerDetail(
     return "오늘은 맡은 역할을 분명하게 해낼수록 업무의 흐름이 안정되는 날이에요. 책임감과 현실적인 판단이 함께 작용해 평소보다 결과의 완성도에 신경을 쓰게 될 수 있습니다. 새로운 일을 벌이기보다 이미 맡고 있는 업무를 차근차근 마무리해보세요.";
   }
 
-  if (
-    stemGroup === "expression" &&
-    branchGroup === "responsibility"
-  ) {
+  if (stemGroup === "expression" && branchGroup === "officer") {
     if (tone === "high") {
       return "평소 불편하게 느꼈던 일을 보다가 더 나은 방법이 떠오를 수 있어요. 그 생각을 실제 업무에 쓸 수 있게 정리하면 주변의 반응도 확인할 수 있습니다. 제안할 때는 핵심과 실행 순서를 함께 전달하는 편이 좋습니다.";
     }
@@ -408,22 +268,10 @@ function getCareerDetail(
   return "오늘은 스스로 판단하고 일을 추진하는 힘이 강하게 나타날 수 있습니다. 독립적으로 처리해야 하는 업무에서는 강점이 되지만 주변과의 조율이 필요한 상황에서는 고집으로 비칠 가능성도 있습니다. 내 방식은 유지하되 필요한 부분에서는 다른 의견도 함께 받아들여보세요.";
 }
 
-/*
-  =============================
-  학업운
-  =============================
-*/
-
-function getStudyDetail(
-  stem: TenGodName,
-  branch: TenGodName,
-  score: number
-) {
-  const stemGroup =
-    getTenGodGroup(stem);
-
-  const tone =
-    getScoreTone(score);
+// 학업운
+function getStudyDetail(stem: TenGodName, branch: TenGodName, score: number) {
+  const stemGroup = getTenGodGroup(stem);
+  const tone = getScoreTone(score);
 
   if (stemGroup === "resource") {
     if (tone === "high") {
@@ -449,7 +297,7 @@ function getStudyDetail(
     return "오늘은 배운 내용을 직접 활용할수록 이해가 빠르게 깊어질 수 있는 날이에요. 문제를 풀거나 다른 사람에게 설명하는 과정에서 부족한 부분도 자연스럽게 발견될 수 있습니다. 공부한 내용을 눈으로만 보지 말고 직접 써보거나 설명해보세요.";
   }
 
-  if (stemGroup === "responsibility") {
+  if (stemGroup === "officer") {
     if (tone === "high") {
       return "오늘은 계획한 공부를 꾸준히 이어가면서 성취감을 얻기 좋은 날이에요. 해야 할 범위가 분명할수록 집중력이 안정되고 예상보다 빠르게 진도를 나갈 수도 있습니다. 오늘 안에 끝낼 수 있는 목표를 정하고 하나씩 완료해보세요.";
     }
@@ -484,43 +332,26 @@ function getStudyDetail(
   return "오늘은 자신의 방식대로 공부할 때 집중력이 더 잘 살아날 수 있는 날이에요. 다만 초반의 의욕이 크다고 목표를 너무 넓게 잡으면 뒤로 갈수록 흐름이 쉽게 끊길 수 있습니다. 작은 범위를 정해 완전히 이해한 뒤 다음으로 넘어가보세요.";
 }
 
-/*
-  =============================
-  건강운
-  =============================
-*/
-
-function getHealthDetail(
-  stem: TenGodName,
-  branch: TenGodName,
-  strength: string,
-  score: number
-) {
-  const stemGroup =
-    getTenGodGroup(stem);
-
-  const tone =
-    getScoreTone(score);
-
-  const isStrong =
-    strength.includes("강");
-
-  const isWeak =
-    strength.includes("약");
+// 건강운
+function getHealthDetail(stem: TenGodName, branch: TenGodName, strength: string, score: number) {
+  const stemGroup = getTenGodGroup(stem);
+  const tone = getScoreTone(score);
+  const isStrong = strength.includes("강");
+  const isWeak = strength.includes("약");
 
   if (tone === "high") {
     if (isWeak) {
       return "오늘은 컨디션이 비교적 안정적으로 이어져 평소보다 몸의 리듬을 편안하게 유지할 수 있는 날이에요. 다만 평소 쉽게 지치는 편이라면 좋은 컨디션을 한꺼번에 소진하지 않는 것이 중요합니다. 지금 상태를 오래 유지할 수 있도록 활동 사이에 여유를 챙겨두면 좋습니다.";
     }
 
-      return "몸이 비교적 가볍게 느껴져 미뤄두었던 일이나 가벼운 운동을 시작하기에 부담이 적을 수 있어요. 처음부터 무리하게 양을 늘리기보다, 움직인 만큼 쉬어야 지금의 컨디션을 오래 유지할 수 있습니다.";
+    return "몸이 비교적 가볍게 느껴져 미뤄두었던 일이나 가벼운 운동을 시작하기에 부담이 적을 수 있어요. 처음부터 무리하게 양을 늘리기보다, 움직인 만큼 쉬어야 지금의 컨디션을 오래 유지할 수 있습니다.";
   }
 
   if (tone === "low") {
     return "일정이 많으면 생각보다 체력이 빨리 떨어지고 피로도 오래 남을 수 있어요. 몸이 보내는 신호를 뒤늦게 알아차리지 않도록, 모든 일을 끝낸 뒤가 아니라 일정 사이에 짧은 휴식을 넣어두는 편이 좋습니다.";
   }
 
-  if (stemGroup === "responsibility") {
+  if (stemGroup === "officer") {
     return "오늘은 해야 할 일에 집중하다 보면 피로를 늦게 알아차릴 수 있는 날이에요. 긴장된 상태가 오래 이어지면 몸보다 마음이 먼저 지칠 수 있어 일정 중간에 쉬는 시간이 필요합니다. 해야 할 일을 모두 끝낸 뒤 쉬려고 하지 말고 중간중간 짧게라도 휴식을 넣어보세요.";
   }
 
@@ -539,28 +370,13 @@ function getHealthDetail(
   return "평소 먹고 자는 시간을 크게 바꾸지 않을수록 몸이 편하게 느껴질 수 있어요. 갑자기 일정을 늘리기보다 익숙한 생활 리듬을 지키면 컨디션도 덜 흔들립니다. 틈이 날 때 짧게 쉬어두는 것만으로도 충분해요.";
 }
 
-/*
-  =============================
-  대인운
-  =============================
-*/
-
-function getPeopleDetail(
-  stem: TenGodName,
-  branch: TenGodName,
-  score: number
-) {
-  const stemGroup =
-    getTenGodGroup(stem);
-
-  const tone =
-    getScoreTone(score);
+// 대인운
+function getPeopleDetail(stem: TenGodName, branch: TenGodName, score: number) {
+  const stemGroup = getTenGodGroup(stem);
+  const tone = getScoreTone(score);
 
   if (tone === "high") {
-    if (
-      stemGroup === "wealth" ||
-      stemGroup === "expression"
-    ) {
+    if (stemGroup === "wealth" || stemGroup === "expression") {
       return "가볍게 나눈 이야기에서 생각하지 못한 공통점이나 도움이 되는 정보를 발견할 수 있어요. 많은 사람을 만나려고 애쓰기보다 마음이 편한 사람과 대화를 조금 더 이어가면, 필요한 인연도 자연스럽게 구분됩니다.";
     }
 
@@ -568,36 +384,25 @@ function getPeopleDetail(
   }
 
   if (tone === "low") {
-    if (stemGroup === "self") {
+    if (stemGroup === "companion") {
       return "오늘은 자신의 의견과 기준이 강해져 사람들과의 작은 차이도 크게 느껴질 수 있는 날이에요. 상대가 나와 다르게 행동하면 답답하게 느껴져 필요 이상의 거리감이 생길 가능성도 있습니다. 내 생각을 설명한 뒤에는 상대의 입장도 충분히 들을 시간을 가져보세요.";
     }
 
     return "상대가 무심코 한 말도 평소보다 오래 마음에 남을 수 있어요. 별다른 의도가 없는 표현까지 크게 받아들이면 관계가 불필요하게 복잡해질 수 있습니다. 바로 판단하기보다 어떤 뜻이었는지 차분하게 확인해두면 좋습니다.";
   }
 
-  if (
-    stemGroup === "wealth" ||
-    stemGroup === "expression"
-  ) {
+  if (stemGroup === "wealth" || stemGroup === "expression") {
     return "평소에는 흘려들었던 이야기에서 지금 필요한 정보나 새로운 방법을 알게 될 수 있어요. 사람을 많이 만나기보다 편안하게 대화를 이어가면, 누구와 이야기를 더 나눌지도 자연스럽게 보일 수 있습니다.";
   }
 
-  if (
-    stemGroup === "responsibility" ||
-    stemGroup === "resource"
-  ) {
+  if (stemGroup === "officer" || stemGroup === "resource") {
     return "오늘은 새로운 관계를 넓히기보다 이미 알고 지내는 사람들과 신뢰를 쌓는 데 더 의미가 있는 날이에요. 상대의 말을 충분히 듣고 약속이나 기본적인 예의를 지키는 모습이 좋은 인상으로 남을 수 있습니다. 관계를 서두르기보다 지금 이어지고 있는 인연을 조금 더 정성스럽게 살펴보는 편이 좋습니다.";
   }
 
   return "오늘은 사람들과 함께 있을 때도 자신의 생각과 기준이 분명하게 드러날 수 있는 날이에요. 상대가 나와 다른 방식으로 행동하면 답답하게 느껴질 수 있지만 꼭 어느 한쪽이 틀린 것은 아닐 수 있습니다. 내 의견을 분명하게 전하되 상대의 방식을 인정할 수 있는 부분도 찾아보세요.";
 }
 
-/*
-  =============================
-  최종 상세 운세 생성
-  =============================
-*/
-
+// 최종 상세 운세 생성
 export function getTodayFortuneDetails({
   todayStemTenGod,
   todayBranchTenGod,
@@ -608,73 +413,37 @@ export function getTodayFortuneDetails({
     {
       title: "연애",
       icon: "💗",
-      comment: removeTodayPrefix(
-        getLoveDetail(
-          todayStemTenGod,
-          todayBranchTenGod,
-          scores.love
-        )
-      ),
+      comment: removeTodayPrefix(getLoveDetail(todayStemTenGod, todayBranchTenGod, scores.love)),
     },
-
     {
       title: "금전",
       icon: "💰",
-      comment: removeTodayPrefix(
-        getMoneyDetail(
-          todayStemTenGod,
-          todayBranchTenGod,
-          scores.money
-        )
-      ),
+      comment: removeTodayPrefix(getMoneyDetail(todayStemTenGod, todayBranchTenGod, scores.money)),
     },
-
     {
       title: "직장",
       icon: "💼",
       comment: removeTodayPrefix(
-        getCareerDetail(
-          todayStemTenGod,
-          todayBranchTenGod,
-          scores.career
-        )
+        getCareerDetail(todayStemTenGod, todayBranchTenGod, scores.career),
       ),
     },
-
     {
       title: "학업",
       icon: "📚",
-      comment: removeTodayPrefix(
-        getStudyDetail(
-          todayStemTenGod,
-          todayBranchTenGod,
-          scores.study
-        )
-      ),
+      comment: removeTodayPrefix(getStudyDetail(todayStemTenGod, todayBranchTenGod, scores.study)),
     },
-
     {
       title: "건강",
       icon: "🍀",
       comment: removeTodayPrefix(
-        getHealthDetail(
-          todayStemTenGod,
-          todayBranchTenGod,
-          strength,
-          scores.health
-        )
+        getHealthDetail(todayStemTenGod, todayBranchTenGod, strength, scores.health),
       ),
     },
-
     {
       title: "대인",
       icon: "🤝",
       comment: removeTodayPrefix(
-        getPeopleDetail(
-          todayStemTenGod,
-          todayBranchTenGod,
-          scores.people
-        )
+        getPeopleDetail(todayStemTenGod, todayBranchTenGod, scores.people),
       ),
     },
   ];

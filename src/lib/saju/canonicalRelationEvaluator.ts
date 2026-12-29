@@ -97,7 +97,7 @@ function buildGroupRelations<Key extends string>(
   });
 }
 
-/** Evaluates only the project's existing canonical relation tables. */
+// Evaluates only the project's existing canonical relation tables.
 export function evaluateCanonicalRelations<Key extends string>(input: {
   stems: CanonicalRelationEntry<Key>[];
   branches: CanonicalRelationEntry<Key>[];

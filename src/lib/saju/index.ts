@@ -1,4 +1,5 @@
 import type { SajuResult } from "ssaju";
+import { CONTROLLED_BY, ELEMENT_LABELS, GENERATED_BY, PILLAR_POSITIONS } from "./elements";
 import {
   calculateSajuWithBoundaryPolicies,
   getCanonicalPillarTexts,
@@ -12,30 +13,6 @@ import type {
 } from "./types";
 
 type FiveElements = { 목: number; 화: number; 토: number; 금: number; 수: number };
-type FiveElement = keyof FiveElements;
-
-const POSITIONS: PillarPosition[] = ["year", "month", "day", "hour"];
-const ELEMENT_KEY_TO_KO: Record<NormalizedFiveElement, FiveElement> = {
-  wood: "목",
-  fire: "화",
-  earth: "토",
-  metal: "금",
-  water: "수",
-};
-const RESOURCE_ELEMENT: Record<NormalizedFiveElement, NormalizedFiveElement> = {
-  wood: "water",
-  fire: "wood",
-  earth: "fire",
-  metal: "earth",
-  water: "metal",
-};
-const CONTROLLING_ELEMENT: Record<NormalizedFiveElement, NormalizedFiveElement> = {
-  wood: "metal",
-  fire: "water",
-  earth: "wood",
-  metal: "fire",
-  water: "earth",
-};
 
 function getTenGod(
   saju: NormalizedSaju,
@@ -60,7 +37,7 @@ function getTwelveStage(
 function toLegacyFiveElements(saju: NormalizedSaju): FiveElements {
   const result: FiveElements = { 목: 0, 화: 0, 토: 0, 금: 0, 수: 0 };
   for (const [element, count] of Object.entries(saju.elementDistribution)) {
-    result[ELEMENT_KEY_TO_KO[element as NormalizedFiveElement]] = count;
+    result[ELEMENT_LABELS[element as NormalizedFiveElement]] = count;
   }
   return result;
 }
@@ -76,8 +53,8 @@ function calculateLegacyDayStrength(
 
   if (monthElement === dayElement) score += 20;
   score += 10 * saju.elementDistribution[dayElement];
-  score += 8 * saju.elementDistribution[RESOURCE_ELEMENT[dayElement]];
-  score -= 8 * saju.elementDistribution[CONTROLLING_ELEMENT[dayElement]];
+  score += 8 * saju.elementDistribution[GENERATED_BY[dayElement]];
+  score -= 8 * saju.elementDistribution[CONTROLLED_BY[dayElement]];
 
   const monthStage = getTwelveStage(saju, "month", "bong");
   if (["건록", "제왕"].includes(monthStage)) score += 15;
@@ -115,9 +92,9 @@ export function getSaju(
   const actualRaw = policyResult.sources.actualAdjusted.raw;
   const dayHourRaw = policyResult.sources.dayHourReference.raw;
   const pillarTexts = getCanonicalPillarTexts(policyResult);
-  const visiblePositions = birthTimeUnknown ? POSITIONS.slice(0, 3) : POSITIONS;
+  const visiblePositions = birthTimeUnknown ? PILLAR_POSITIONS.slice(0, 3) : PILLAR_POSITIONS;
   const legacyDayStrength = calculateLegacyDayStrength(normalizedSaju);
-  const bongStages = Object.fromEntries(POSITIONS.map((position) => [
+  const bongStages = Object.fromEntries(PILLAR_POSITIONS.map((position) => [
     position,
     visiblePositions.includes(position)
       ? getTwelveStage(normalizedSaju, position, "bong")
@@ -135,7 +112,7 @@ export function getSaju(
     relationSals: normalizedSaju.relationSals,
   });
 
-  const tenGods = Object.fromEntries(POSITIONS.map((position) => [
+  const tenGods = Object.fromEntries(PILLAR_POSITIONS.map((position) => [
     position,
     visiblePositions.includes(position)
       ? {
@@ -147,7 +124,7 @@ export function getSaju(
 
   const stages12 = {
     bong: bongStages,
-    geo: Object.fromEntries(POSITIONS.map((position) => [
+    geo: Object.fromEntries(PILLAR_POSITIONS.map((position) => [
       position,
       visiblePositions.includes(position)
         ? getTwelveStage(normalizedSaju, position, "geo")

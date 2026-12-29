@@ -20,10 +20,8 @@ export type { StoneUnlockContent } from "./stoneContentPolicy";
 export type UnlockStoneContentInput = {
   userId: string;
   content: StoneUnlockContent;
-  /**
-   * An opaque request identifier that must be reused by the caller when the
-   * same logical request is retried. It is never used as the fingerprint.
-   */
+  // An opaque request identifier that must be reused by the caller when the
+  // same logical request is retried. It is never used as the fingerprint.
   requestId: string;
 };
 
@@ -77,10 +75,8 @@ function mapRepositoryError(error: unknown): never {
   throw error;
 }
 
-/**
- * Applies the server-owned v1 unlock policy, then delegates the entire atomic
- * balance/ledger/entitlement mutation to PostgreSQL through the repository.
- */
+// Applies the server-owned v1 unlock policy, then delegates the entire atomic
+// balance/ledger/entitlement mutation to PostgreSQL through the repository.
 export async function unlockStoneContent(
   input: UnlockStoneContentInput
 ): Promise<UnlockStoneContentResult> {

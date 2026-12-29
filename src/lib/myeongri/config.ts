@@ -1,4 +1,4 @@
-import type { FiveElement, HiddenStemRole, PillarPosition } from "../saju/types";
+import type { HiddenStemRole, PillarPosition } from "../saju/types";
 import type { StrengthLevel } from "./types";
 
 export const UNLOG_MYEONGRI_ENGINE_V1_ENABLED =
@@ -8,11 +8,9 @@ export const UNLOG_MYEONGRI_SHADOW_MODE_ENABLED =
 export const UNLOG_MYEONGRI_USE_FOR_READING =
   process.env.UNLOG_MYEONGRI_USE_FOR_READING === "true";
 
-/**
- * Candidate D is intentionally opt-in. `getSaju()` is also used by client
- * components, so the production switch must be a NEXT_PUBLIC value in order
- * to resolve to the same value in browser and server bundles.
- */
+// Candidate D is intentionally opt-in. `getSaju()` is also used by client
+// components, so the production switch must be a NEXT_PUBLIC value in order
+// to resolve to the same value in browser and server bundles.
 export const UNLOG_STRENGTH_D_PRODUCTION_V1_FLAG =
   "NEXT_PUBLIC_UNLOG_STRENGTH_D_PRODUCTION_V1" as const;
 
@@ -22,21 +20,12 @@ export function isUnlogStrengthDProductionV1Enabled(
   return value === "true";
 }
 
-export const GENERATES: Record<FiveElement, FiveElement> = {
-  wood: "fire", fire: "earth", earth: "metal", metal: "water", water: "wood",
-};
+export { CONTROLLED_BY, CONTROLS, GENERATED_BY, GENERATES } from "../saju/elements";
 
-export const GENERATED_BY: Record<FiveElement, FiveElement> = {
-  wood: "water", fire: "wood", earth: "fire", metal: "earth", water: "metal",
-};
-
-export const CONTROLS: Record<FiveElement, FiveElement> = {
-  wood: "earth", fire: "metal", earth: "water", metal: "wood", water: "fire",
-};
-
-export const CONTROLLED_BY: Record<FiveElement, FiveElement> = {
-  wood: "metal", fire: "water", earth: "wood", metal: "fire", water: "earth",
-};
+// 약한 쪽에서 강한 쪽 순서
+export const STRENGTH_LEVELS: StrengthLevel[] = [
+  "very_weak", "weak", "balanced_weak", "balanced", "balanced_strong", "strong", "very_strong",
+];
 
 export const STRENGTH_RULES = {
   baseScore: 50,

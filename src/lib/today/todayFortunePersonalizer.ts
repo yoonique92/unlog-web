@@ -29,7 +29,6 @@ type PersonalizeInput = {
 
 function countTenGods(tenGods: TenGods) {
   const counts: Record<string, number> = {};
-
   const values = [
     tenGods.year.stem,
     tenGods.year.branch,
@@ -68,7 +67,6 @@ export function personalizeTodayFortune({
   strength,
 }: PersonalizeInput): TodayFortune {
   const counts = countTenGods(tenGods);
-
   const companionCount = getCount(
     counts,
     ["비견", "겁재"]
@@ -96,10 +94,8 @@ export function personalizeTodayFortune({
 
   const personalizedFortunes =
     fortune.fortunes.map((item) => {
-      /*
-        ❤️ 연애운
-        표현성 + 관계 속 자기주도 성향을 참고
-      */
+      // ❤️ 연애운
+      // 표현성 + 관계 속 자기주도 성향을 참고
       if (item.title.includes("연애운")) {
         if (expressionCount >= 2) {
           return {
@@ -120,10 +116,8 @@ export function personalizeTodayFortune({
         return item;
       }
 
-      /*
-        💰 금전운
-        재성 + 겁재 성향 참고
-      */
+      // 💰 금전운
+      // 재성 + 겁재 성향 참고
       if (item.title.includes("금전운")) {
         if (wealthCount >= 2) {
           return {
@@ -144,10 +138,8 @@ export function personalizeTodayFortune({
         return item;
       }
 
-      /*
-        💼 직장운
-        관성 + 식상 참고
-      */
+      // 💼 직장운
+      // 관성 + 식상 참고
       if (item.title.includes("직장운")) {
         if (officerCount >= 2) {
           return {
@@ -168,10 +160,8 @@ export function personalizeTodayFortune({
         return item;
       }
 
-      /*
-        📚 학업운
-        인성 + 식상 참고
-      */
+      // 📚 학업운
+      // 인성 + 식상 참고
       if (item.title.includes("학업운")) {
         if (resourceCount >= 2) {
           return {
@@ -192,10 +182,8 @@ export function personalizeTodayFortune({
         return item;
       }
 
-      /*
-        🍀 건강운
-        신강/신약 + 오행 쏠림 참고
-      */
+      // 🍀 건강운
+      // 신강/신약 + 오행 쏠림 참고
       if (item.title.includes("건강운")) {
         const strongestElement =
           Object.entries(fiveElements).sort(
