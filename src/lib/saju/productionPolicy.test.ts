@@ -6,8 +6,8 @@ import { STRENGTH_VALIDATION_CASES } from "../../../project/tests/validation/str
 import { GOLDEN_CASES } from "../../../project/tests/golden/cases";
 import { calculateSajuWithBoundaryPolicies } from "./policyAdapter";
 import type { PillarPosition } from "./types";
+import { PILLAR_POSITIONS } from "./elements";
 
-const POSITIONS: PillarPosition[] = ["year", "month", "day", "hour"];
 const PREVIOUS_SPECIAL_SALS = new Set(["천을귀인", "도화살", "역마살", "화개살"]);
 const NEW_GWIIN_IDS = new Set(["cheon_deok_gwiin", "wol_deok_gwiin", "taegeuk_gwiin"]);
 const NEW_PHASE_TWO_IDS = new Set(["geonrok", "amrok", "biin_sal"]);
@@ -103,7 +103,7 @@ describe("production saju calculation policies", () => {
       testCase.gender ?? "female",
     );
 
-    for (const position of POSITIONS) {
+    for (const position of PILLAR_POSITIONS) {
       const actualIds = result.sals[position].sals
         .map((sal) => sal.id)
         .filter((id) => NEW_GWIIN_IDS.has(id));
@@ -134,7 +134,7 @@ describe("production saju calculation policies", () => {
       testCase.gender ?? "female",
     );
 
-    for (const position of POSITIONS) {
+    for (const position of PILLAR_POSITIONS) {
       const actualIds = result.sals[position].sals
         .map((sal) => sal.id)
         .filter((id) => NEW_PHASE_TWO_IDS.has(id));
@@ -195,7 +195,6 @@ describe("production saju calculation policies", () => {
     },
   ])("calculates canonical sals for $id", ({ birthDate, birthTime, gender, expected }) => {
     const result = getProductionSaju(birthDate, birthTime, "solar", gender);
-
     const legacySals = Object.fromEntries(
       Object.entries(result.sals).map(([position, sal]) => [position, {
         twelveSal: sal.twelveSal,
@@ -1235,7 +1234,7 @@ describe("production saju calculation policies", () => {
       hour: `${normalized.pillars.hour?.stem}${normalized.pillars.hour?.branch}`,
     });
 
-    for (const position of POSITIONS) {
+    for (const position of PILLAR_POSITIONS) {
       const pillar = normalized.pillars[position];
       if (!pillar) continue;
 

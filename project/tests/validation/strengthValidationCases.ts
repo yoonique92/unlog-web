@@ -1,17 +1,8 @@
 import type { StrengthLevel } from "../../../src/lib/myeongri/types";
+import { STRENGTH_LEVELS } from "../../../src/lib/myeongri/config";
 
 export type ValidationMatchStatus = "exact_match" | "near_miss" | "miss";
 export type StrengthBandDirection = "within" | "weaker" | "stronger";
-
-const STRENGTH_LEVEL_ORDER: StrengthLevel[] = [
-  "very_weak",
-  "weak",
-  "balanced_weak",
-  "balanced",
-  "balanced_strong",
-  "strong",
-  "very_strong",
-];
 
 const STRENGTH_LEVEL_MAX_SCORE: Record<StrengthLevel, number> = {
   very_weak: 20,
@@ -32,10 +23,8 @@ export interface CandidateDValidationEvaluation {
   status: ValidationMatchStatus;
 }
 
-/**
- * Validation의 정답 기준은 외부 판정 구간입니다.
- * A/D 점수는 현재 동결 공식의 회귀 관측값이며 명리 정답 점수가 아닙니다.
- */
+// Validation의 정답 기준은 외부 판정 구간입니다.
+// A/D 점수는 현재 동결 공식의 회귀 관측값이며 명리 정답 점수가 아닙니다.
 export const STRENGTH_VALIDATION_POLICY = Object.freeze({
   referenceBasis: "external_allowed_levels" as const,
   engineScoreMeaning: "observed_engine_output_not_ground_truth" as const,
@@ -56,9 +45,9 @@ export function evaluateCandidateDValidation(
   level: StrengthLevel,
   externalAllowedLevels: StrengthLevel[],
 ): CandidateDValidationEvaluation {
-  const candidateIndex = STRENGTH_LEVEL_ORDER.indexOf(level);
+  const candidateIndex = STRENGTH_LEVELS.indexOf(level);
   const allowedIndices = externalAllowedLevels.map((allowedLevel) =>
-    STRENGTH_LEVEL_ORDER.indexOf(allowedLevel),
+    STRENGTH_LEVELS.indexOf(allowedLevel),
   );
   const minimumAllowedIndex = Math.min(...allowedIndices);
   const maximumAllowedIndex = Math.max(...allowedIndices);
@@ -73,12 +62,12 @@ export function evaluateCandidateDValidation(
     : candidateIndex < minimumAllowedIndex
       ? minimumAllowedIndex - candidateIndex
       : candidateIndex - maximumAllowedIndex;
-  const strongestAllowedLevel = STRENGTH_LEVEL_ORDER[maximumAllowedIndex];
+  const strongestAllowedLevel = STRENGTH_LEVELS[maximumAllowedIndex];
   const lowerBoundary =
     minimumAllowedIndex === 0
       ? 0
       : STRENGTH_LEVEL_MAX_SCORE[
-          STRENGTH_LEVEL_ORDER[minimumAllowedIndex - 1]
+          STRENGTH_LEVELS[minimumAllowedIndex - 1]
         ] + 1;
   const upperBoundary = STRENGTH_LEVEL_MAX_SCORE[strongestAllowedLevel];
   const boundaryPointDistance = exactMatch
@@ -178,10 +167,8 @@ export interface ExtremeStrengthReferenceCase {
   notes: string;
 }
 
-/**
- * 후보 D 고정 이후 처음 보는 사례만 추가하는 누적 validation dataset입니다.
- * Calibration 사례와 섞거나 후보 D 튜닝에 사용하지 않습니다.
- */
+// 후보 D 고정 이후 처음 보는 사례만 추가하는 누적 validation dataset입니다.
+// Calibration 사례와 섞거나 후보 D 튜닝에 사용하지 않습니다.
 export const STRENGTH_VALIDATION_CASES: StrengthValidationCase[] = [
   {
     id: "STRENGTH-VALIDATION-001",
@@ -738,7 +725,7 @@ export const STRENGTH_VALIDATION_CASES: StrengthValidationCase[] = [
   },
 ];
 
-/** 아직 정식 번호를 부여하거나 A/D 평가에 포함하지 않는 예비 validation 후보입니다. */
+// 아직 정식 번호를 부여하거나 A/D 평가에 포함하지 않는 예비 validation 후보입니다.
 export const PRELIMINARY_STRENGTH_VALIDATION_CANDIDATES: PreliminaryStrengthValidationCandidate[] = [
   {
     id: "STRENGTH-PRELIMINARY-001",
@@ -764,7 +751,7 @@ export const PRELIMINARY_STRENGTH_VALIDATION_CANDIDATES: PreliminaryStrengthVali
   },
 ];
 
-/** 공식 validation 집계와 후보 D 보정에서 제외하는 극단 대표 선정용 외부 참고 자료입니다. */
+// 공식 validation 집계와 후보 D 보정에서 제외하는 극단 대표 선정용 외부 참고 자료입니다.
 export const EXTREME_STRENGTH_REFERENCE_CASES: ExtremeStrengthReferenceCase[] = [
   {
     id: "STRENGTH-EXTREME-REFERENCE-A",
@@ -814,7 +801,7 @@ export const EXTREME_STRENGTH_REFERENCE_CASES: ExtremeStrengthReferenceCase[] = 
   },
 ];
 
-/** 사용자와 공유하는 누적 A/D 비교표의 단일 원천입니다. */
+// 사용자와 공유하는 누적 A/D 비교표의 단일 원천입니다.
 export const STRENGTH_COMPARISON_TABLE: StrengthComparisonRow[] =
   STRENGTH_VALIDATION_CASES.map((validationCase) => ({
     case: validationCase.id,
