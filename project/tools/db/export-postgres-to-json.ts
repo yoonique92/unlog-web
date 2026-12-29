@@ -1,9 +1,9 @@
-import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import nextEnv from "@next/env";
 import postgres from "postgres";
+import { readJsonArray, sha256 } from "./jsonChecks.ts";
 
 type AuthProvider = "kakao" | "naver" | "google";
 type CalendarType = "solar" | "lunar";
@@ -154,14 +154,6 @@ function sameArrayOrder<T>(
   );
 }
 
-async function readJsonArray(fileName: string): Promise<JsonObject[]> {
-  const parsed: unknown = JSON.parse(
-    await readFile(path.join(productionDataDirectory, fileName), "utf8")
-  );
-  if (!Array.isArray(parsed)) throw new Error(`${fileName} is not a JSON array.`);
-  return parsed as JsonObject[];
-}
-
 function normalizeCurrentUsers(rows: JsonObject[]): LegacyUser[] {
   return rows.map((row) => {
     const profile = row.sajuProfile as JsonObject | undefined;
@@ -255,10 +247,6 @@ function requireSnapshot(row: FriendConnectionRow) {
   if (required.some((value) => value === null) || row.birth_time_unknown === null) {
     throw new Error(`Connection ${row.id} has no complete snapshot profile.`);
   }
-}
-
-function sha256(value: string) {
-  return createHash("sha256").update(value).digest("hex");
 }
 
 async function main() {
@@ -431,9 +419,9 @@ async function main() {
 
     const [currentUsersRaw, currentInvitesRaw, currentConnectionsRaw] =
       await Promise.all([
-        readJsonArray("users.json"),
-        readJsonArray("friend-invites.json"),
-        readJsonArray("friend-connections.json"),
+        readJsonArray<JsonObject>("users.json"),
+        readJsonArray<JsonObject>("friend-invites.json"),
+        readJsonArray<JsonObject>("friend-connections.json"),
       ]);
     const currentUsers = normalizeCurrentUsers(currentUsersRaw);
     const validUserIds = new Set(currentUsers.map((user) => user.id));
