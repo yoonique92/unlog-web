@@ -76,15 +76,15 @@ try {
     });
     await check(tag + "friends / five images / count / invite / list / popup", async () => {
       await open("friends/");
-      await page.getByRole("heading", { name: "나의 프렌즈" }).waitFor();
-      assert.equal((await page.locator('[aria-label="친구 수"]').innerText()).trim(), "5");
+      await page.getByRole("heading", { name: "오늘의 찰떡 궁합" }).waitFor();
+      await page.getByRole("heading", { name: "친구 5", exact: true }).waitFor();
       await page.getByRole("button", { name: "+ 친구 초대" }).waitFor();
       for (const name of ["푸름", "해나", "토리", "은결", "하람"]) {
         const image = page.locator('img[alt="' + name + '"][src*="preview-v2/"]').first();
         await loaded(image);
       }
-      await page.getByRole("heading", { name: "친구 목록" }).waitFor();
-      await page.locator('img[alt="푸름"][src*="preview-v2/"]').first().click();
+      await page.getByRole("button", { name: "궁합 확인하기", exact: true }).waitFor();
+      await page.getByRole("region", { name: "친구 목록" }).getByRole("button", { name: /^푸름/ }).click();
       await page.getByRole("button", { name: "오늘의 궁합 확인하기" }).waitFor();
       await page.getByRole("button", { name: "×", exact: true }).click();
     });
