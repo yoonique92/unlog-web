@@ -100,7 +100,7 @@ describe("yearly AI server", () => {
     const clean = "일을 하나씩 정리해보세요.";
     const awkward = "기회을 살펴보세요.";
 
-    async function run(outputs: (string | null)[]) {
+    async function run(outputs: (string | null)[], kind: "preview" | "paid" = "paid") {
       const bodies: { instructions: string; input: string }[] = [];
       vi.stubEnv("OPENAI_API_KEY", "mock-only");
       vi.stubGlobal("fetch", async (_url: unknown, init: RequestInit) => {
@@ -111,7 +111,7 @@ describe("yearly AI server", () => {
           content: [{ type: "output_text", text: JSON.stringify({ text, basis: ["근거"] }) }] }] });
       });
       try {
-        const outcome = await generateReviewedReading("preview", { year: 2027 }, parse, fields)
+        const outcome = await generateReviewedReading(kind, { year: 2027 }, parse, fields)
           .then(({ result }) => result, () => "실패");
         return { outcome, bodies };
       } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
@@ -130,6 +130,11 @@ describe("yearly AI server", () => {
       expect(JSON.parse(bodies[1].input).revision).toMatchObject({
         previous: { text: awkward }, issues: [expect.stringContaining("기회을")],
       });
+    });
+
+    it("무료 미리보기는 형식이 틀렸을 때만 다시 쓴다", async () => {
+      expect((await run([awkward, clean], "preview")).bodies).toHaveLength(1);
+      expect((await run(["", clean], "preview")).outcome).toBe(clean);
     });
 
     it("다시 쓰기가 실패하거나 나아지지 않으면 첫 결과를 쓴다", async () => {
@@ -204,6 +209,22 @@ describe("yearly AI server", () => {
         expect(await getYearlyFortunePreviewForUser(id,2027,other)).toMatchObject({preview:{text:expect.any(String)}});
         expect(await getYearlyFortuneForUser(id,2027,other)).toMatchObject({interpretation:expect.any(Object)});
         expect(await sql`select * from public.yearly_readings where user_id=${id} and love='engaged'`).toHaveLength(0);
+
+        // 실패한 무료 생성은 다시 요청하지 않고, 하루 한도를 넘으면 유료 풀이만 만든다.
+        http.mockClear();
+        const failing = vi.fn(async()=>new Response("unavailable",{status:503}));
+        vi.stubGlobal("fetch",failing);
+        await getYearlyFortunePreviewForUser(id,2027,other);
+        await getYearlyFortunePreviewForUser(id,2027,other);
+        expect(failing).toHaveBeenCalledTimes(1);
+        vi.stubGlobal("fetch",http);
+        vi.stubEnv("UNLOG_DAILY_PREVIEW_LIMIT","0");
+        const limited={love:"married",career:"homemaker"} as const;
+        const fallback=await getYearlyFortunePreviewForUser(id,2027,limited);
+        expect(fallback).not.toHaveProperty("preview.ai");
+        expect(http).not.toHaveBeenCalled();
+        expect(await getYearlyFortuneForUser(id,2027,limited)).toHaveProperty("detail");
+        expect(http).toHaveBeenCalledTimes(2);
       }
     } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); await closePostgresClient(); }
   }, 900000);

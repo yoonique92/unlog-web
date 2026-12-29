@@ -22,8 +22,10 @@ npm run dev
 | `KAKAO_*`, `NAVER_*`, `GOOGLE_*` | 소셜 로그인 |
 | `NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY` | 카카오톡 친구 초대 |
 | `OPENAI_API_KEY` | AI 신년운세. 없으면 기본 풀이로 동작 |
+| `UNLOG_DAILY_PREVIEW_LIMIT` | 무료 AI 미리보기를 서비스 전체에서 하루에 만드는 횟수. 기본 30, `0`이면 끔 |
+| `OPENAI_PREVIEW_MODEL` | 무료 미리보기에만 쓸 모델. 비우면 유료 풀이와 같은 모델 |
 | `NEXT_PUBLIC_UNLOG_STRENGTH_D_PRODUCTION_V1=true` | 신강·신약 공식 `D_FROZEN_V1`. 운영 필수 |
-| `NEXT_PUBLIC_UNLOG_TEST_TOOLS=true` | `/test/saju` 공개. 테스트 배포 전용 |
+| `NEXT_PUBLIC_UNLOG_TEST_TOOLS=true` | `/test/saju`와 테스트 정보 목록 공개. 테스트 배포 전용 |
 
 `NEXT_PUBLIC_` 값은 빌드할 때 들어가므로 바꾼 뒤 다시 빌드하고 배포합니다. 신강·신약 값이 빠지면 기존 ssaju 공식으로 계산됩니다.
 
@@ -35,6 +37,7 @@ npm run lint
 npm run build
 ```
 
+- **테스트 정보 목록**: 테스트 배포를 PC에서 열면 휴대폰 화면 왼쪽에 나옵니다. 누른 정보가 앱에 들어가 로그인, DB, AI 없이 무료 화면을 확인할 수 있습니다.
 - **사주 일관성**: `/test/saju`에서 버튼을 누르면 같은 정보로 100번 계산해 결과를 비교합니다.
 - **테스트 계정**: 테스트 DB에 `db/migrations`를 번호순으로 적용한 뒤 발급합니다. 1번 양력, 2번 음력, 3번 시간 모름, 4번 신규 사용자입니다. 끝나면 `issue`를 `remove`로 바꿔 지웁니다.
 
