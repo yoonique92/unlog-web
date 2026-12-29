@@ -4,7 +4,7 @@ import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft } from "../../../components/common/icons";
 
-import type { UnlogUser } from "../../../lib/user/user";
+import { parseSavedUser, SAVED_USER_KEY } from "../../../lib/user/savedUser";
 import SajuManse from "../../../components/saju/SajuManse";
 
 const subscribeToProfile = (onChange: () => void) => {
@@ -12,24 +12,15 @@ const subscribeToProfile = (onChange: () => void) => {
   return () => window.removeEventListener("storage", onChange);
 };
 
-function parseUser(savedProfile: string | null | undefined): UnlogUser | null {
-  if (!savedProfile) return null;
-  try {
-    return JSON.parse(savedProfile) as UnlogUser;
-  } catch {
-    return null;
-  }
-}
-
 export default function SajuDetailPage() {
   const router = useRouter();
   // undefined는 서버에서 그린 화면이라 아직 저장된 정보를 모르는 상태다.
   const savedProfile = useSyncExternalStore(
     subscribeToProfile,
-    () => localStorage.getItem("unlog-user"),
+    () => localStorage.getItem(SAVED_USER_KEY),
     () => undefined,
   );
-  const user = useMemo(() => parseUser(savedProfile), [savedProfile]);
+  const user = useMemo(() => parseSavedUser(savedProfile), [savedProfile]);
 
   useEffect(() => {
     if (savedProfile !== undefined && !user) router.replace("/saju");
@@ -49,7 +40,6 @@ export default function SajuDetailPage() {
           </button>
           <h1 className="ml-1 text-[17px] font-extrabold text-[#20185B]">사주 풀이</h1>
         </header>
-
         <div className="px-5 pt-5">
           {user ? (
             <SajuManse user={user} />

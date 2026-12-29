@@ -1,5 +1,5 @@
 import type { UnlogUser } from "../../lib/user/user";
-import { getSaju } from "../../lib/saju";
+import { calculateUserSaju } from "../../lib/user/userSaju";
 
 const fiveElementBackgrounds: Record<string, string> = {
   목: "#D6EDDC",
@@ -33,14 +33,7 @@ export default function SajuManse({
   yearlyContext,
 }: SajuManseProps) {
   const isYearly = variant === "yearly";
-  const saju = getSaju(
-    user.birthDate,
-    String(user.birthHour),
-    String(user.birthMinute),
-    user.calendarType,
-    user.gender,
-    Boolean(user.birthTimeUnknown)
-  );
+  const saju = calculateUserSaju(user);
   const [birthYear, birthMonth, birthDay] = user.birthDate
     .split("-")
     .map(Number);

@@ -13,21 +13,13 @@ import {
   type LoginProvider,
 } from "../../lib/auth/providers";
 import type { UnlogUser } from "../../lib/user/user";
-import { getSaju } from "../../lib/saju";
+import { clearSavedUser } from "../../lib/user/savedUser";
+import { getUserSaju } from "../../lib/user/userSaju";
 import { getDayPillarCharacterName } from "../../lib/saju/dayPillarCharacter";
 
-type MyUser = {
-  id: string;
-  name: string;
-  provider: LoginProvider;
-  providers: LoginProvider[];
-};
+type MyUser = { id: string; name: string; provider: LoginProvider; providers: LoginProvider[] };
 
-type SajuSummary = {
-  dayPillarName: string;
-  birthLabel: string;
-  timeLabel: string;
-};
+type SajuSummary = { dayPillarName: string; birthLabel: string; timeLabel: string };
 
 function readLinkResult() {
   const params = new URLSearchParams(window.location.search);
@@ -36,6 +28,27 @@ function readLinkResult() {
 
   if (isLoginProvider(linked)) return `${PROVIDER_NAMES[linked]} 로그인을 연결했어요.`;
   return linkError ? getLinkErrorMessage(linkError) : "";
+}
+
+function createSajuSummary(profile: Partial<UnlogUser> | null): SajuSummary | null {
+  try {
+    const saju = getUserSaju(profile);
+    if (!saju || !profile?.birthDate) return null;
+
+    const dayPillarName = getDayPillarCharacterName(`${saju.dayStem}${saju.dayBranch}`);
+    const [year, month, day] = profile.birthDate.split("-").map(Number);
+    if (!dayPillarName || !year || !month || !day) return null;
+
+    const calendarLabel = profile.calendarType === "solar" ? "양력" : "음력";
+    return {
+      dayPillarName,
+      birthLabel: `${calendarLabel} | ${year}. ${month}. ${day}`,
+      timeLabel: profile.birthTimeUnknown ? "시간모름" : `${saju.pillars.hour.slice(-1)}시`,
+    };
+  } catch (error) {
+    console.error("마이페이지 사주 정보 확인 실패:", error);
+    return null;
+  }
 }
 
 export default function MyPage() {
@@ -59,58 +72,8 @@ export default function MyPage() {
         }
 
         setUser(data.user as MyUser);
-
         setLinkMessage(readLinkResult());
-
-        const accountSajuProfile = data.user.sajuProfile;
-
-        if (accountSajuProfile) {
-          try {
-            const sajuUser = {
-              name: data.user.name,
-              ...accountSajuProfile,
-            } as UnlogUser;
-
-            if (
-              sajuUser.birthDate &&
-              sajuUser.birthHour !== undefined &&
-              sajuUser.birthMinute !== undefined &&
-              sajuUser.calendarType &&
-              sajuUser.gender
-            ) {
-              const saju = getSaju(
-                sajuUser.birthDate,
-                String(sajuUser.birthHour),
-                String(sajuUser.birthMinute),
-                sajuUser.calendarType,
-                sajuUser.gender,
-                Boolean(sajuUser.birthTimeUnknown)
-              );
-              const dayPillarName = getDayPillarCharacterName(
-                `${saju.dayStem}${saju.dayBranch}`
-              );
-              const [year, month, day] = sajuUser.birthDate
-                .split("-")
-                .map(Number);
-              const hourBranch = saju.pillars.hour.slice(-1);
-              const timeLabel = sajuUser.birthTimeUnknown
-                ? "시간모름"
-                : `${hourBranch}시`;
-
-              if (dayPillarName && year && month && day) {
-                setSajuSummary({
-                  dayPillarName,
-                  birthLabel: `${
-                    sajuUser.calendarType === "solar" ? "양력" : "음력"
-                  } | ${year}. ${month}. ${day}`,
-                  timeLabel,
-                });
-              }
-            }
-          } catch (error) {
-            console.error("마이페이지 사주 정보 확인 실패:", error);
-          }
-        }
+        setSajuSummary(createSajuSummary(data.user.sajuProfile));
       } catch {
         router.replace("/login");
       } finally {
@@ -157,9 +120,7 @@ export default function MyPage() {
         throw new Error("로그아웃 요청에 실패했습니다.");
       }
 
-      localStorage.removeItem("unlog-user-id");
-      localStorage.removeItem("unlog-account");
-      localStorage.removeItem("unlog-user");
+      clearSavedUser();
       router.replace("/");
       router.refresh();
     } catch (error) {
@@ -180,11 +141,8 @@ export default function MyPage() {
           >
             <ChevronLeft size={24} strokeWidth={1.8} />
           </Link>
-          <h1 className="text-[18px] font-extrabold tracking-[0.08em] text-[#241B63]">
-            MY
-          </h1>
+          <h1 className="text-[18px] font-extrabold tracking-[0.08em] text-[#241B63]">MY</h1>
         </header>
-
         <div className="px-5 pt-6">
           <section className="px-1 py-3">
             {loading ? (
@@ -227,17 +185,13 @@ export default function MyPage() {
               </div>
             ) : null}
           </section>
-
           <section className="mt-5 overflow-hidden rounded-[22px] bg-white shadow-[0_8px_24px_rgba(77,60,138,0.06)]">
             <div className="border-b border-[#EEEAF4] px-5 py-4">
               <h2 className="text-[15px] font-extrabold text-[#393344]">계정</h2>
             </div>
             <ul className="py-2">
               {AUTH_PROVIDERS.map((provider) => (
-                <li
-                  key={provider}
-                  className="flex min-h-[52px] items-center justify-between px-5"
-                >
+                <li key={provider} className="flex min-h-[52px] items-center justify-between px-5">
                   <span className="text-[14px] font-medium text-[#393344]">
                     {PROVIDER_NAMES[provider]}
                   </span>
@@ -272,7 +226,6 @@ export default function MyPage() {
               {linkMessage}
             </p>
           </section>
-
           <section className="mt-5 overflow-hidden rounded-[22px] bg-white shadow-[0_8px_24px_rgba(77,60,138,0.06)]">
             <button
               type="button"

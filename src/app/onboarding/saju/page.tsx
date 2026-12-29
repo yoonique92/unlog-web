@@ -2,9 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import BirthDateInput, {
-  isValidBirthDate,
-} from "../../../components/common/BirthDateInput";
+import BirthDateInput, { isValidBirthDate } from "../../../components/common/BirthDateInput";
+import NameInput from "../../../components/common/NameInput";
+import OptionButtons, {
+  CALENDAR_OPTIONS,
+  GENDER_OPTIONS,
+} from "../../../components/common/OptionButtons";
+import { SAVED_ACCOUNT_KEY, saveUser } from "../../../lib/user/savedUser";
 
 type CalendarType = "solar" | "lunar";
 type Gender = "female" | "male";
@@ -19,7 +23,6 @@ export default function SajuOnboardingPage() {
   const [calendarType, setCalendarType] = useState<CalendarType>("solar");
   const [gender, setGender] = useState<Gender | "">("");
   const [saving, setSaving] = useState(false);
-
   const handleSubmit = async () => {
     if (!name.trim()) {
       alert("이름을 입력해주세요.");
@@ -77,40 +80,19 @@ export default function SajuOnboardingPage() {
           throw new Error(data?.error || "사주 정보를 저장하지 못했습니다.");
         }
 
-        const account = JSON.parse(localStorage.getItem("unlog-account") ?? "null");
-        localStorage.setItem(
-          "unlog-account",
-          JSON.stringify({ ...account, name: profile.name })
-        );
+        const account = JSON.parse(localStorage.getItem(SAVED_ACCOUNT_KEY) ?? "null");
+        localStorage.setItem(SAVED_ACCOUNT_KEY, JSON.stringify({ ...account, name: profile.name }));
       }
 
-      localStorage.setItem("unlog-user", JSON.stringify(profile));
+      saveUser(profile);
       router.replace("/");
       if (process.env.NEXT_PUBLIC_UNLOG_PAGES !== "true") router.refresh();
     } catch (error) {
       console.error("가입 사주 정보 저장 실패:", error);
-      alert(
-        error instanceof Error
-          ? error.message
-          : "사주 정보를 저장하지 못했습니다."
-      );
+      alert(error instanceof Error ? error.message : "사주 정보를 저장하지 못했습니다.");
       setSaving(false);
     }
   };
-
-  const optionClass = (selected: boolean) =>
-    `rounded-[14px] border py-[11px] text-[14px] font-bold transition ${
-      selected
-        ? "border-[#7659E6] bg-[#F0EBFF] text-[#6045D0]"
-        : "border-[#E5E0F2] bg-[#FAF9FD] text-[#77717E]"
-    }`;
-
-  const calendarOptionClass = (selected: boolean) =>
-    `rounded-[14px] border py-[11px] text-[14px] font-bold ${
-      selected
-        ? "border-[#7659E6] bg-[#F0EBFF] text-[#6045D0]"
-        : "border-[#E5E0F2] bg-[#FAF9FD] text-[#77717E]"
-    }`;
 
   return (
     <main className="min-h-full bg-[#F5F2FF] px-5 py-10">
@@ -122,30 +104,16 @@ export default function SajuOnboardingPage() {
           </h1>
           <p className="mt-3 text-[14px] font-medium leading-[1.7] text-[#918B99]">
             매일 달라지는 나의 운과
-            <br />함께라서 더 궁금한 우리 사이를 만나보세요
+            <br />
+            함께라서 더 궁금한 우리 사이를 만나보세요
           </p>
         </div>
-
         <section className="mt-7 rounded-[26px] bg-white px-5 py-6 shadow-[0_10px_30px_rgba(77,60,138,0.08)]">
-          <label className="text-[13px] font-bold text-[#393344]">이름</label>
-          <input
-            type="text"
-            value={name}
-            onChange={(event) =>
-              setName(Array.from(event.target.value).slice(0, 6).join(""))
-            }
-            maxLength={6}
-            placeholder="이름을 입력해주세요"
-            className="mt-2 w-full rounded-[14px] border border-[#E5E0F2] bg-[#FAF9FD] px-4 py-[12px] text-[15px] outline-none focus:border-[#8068E7]"
-          />
-
+          <NameInput value={name} onChange={setName} />
           <label className="mt-5 block text-[13px] font-bold text-[#393344]">생년월일</label>
           <BirthDateInput className="mt-2" onChange={setBirthDate} />
-
           <div className="mt-5 flex items-center justify-between">
-            <label className="text-[13px] font-bold text-[#393344]">
-              태어난 시간
-            </label>
+            <label className="text-[13px] font-bold text-[#393344]">태어난 시간</label>
             <button
               type="button"
               onClick={() => {
@@ -163,66 +131,32 @@ export default function SajuOnboardingPage() {
             </button>
           </div>
           <div className="mt-2 grid grid-cols-2 gap-2">
-            <input
-              type="number"
-              inputMode="numeric"
-              min="0"
-              max="23"
-              placeholder="시"
-              value={birthHour}
-              disabled={birthTimeUnknown}
-              onChange={(event) => setBirthHour(event.target.value)}
-              className="rounded-[14px] border border-[#E5E0F2] bg-[#FAF9FD] px-4 py-[12px] text-center text-[15px] outline-none focus:border-[#8068E7] disabled:cursor-not-allowed disabled:bg-[#EFEDF3] disabled:text-[#B8B3BF]"
-            />
-            <input
-              type="number"
-              inputMode="numeric"
-              min="0"
-              max="59"
-              placeholder="분"
-              value={birthMinute}
-              disabled={birthTimeUnknown}
-              onChange={(event) => setBirthMinute(event.target.value)}
-              className="rounded-[14px] border border-[#E5E0F2] bg-[#FAF9FD] px-4 py-[12px] text-center text-[15px] outline-none focus:border-[#8068E7] disabled:cursor-not-allowed disabled:bg-[#EFEDF3] disabled:text-[#B8B3BF]"
-            />
+            {[
+              { placeholder: "시", max: 23, value: birthHour, onChange: setBirthHour },
+              { placeholder: "분", max: 59, value: birthMinute, onChange: setBirthMinute },
+            ].map(({ placeholder, max, value, onChange }) => (
+              <input
+                key={placeholder}
+                type="number"
+                inputMode="numeric"
+                min="0"
+                max={max}
+                placeholder={placeholder}
+                value={value}
+                disabled={birthTimeUnknown}
+                onChange={(event) => onChange(event.target.value)}
+                className="rounded-[14px] border border-[#E5E0F2] bg-[#FAF9FD] px-4 py-[12px] text-center text-[15px] outline-none focus:border-[#8068E7] disabled:cursor-not-allowed disabled:bg-[#EFEDF3] disabled:text-[#B8B3BF]"
+              />
+            ))}
           </div>
-
           <p className="mt-5 text-[13px] font-bold text-[#393344]">달력 기준</p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => setCalendarType("solar")}
-              className={calendarOptionClass(calendarType === "solar")}
-            >
-              양력
-            </button>
-            <button
-              type="button"
-              onClick={() => setCalendarType("lunar")}
-              className={calendarOptionClass(calendarType === "lunar")}
-            >
-              음력
-            </button>
-          </div>
-
+          <OptionButtons
+            options={CALENDAR_OPTIONS}
+            selected={calendarType}
+            onSelect={setCalendarType}
+          />
           <p className="mt-5 text-[13px] font-bold text-[#393344]">성별</p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => setGender("female")}
-              className={optionClass(gender === "female")}
-            >
-              여성
-            </button>
-            <button
-              type="button"
-              onClick={() => setGender("male")}
-              className={optionClass(gender === "male")}
-            >
-              남성
-            </button>
-          </div>
-
+          <OptionButtons options={GENDER_OPTIONS} selected={gender} onSelect={setGender} />
           <button
             type="button"
             onClick={handleSubmit}

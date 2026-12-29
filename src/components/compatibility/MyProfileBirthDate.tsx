@@ -2,14 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-import type { UnlogUser } from "../../lib/user/user";
+import { parseSavedUser, SAVED_USER_KEY } from "../../lib/user/savedUser";
 
 export default function MyProfileBirthDate() {
   const [savedProfile, setSavedProfile] = useState<string | null>(null);
 
   useEffect(() => {
     const updateProfile = () => {
-      setSavedProfile(localStorage.getItem("unlog-user"));
+      setSavedProfile(localStorage.getItem(SAVED_USER_KEY));
     };
 
     updateProfile();
@@ -18,22 +18,18 @@ export default function MyProfileBirthDate() {
   }, []);
 
   const birthDate = useMemo(() => {
-    if (!savedProfile) return null;
+    const user = parseSavedUser(savedProfile);
+    if (typeof user?.birthDate !== "string") return null;
 
-    try {
-      const user = JSON.parse(savedProfile) as UnlogUser;
-      const [year, month, day] = user.birthDate.split("-").map(Number);
-      if (!year || !month || !day) return null;
+    const [year, month, day] = user.birthDate.split("-").map(Number);
+    if (!year || !month || !day) return null;
 
-      const calendarLabel = user.calendarType === "lunar" ? "음력" : "양력";
-      const timeLabel = user.birthTimeUnknown
-        ? "시간 모름"
-        : `${user.birthHour}시 ${String(user.birthMinute).padStart(2, "0")}분`;
+    const calendarLabel = user.calendarType === "lunar" ? "음력" : "양력";
+    const timeLabel = user.birthTimeUnknown
+      ? "시간 모름"
+      : `${user.birthHour}시 ${String(user.birthMinute).padStart(2, "0")}분`;
 
-      return `${year}. ${month}. ${day} (${calendarLabel})\n${timeLabel}`;
-    } catch {
-      return null;
-    }
+    return `${year}. ${month}. ${day} (${calendarLabel})\n${timeLabel}`;
   }, [savedProfile]);
 
   const profileLabel = birthDate ?? (process.env.NEXT_PUBLIC_UNLOG_TEST_TOOLS === "true"

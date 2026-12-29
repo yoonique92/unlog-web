@@ -8,9 +8,9 @@ import { ChevronLeft, ChevronRight } from "../../components/common/icons";
 
 import MyProfileBirthDate from "../../components/compatibility/MyProfileBirthDate";
 import { PARTNER_STORAGE_KEY, parsePartner } from "../../lib/friends/compatibilityPartner";
-import { toKoreanDayPillar } from "../../lib/saju/dayPillarCharacter";
-import { getSaju } from "../../lib/saju";
+import { toKoreanPillar } from "../../lib/saju/dayPillarCharacter";
 import type { UnlogUser } from "../../lib/user/user";
+import { calculateUserSaju } from "../../lib/user/userSaju";
 
 const relationshipCards = [
   {
@@ -50,20 +50,13 @@ const TestPartnerPanel = process.env.NEXT_PUBLIC_UNLOG_TEST_TOOLS === "true"
 const subscribeNothing = () => () => {};
 
 function relationshipPath(partner: UnlogUser) {
-  const saju = getSaju(
-    partner.birthDate,
-    String(partner.birthHour),
-    String(partner.birthMinute),
-    partner.calendarType,
-    partner.gender,
-    Boolean(partner.birthTimeUnknown),
-  );
+  const saju = calculateUserSaju(partner);
   const params = new URLSearchParams({
     name: partner.name,
-    dayPillar: toKoreanDayPillar(saju.dayStem, saju.dayBranch),
+    dayPillar: toKoreanPillar(`${saju.dayStem}${saju.dayBranch}`),
     image: partner.gender === "female"
-      ? "/image/friends/tiger_character_women.png"
-      : "/image/friends/dragon_character_men.png",
+      ? "/image/friends/tiger_character_women.webp"
+      : "/image/friends/dragon_character_men.webp",
     pillars: JSON.stringify(saju.pillars),
   });
   return `/friends/relationship?${params}`;
@@ -127,7 +120,6 @@ export default function CompatibilityPage() {
   return (
     <main className="min-h-full bg-[#DCD8FF]">
       <div className="relative mx-auto min-h-full w-full overflow-hidden bg-white pb-6">
-
         <div className="px-5 pb-6">
           <section className="@container relative -mx-5 aspect-[43/32] overflow-visible bg-[#DCEEFF] px-5 py-5">
             <Image
@@ -139,12 +131,10 @@ export default function CompatibilityPage() {
               sizes="430px"
               className="object-cover"
             />
-
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[46%] bg-gradient-to-b from-transparent via-white/35 to-white"
             />
-
             <div className="absolute inset-y-0 left-7 z-10 flex max-w-[58%] -translate-y-[20cqw] items-center">
               <div>
                 <p className="text-[clamp(8px,2.8cqw,11px)] font-bold tracking-[-0.02em] text-white/75">
@@ -158,7 +148,6 @@ export default function CompatibilityPage() {
               </div>
             </div>
           </section>
-
           <div className="compatibility-card-enter relative z-20 -mt-[38%] rounded-[18px] border border-white/80 bg-white/70 px-5 pb-7 pt-6 shadow-[0_8px_24px_rgba(76,119,163,0.10)] backdrop-blur-[3px]">
             <h2 className="flex items-center gap-1.5 text-[18px] font-extrabold tracking-[-0.03em] text-[#283F68] sm:text-[16px]">
               <svg
@@ -192,7 +181,6 @@ export default function CompatibilityPage() {
                 </div>
                 <MyProfileBirthDate />
               </div>
-
               <div className="relative mb-8 h-12 w-[25%] max-w-[88px] shrink-0 overflow-hidden sm:h-10 sm:max-w-20">
                 <Image
                   src="/image/compatibility/compatibility-heart-connector.webp"
@@ -203,7 +191,6 @@ export default function CompatibilityPage() {
                   className="object-cover"
                 />
               </div>
-
               <button
                 type="button"
                 onClick={() => setIsPartnerFormOpen(true)}
@@ -226,7 +213,6 @@ export default function CompatibilityPage() {
             >
               궁합 보러가기
             </button>
-
             <section className="mt-[42px] sm:mt-[38px]" aria-label="우리 사이 비밀노트">
               <div className="flex items-center justify-center gap-2">
                 <div className="relative h-[24px] min-w-0 flex-1 overflow-hidden">
@@ -253,7 +239,6 @@ export default function CompatibilityPage() {
                   />
                 </div>
               </div>
-
               <div className="relative -mx-5 mt-4">
                 <div
                   ref={relationshipCarouselRef}
@@ -355,7 +340,6 @@ export default function CompatibilityPage() {
                   ×
                 </button>
               </div>
-
               <label className="mt-5 block text-[12px] font-bold text-[#716B7A]">
                 이름
                 <input
@@ -365,7 +349,6 @@ export default function CompatibilityPage() {
                   className="mt-1.5 h-11 w-full rounded-[12px] border border-[#E5E1EC] bg-[#FAF9FC] px-3 text-[14px] outline-none focus:border-[#9B88E5]"
                 />
               </label>
-
               <label className="mt-3 block text-[12px] font-bold text-[#716B7A]">
                 생년월일
                 <input
@@ -376,7 +359,6 @@ export default function CompatibilityPage() {
                   className="mt-1.5 h-11 w-full rounded-[12px] border border-[#E5E1EC] bg-[#FAF9FC] px-3 text-[14px] outline-none focus:border-[#9B88E5]"
                 />
               </label>
-
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <label className="text-[12px] font-bold text-[#716B7A]">
                   달력
@@ -401,7 +383,6 @@ export default function CompatibilityPage() {
                   </select>
                 </label>
               </div>
-
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <label className="text-[12px] font-bold text-[#716B7A]">
                   출생 시
@@ -428,7 +409,6 @@ export default function CompatibilityPage() {
                   />
                 </label>
               </div>
-
               <button
                 type="submit"
                 className="mt-5 flex h-12 w-full items-center justify-center rounded-full bg-[#7354E8]/15 text-[15px] font-extrabold text-[#7354E8]"

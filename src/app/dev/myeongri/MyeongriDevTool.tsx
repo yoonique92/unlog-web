@@ -2,26 +2,14 @@
 
 import { useState } from "react";
 import {
+  PILLAR_KEYS,
+  PILLAR_LABELS,
   runSajuDiagnostic,
   type DiagnosticPillarKey,
   type DiagnosticVerdict,
   type SajuDiagnosticModeResult,
   type SajuDiagnosticReport,
 } from "@/lib/myeongri/diagnostic";
-
-const PILLAR_KEYS: DiagnosticPillarKey[] = [
-  "year",
-  "month",
-  "day",
-  "hour",
-];
-
-const PILLAR_LABELS: Record<DiagnosticPillarKey, string> = {
-  year: "년주",
-  month: "월주",
-  day: "일주",
-  hour: "시주",
-};
 
 const VERDICT_LABELS: Record<DiagnosticVerdict, string> = {
   match: "일치",
@@ -77,7 +65,6 @@ function ModeReport({ result }: { result: SajuDiagnosticModeResult }) {
   return (
     <article className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
       <h2 className="text-lg font-bold">{result.label}</h2>
-
       <section className="mt-4">
         <h3 className="font-bold">시간 처리</h3>
         <dl className="mt-2 grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1 text-xs">
@@ -98,7 +85,6 @@ function ModeReport({ result }: { result: SajuDiagnosticModeResult }) {
           <dd>{JSON.stringify(result.time.calculation)}</dd>
         </dl>
       </section>
-
       <section className="mt-5">
         <h3 className="font-bold">만세력 / 일간</h3>
         <div className="mt-2 grid grid-cols-4 gap-2 text-center">
@@ -115,7 +101,6 @@ function ModeReport({ result }: { result: SajuDiagnosticModeResult }) {
           일간: {result.dayMaster.stem} / {result.dayMaster.element} / {result.dayMaster.yinYang}
         </p>
       </section>
-
       <section className="mt-5">
         <h3 className="font-bold">십성</h3>
         <div className="mt-2 overflow-x-auto">
@@ -142,7 +127,6 @@ function ModeReport({ result }: { result: SajuDiagnosticModeResult }) {
             </tbody>
           </table>
         </div>
-
         <details className="mt-3">
           <summary className="cursor-pointer text-xs font-bold">지장간별 십성</summary>
           <div className="mt-2 overflow-x-auto">
@@ -171,7 +155,6 @@ function ModeReport({ result }: { result: SajuDiagnosticModeResult }) {
           </div>
         </details>
       </section>
-
       <section className="mt-5">
         <h3 className="font-bold">신강도</h3>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -188,7 +171,6 @@ function ModeReport({ result }: { result: SajuDiagnosticModeResult }) {
             </p>
           </div>
         </div>
-
         <details className="mt-3" open>
           <summary className="cursor-pointer text-xs font-bold">myeongri 적용 점수 전체</summary>
           <div className="mt-2 space-y-4">
@@ -214,7 +196,6 @@ function ModeReport({ result }: { result: SajuDiagnosticModeResult }) {
             </div>
           </div>
         </details>
-
         <details className="mt-3">
           <summary className="cursor-pointer text-xs font-bold">판정 factor 원문</summary>
           <pre className="mt-2 overflow-x-auto rounded bg-slate-950 p-3 text-[11px] leading-5 text-emerald-300">
@@ -239,7 +220,6 @@ export default function MyeongriDevTool() {
   >({});
   const [report, setReport] = useState<SajuDiagnosticReport | null>(null);
   const [error, setError] = useState("");
-
   const run = () => {
     try {
       setReport(
@@ -268,7 +248,6 @@ export default function MyeongriDevTool() {
       <p className="mt-2 text-xs leading-5 text-slate-600">
         운영 계산 로직을 변경하지 않고 현재 -30분 경로와 무보정 ssaju 경로를 동시에 비교합니다.
       </p>
-
       <section className="mt-5 rounded-xl border bg-white p-4 shadow-sm">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label>
@@ -342,7 +321,6 @@ export default function MyeongriDevTool() {
             윤달 (현재 운영 미지원 여부도 표시)
           </label>
         </div>
-
         <div className="mt-5">
           <p className="font-bold">기대 만세력 (선택)</p>
           <p className="mt-1 text-xs text-slate-500">
@@ -367,7 +345,6 @@ export default function MyeongriDevTool() {
             ))}
           </div>
         </div>
-
         <button
           type="button"
           onClick={run}
@@ -397,7 +374,6 @@ export default function MyeongriDevTool() {
               <dd>{report.input.leapMonthAppliedByCurrentInput ? "예" : "아니오"}</dd>
             </dl>
           </section>
-
           <section className="mt-5 rounded-xl border bg-white p-4 shadow-sm">
             <h2 className="font-bold">기대값 비교</h2>
             <p className="mt-1 text-xs text-slate-500">{report.verificationRule}</p>
@@ -430,7 +406,6 @@ export default function MyeongriDevTool() {
               </table>
             </div>
           </section>
-
           <div className="mt-5 grid items-start gap-5 xl:grid-cols-2">
             <ModeReport result={report.currentMinus30} />
             <ModeReport result={report.unadjusted} />
