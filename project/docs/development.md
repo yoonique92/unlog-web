@@ -8,9 +8,10 @@
 
 | 이름 | 용도 |
 |---|---|
-| `SESSION_SECRET` | 로그인 세션 서명. 32자 이상 |
-| `DATABASE_URL`, `UNLOG_POSTGRES_SOURCE_V1=true` | PostgreSQL 연결과 사용 |
-| `KAKAO_*`, `NAVER_*`, `GOOGLE_*` | 소셜 로그인 |
+| `DATABASE_URL` | PostgreSQL 연결. 회원, 로그인 기록, 친구를 저장 |
+| `KAKAO_REST_API_KEY`, `KAKAO_CLIENT_SECRET`, `KAKAO_REDIRECT_URI` | 카카오 로그인 |
+| `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET`, `NAVER_REDIRECT_URI` | 네이버 로그인 |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Google 로그인 |
 | `NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY` | 카카오톡 친구 초대 |
 | `OPENAI_API_KEY` | AI 신년운세. 없으면 기본 풀이로 동작 |
 | `UNLOG_DAILY_PREVIEW_LIMIT` | 무료 AI 미리보기를 서비스 전체에서 하루에 만드는 횟수. 기본 30, `0`이면 끔 |
@@ -19,6 +20,14 @@
 | `NEXT_PUBLIC_UNLOG_TEST_TOOLS=true` | `/test/saju`와 테스트 정보 목록 공개. 테스트 배포 전용 |
 
 `NEXT_PUBLIC_` 값은 빌드할 때 들어가므로 바꾼 뒤 다시 빌드하고 배포합니다. 신강·신약 값이 빠지면 기존 ssaju 공식으로 계산됩니다.
+
+로그인 돌아올 주소(`*_REDIRECT_URI`)는 `https://<주소>/api/auth/kakao/callback`처럼 적고 각 개발자 사이트에도 똑같이 등록합니다. 키나 `DATABASE_URL`이 없는 방법은 누르면 사용할 수 없다고 안내합니다. DB에는 `project/db/migrations`를 번호순으로 모두 적용해야 합니다.
+
+## 로그인
+
+- 쿠키에는 무작위 토큰만 있고 `auth_sessions`에는 그 해시를 7일 동안 저장합니다. 로그아웃하면 기록을 지워 바로 끊깁니다.
+- 한 회원이 MY에서 카카오, 네이버, Google을 함께 연결할 수 있습니다. 이미 다른 회원이 쓰는 계정은 연결하지 않으며 회원끼리 합치지 않습니다.
+- 로그인 방법의 주소와 키 이름은 `src/lib/server/auth/oauth.ts` 한곳에 있습니다.
 
 ## 테스트
 
