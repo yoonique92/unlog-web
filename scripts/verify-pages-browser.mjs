@@ -42,7 +42,7 @@ try {
       await page.getByRole("button", { name: "오늘의 운세", exact: true }).click();
       const dialog = page.getByRole("dialog", { name: "오늘의 운세" });
       await dialog.waitFor();
-      await loaded(dialog.locator('img[src*="fortune-result-orb.png"]'));
+      await loaded(dialog.locator('img[src*="fortune-result-orb.webp"]'));
       await dialog.getByRole("button", { name: "운세 결과 닫기" }).click();
       await dialog.waitFor({ state: "hidden" });
       await page.getByRole("button", { name: "오늘의 운세", exact: true }).click();
@@ -97,7 +97,7 @@ try {
       const css = await banner.evaluate(el => ({ radius: getComputedStyle(el).borderTopLeftRadius, marginTop: getComputedStyle(el).marginTop }));
       assert.equal(css.radius, "20px");
       assert.equal(css.marginTop, "16px");
-      await loaded(banner.locator('img[src*="saju-story-banner-v9.png"]'));
+      await loaded(banner.locator('img[src*="saju-story-banner-v9.webp"]'));
       for (const name of ["대운 흐름", "월별 운세"]) await page.getByRole("button", { name, exact: true }).waitFor();
       const btn = page.getByRole("button", { name: "내 사주 한눈에 보기" });
       const c = await btn.boundingBox();
