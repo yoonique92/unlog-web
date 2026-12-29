@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { PARTNER_STORAGE_KEY } from "../../lib/friends/compatibilityPartner";
 import { CONSISTENCY_PRESETS, checkConsistency, type ConsistencyPreset } from "../../lib/saju/consistency";
+import { toTestUser } from "./testUser";
 import styles from "./TestProfilePanel.module.css";
 
 const PAGES = [
@@ -15,17 +16,13 @@ const PAGES = [
 
 type Applied = { label: string; pillars: string; failed: string[] };
 
-function toUser({ label, input }: ConsistencyPreset) {
-  return { ...input, name: label.split(" ").slice(0, 2).join(" ").slice(0, 6) };
-}
-
 // 테스트 배포에서만 휴대폰 화면 옆에 놓인다. 누른 정보를 앱이 읽는 저장소에 그대로 넣는다.
 export default function TestProfilePanel({ onApply }: { onApply: () => void }) {
   const [applied, setApplied] = useState<Applied | null>(null);
   const [partner, setPartner] = useState("");
 
   const applyMine = (preset: ConsistencyPreset) => {
-    localStorage.setItem("unlog-user", JSON.stringify(toUser(preset)));
+    localStorage.setItem("unlog-user", JSON.stringify(toTestUser(preset)));
     const { result, checks } = checkConsistency(preset.input, { expected: preset.expected });
     setApplied({
       label: preset.label,
@@ -36,7 +33,7 @@ export default function TestProfilePanel({ onApply }: { onApply: () => void }) {
   };
 
   const applyPartner = (preset: ConsistencyPreset) => {
-    sessionStorage.setItem(PARTNER_STORAGE_KEY, JSON.stringify(toUser(preset)));
+    sessionStorage.setItem(PARTNER_STORAGE_KEY, JSON.stringify(toTestUser(preset)));
     setPartner(preset.label);
     onApply();
   };

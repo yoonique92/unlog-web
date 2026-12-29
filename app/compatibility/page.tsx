@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
@@ -42,6 +43,10 @@ const relationshipCards = [
   },
 ];
 
+const TestPartnerPanel = process.env.NEXT_PUBLIC_UNLOG_TEST_TOOLS === "true"
+  ? dynamic(() => import("../../components/test/TestPartnerPanel"), { ssr: false })
+  : null;
+
 const subscribeNothing = () => () => {};
 
 function relationshipPath(partner: UnlogUser) {
@@ -81,6 +86,7 @@ export default function CompatibilityPage() {
     birthDate: "",
     birthHour: "12",
     birthMinute: "0",
+    birthTimeUnknown: false,
     calendarType: "solar" as "solar" | "lunar",
     gender: "female" as "female" | "male",
   });
@@ -92,6 +98,7 @@ export default function CompatibilityPage() {
       birthDate: partnerForm.birthDate,
       birthHour: Number(partnerForm.birthHour),
       birthMinute: Number(partnerForm.birthMinute),
+      birthTimeUnknown: partnerForm.birthTimeUnknown,
       calendarType: partnerForm.calendarType,
       gender: partnerForm.gender,
     }));
@@ -321,6 +328,16 @@ export default function CompatibilityPage() {
           </div>
         </div>
 
+        {TestPartnerPanel && isPartnerFormOpen && (
+          <TestPartnerPanel
+            onSelect={(partner) => setPartnerForm({
+              ...partner,
+              birthHour: String(partner.birthHour),
+              birthMinute: String(partner.birthMinute),
+              birthTimeUnknown: Boolean(partner.birthTimeUnknown),
+            })}
+          />
+        )}
         {isPartnerFormOpen && (
           <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#17113A]/35 px-4 pb-5 sm:items-center sm:pb-0">
             <form
@@ -394,7 +411,7 @@ export default function CompatibilityPage() {
                     max="23"
                     required
                     value={partnerForm.birthHour}
-                    onChange={(event) => setPartnerForm((current) => ({ ...current, birthHour: event.target.value }))}
+                    onChange={(event) => setPartnerForm((current) => ({ ...current, birthHour: event.target.value, birthTimeUnknown: false }))}
                     className="mt-1.5 h-11 w-full rounded-[12px] border border-[#E5E1EC] bg-[#FAF9FC] px-3 text-[14px] outline-none"
                   />
                 </label>
@@ -406,7 +423,7 @@ export default function CompatibilityPage() {
                     max="59"
                     required
                     value={partnerForm.birthMinute}
-                    onChange={(event) => setPartnerForm((current) => ({ ...current, birthMinute: event.target.value }))}
+                    onChange={(event) => setPartnerForm((current) => ({ ...current, birthMinute: event.target.value, birthTimeUnknown: false }))}
                     className="mt-1.5 h-11 w-full rounded-[12px] border border-[#E5E1EC] bg-[#FAF9FC] px-3 text-[14px] outline-none"
                   />
                 </label>

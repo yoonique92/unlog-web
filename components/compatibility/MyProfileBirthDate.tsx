@@ -36,7 +36,9 @@ export default function MyProfileBirthDate() {
     }
   }, [savedProfile]);
 
-  const profileLabel = birthDate ?? "로그인 후\n내 정보 불러오기";
+  const profileLabel = birthDate ?? (process.env.NEXT_PUBLIC_UNLOG_TEST_TOOLS === "true"
+    ? "테스트 정보를\n골라주세요"
+    : "로그인 후\n내 정보 불러오기");
 
   return (
     <span className={`mt-[26px] block whitespace-pre text-center font-medium leading-[1.45] tracking-[-0.03em] text-[#A6A3AC] ${birthDate ? "text-[10px]" : "text-[11px] sm:text-[10px]"}`}>

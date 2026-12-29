@@ -23,6 +23,13 @@ const nextConfig: NextConfig = {
     "127.0.0.1",
     "localhost",
   ],
+  // 테스트 배포는 관리자 로그인으로 들어오므로 앱의 로그인 화면 대신 홈을 보여준다.
+  async redirects() {
+    if (process.env.NEXT_PUBLIC_UNLOG_TEST_TOOLS !== "true") return [];
+    return ["/login", "/signup", "/signup/email", "/my"].map((source) => ({
+      source, destination: "/", permanent: false,
+    }));
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

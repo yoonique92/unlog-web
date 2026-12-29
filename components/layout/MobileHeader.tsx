@@ -58,14 +58,16 @@ export default function MobileHeader() {
             )}
           </Link>
 
-          {/* 프로필 */}
-          <Link
-            href="/my"
-            aria-label="프로필"
-            className="flex h-[38px] w-[38px] items-center justify-center rounded-full border border-[#D8D2F3] bg-white text-[10px] font-bold text-[#6656C9]"
-          >
-            MY
-          </Link>
+          {/* 테스트 배포는 관리자 로그인으로 들어오므로 앱 계정 메뉴를 숨긴다. */}
+          {process.env.NEXT_PUBLIC_UNLOG_TEST_TOOLS !== "true" && (
+            <Link
+              href="/my"
+              aria-label="프로필"
+              className="flex h-[38px] w-[38px] items-center justify-center rounded-full border border-[#D8D2F3] bg-white text-[10px] font-bold text-[#6656C9]"
+            >
+              MY
+            </Link>
+          )}
 
         </div>
       </div>

@@ -23,7 +23,8 @@
 
 .panel li {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-auto-flow: column;
+  grid-template-columns: 1fr;
   gap: 4px;
 }
 
