@@ -5,7 +5,7 @@ import { writeFileSync } from "node:fs";
 import { getPostgresClient, closePostgresClient } from "../db/postgres";
 import { previewInstructions } from "../prompts/yearlyReading";
 import { readingSource } from "./yearlyReadingInput";
-import { copiedExamples, matchingPhrases, parsePreview, generateReading } from "./yearlyReadingAI";
+import { copiedExamples, matchingPhrases, parsePreview, generateReading, generateReviewedReading } from "./yearlyReadingAI";
 import { getYearlyFortunePreviewForUser } from "./yearlyFortunePreviewService";
 import { getYearlyFortuneForUser } from "./yearlyFortuneReadService";
 
@@ -22,8 +22,8 @@ const cases = ["1995-09-18", "2002-05-10"].flatMap((birthDate, i) =>
 const preview = {
   title: "올해의 질문을 확인하기 위해 만든 테스트 전용 제목",
   hashtags: ["#점검","#테스트","#형식"],
-  paragraphs: ["미리보기 첫 문단입니다. ".repeat(8).trim(),
-    "둘째 문단을 점검합니다. ".repeat(6)+"어떤 점을 먼저 확인할까요?"],
+  paragraphs: ["새로 맡은 일이 조금씩 자리를 잡는 해예요. 처음에는 순서를 정하는 데 시간이 걸릴 수 있습니다. 급한 일과 중요한 일을 따로 나눠두면 마음이 한결 가벼워져요.",
+    "주변에서 건네는 제안도 전보다 늘어날 수 있어요. 바로 답하기보다 지금 가진 시간을 먼저 살펴보면 좋습니다. 오래 이어갈 일과 잠시 쉬어갈 일은 어떻게 나눌까요?"],
 };
 const paid = {
   overview: "질문의 답을 확인합니다.", comparison:"연도 비교", money:"재물",
@@ -87,6 +87,62 @@ describe("yearly AI server", () => {
       }
       expect(http).toHaveBeenCalledTimes(8);
     } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
+  });
+
+  describe("어색한 문장 다시 쓰기", () => {
+    const parse = (value: unknown) => {
+      const { text } = value as { text: string };
+      if (!text) throw Error("Invalid");
+      return text;
+    };
+    const fields = (text: string) =>
+      [{ label: "본문", text, contentKind: "yearly_section" as const }];
+    const clean = "일을 하나씩 정리해보세요.";
+    const awkward = "기회을 살펴보세요.";
+
+    async function run(outputs: (string | null)[]) {
+      const bodies: { instructions: string; input: string }[] = [];
+      vi.stubEnv("OPENAI_API_KEY", "mock-only");
+      vi.stubGlobal("fetch", async (_url: unknown, init: RequestInit) => {
+        bodies.push(JSON.parse(String(init.body)));
+        const text = outputs[bodies.length - 1];
+        if (text === null) return new Response("unavailable", { status: 503 });
+        return Response.json({ object: "response", status: "completed", output: [{ type: "message",
+          content: [{ type: "output_text", text: JSON.stringify({ text, basis: ["근거"] }) }] }] });
+      });
+      try {
+        const outcome = await generateReviewedReading("preview", { year: 2027 }, parse, fields)
+          .then(({ result }) => result, () => "실패");
+        return { outcome, bodies };
+      } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
+    }
+
+    it("문제가 없으면 한 번만 생성한다", async () => {
+      const { outcome, bodies } = await run([clean]);
+      expect(outcome).toBe(clean);
+      expect(bodies).toHaveLength(1);
+    });
+
+    it("문제를 알려주고 고친 결과를 쓴다", async () => {
+      const { outcome, bodies } = await run([awkward, clean]);
+      expect(outcome).toBe(clean);
+      expect(bodies[1].instructions).toContain("### 다시 쓰기");
+      expect(JSON.parse(bodies[1].input).revision).toMatchObject({
+        previous: { text: awkward }, issues: [expect.stringContaining("기회을")],
+      });
+    });
+
+    it("다시 쓰기가 실패하거나 나아지지 않으면 첫 결과를 쓴다", async () => {
+      expect((await run([awkward, null])).outcome).toBe(awkward);
+      expect((await run([awkward, "선택를 해보세요."])).outcome).toBe(awkward);
+    });
+
+    it("형식이 틀린 결과도 한 번 더 기회를 주고, 또 틀리면 실패로 처리한다", async () => {
+      expect((await run(["", clean])).outcome).toBe(clean);
+      const { outcome, bodies } = await run(["", ""]);
+      expect(outcome).toBe("실패");
+      expect(bodies).toHaveLength(2);
+    });
   });
 
   // Opt in only on a throwaway local database with migrations 001–006.
