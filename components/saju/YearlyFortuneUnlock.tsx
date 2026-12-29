@@ -1,6 +1,6 @@
 "use client";
 
-import { Gem } from "lucide-react";
+import { Gem } from "../icons";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 

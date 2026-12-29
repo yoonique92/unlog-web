@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Gem } from "lucide-react";
+import { Gem } from "../icons";
 import { usePathname } from "next/navigation";
 
 import { useStoneWalletBalance } from "../../lib/stones/useStoneWalletBalance";

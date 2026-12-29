@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, UserRound } from "lucide-react";
+import { ChevronLeft, UserRound } from "../../../components/icons";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 

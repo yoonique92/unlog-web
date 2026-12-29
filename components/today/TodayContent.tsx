@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "../icons";
 
 import type { UnlogUser } from "../../lib/user";
 import type { TodayFortune } from "../../lib/todayFortune";

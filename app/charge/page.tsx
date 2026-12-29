@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Gem } from "lucide-react";
+import { Check, Gem } from "../../components/icons";
 import { useStoneWalletBalance } from "../../lib/stones/useStoneWalletBalance";
 
 type Product = {

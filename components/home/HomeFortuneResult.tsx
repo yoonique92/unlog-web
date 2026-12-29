@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, X } from "../icons";
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
 import styles from "./HomeFortuneResult.module.css";
 

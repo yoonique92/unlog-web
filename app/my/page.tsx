@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, LogOut } from "lucide-react";
+import { ChevronLeft, LogOut } from "../../components/icons";
 import type { UnlogUser } from "../../lib/user";
 import { getSaju } from "../../lib/saju";
 import { getDayPillarCharacterName } from "../../lib/dayPillarCharacter";

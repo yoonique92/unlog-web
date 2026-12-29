@@ -8,7 +8,7 @@ import {
   Sparkles,
   Heart,
   Gem,
-} from "lucide-react";
+} from "../icons";
 
 const menus = [
   {

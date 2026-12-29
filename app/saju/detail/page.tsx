@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "../../../components/icons";
 
 import type { UnlogUser } from "../../../lib/user";
 import SajuManse from "../../../components/saju/SajuManse";
