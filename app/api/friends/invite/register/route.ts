@@ -3,9 +3,9 @@ import { promises as fs } from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
 import { parseFriendSnapshot, parseInviteCode } from "../../../../../lib/friends/registerInput";
-import { isNicknameWithinLimit } from "../../../../../lib/nickname";
-import { getProductionDataSource } from "../../../../../lib/dataSource/config";
-import { registerFriendFromPostgres } from "../../../../../lib/dataSource/postgresFriendService";
+import { isNicknameWithinLimit } from "../../../../../lib/user/nickname";
+import { getProductionDataSource } from "../../../../../lib/server/dataSource/config";
+import { registerFriendFromPostgres } from "../../../../../lib/server/dataSource/postgresFriendService";
 import { acquireFriendConnectionMutationLock } from "../../../../../lib/friends/connectionMutationLock";
 import {
   FRIEND_LIMIT_REACHED_CODE,

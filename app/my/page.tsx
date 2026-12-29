@@ -4,10 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, LogOut } from "../../components/icons";
-import type { UnlogUser } from "../../lib/user";
+import { ChevronLeft, LogOut } from "../../components/common/icons";
+import type { UnlogUser } from "../../lib/user/user";
 import { getSaju } from "../../lib/saju";
-import { getDayPillarCharacterName } from "../../lib/dayPillarCharacter";
+import { getDayPillarCharacterName } from "../../lib/saju/dayPillarCharacter";
 
 type MyUser = {
   id: string;

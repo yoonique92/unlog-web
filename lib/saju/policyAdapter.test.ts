@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { analyzeStrength } from "../myeongri/strength";
-import { getTenGodForBranch, getTenGodForStem } from "../tenGodUtils";
-import { STRENGTH_VALIDATION_CASES } from "../../tests/validation/strengthValidationCases";
+import { getTenGodForBranch, getTenGodForStem } from "./tenGodUtils";
+import { STRENGTH_VALIDATION_CASES } from "../../project/tests/validation/strengthValidationCases";
 import {
   calculateSajuWithBoundaryPolicies,
   getCanonicalPillarTexts,

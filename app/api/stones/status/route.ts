@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 
-import { getSessionUser } from "../../../../lib/auth/session";
-import { findFriendConnectionWithProfileById } from "../../../../lib/db/repositories/friendRepository";
-import { findStoneContentStateForUser } from "../../../../lib/db/repositories/stoneReadRepository";
+import { getSessionUser } from "../../../../lib/server/auth/session";
+import { findFriendConnectionWithProfileById } from "../../../../lib/server/db/repositories/friendRepository";
+import { findStoneContentStateForUser } from "../../../../lib/server/db/repositories/stoneReadRepository";
 import {
   resolveStoneContentPolicy,
   type StoneUnlockContent,

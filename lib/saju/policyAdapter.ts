@@ -1,5 +1,5 @@
 import { calculateSaju, type SajuResult } from "ssaju";
-import { getTenGodForBranch, getTenGodForStem } from "../tenGodUtils";
+import { getTenGodForBranch, getTenGodForStem } from "./tenGodUtils";
 import { calculateSajuRaw } from "./calculator";
 import { normalizeSaju } from "./normalize";
 import { calculateCanonicalRelationSals } from "./relationSalCalculator";

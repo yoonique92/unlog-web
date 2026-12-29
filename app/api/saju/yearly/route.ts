@@ -1,7 +1,7 @@
-import { parseYearlyReadingContext } from "../../../../lib/yearlyReadingContext";
+import { parseYearlyReadingContext } from "../../../../lib/yearly/yearlyReadingContext";
 import { NextResponse } from "next/server";
 
-import { getSessionUser } from "../../../../lib/auth/session";
+import { getSessionUser } from "../../../../lib/server/auth/session";
 import { getYearlyFortuneForUser } from "../../../../lib/stones/yearlyFortuneReadService";
 
 function errorResponse(status: number, error: string, code?: string) {

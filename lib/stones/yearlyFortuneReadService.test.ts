@@ -7,17 +7,17 @@ const mocks = vi.hoisted(() => ({
   getYearlyInterpretation: vi.fn(),
 }));
 
-vi.mock("../db/repositories/userRepository", () => ({
+vi.mock("../server/db/repositories/userRepository", () => ({
   findSajuProfileByUserId: mocks.findSajuProfileByUserId,
 }));
 
-vi.mock("../db/repositories/stoneReadRepository", () => ({
+vi.mock("../server/db/repositories/stoneReadRepository", () => ({
   findStoneContentStateForUser: mocks.findStoneContentStateForUser,
 }));
 
 vi.mock("../saju", () => ({ getSaju: mocks.getSaju }));
 
-vi.mock("../yearlyInterpretation", () => ({
+vi.mock("../yearly/yearlyInterpretation", () => ({
   getYearlyInterpretation: mocks.getYearlyInterpretation,
 }));
 

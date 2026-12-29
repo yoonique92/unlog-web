@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { analyzeUnlogSaju, getSaju } from "../saju";
+import { analyzeUnlogSaju, getSaju } from ".";
 import { analyzeStrength } from "../myeongri/strength";
-import { getTenGodForStem } from "../tenGodUtils";
-import { STRENGTH_VALIDATION_CASES } from "../../tests/validation/strengthValidationCases";
-import { GOLDEN_CASES } from "../../tests/golden/cases";
+import { getTenGodForStem } from "./tenGodUtils";
+import { STRENGTH_VALIDATION_CASES } from "../../project/tests/validation/strengthValidationCases";
+import { GOLDEN_CASES } from "../../project/tests/golden/cases";
 import { calculateSajuWithBoundaryPolicies } from "./policyAdapter";
 import type { PillarPosition } from "./types";
 

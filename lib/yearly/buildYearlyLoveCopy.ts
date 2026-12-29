@@ -1,4 +1,4 @@
-import type { LoveSituationKey } from "../yearlyReadingContext";
+import type { LoveSituationKey } from "./yearlyReadingContext";
 import { YEARLY_COPY_VERSION } from "./buildYearlyOverallCopy";
 import {
   LOVE_CONTEXT_COPY_REGISTRY,

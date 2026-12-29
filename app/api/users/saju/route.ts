@@ -1,11 +1,11 @@
 import { promises as fs } from "fs";
 import path from "path";
 import { NextResponse } from "next/server";
-import { isValidDate } from "../../../../lib/birthDate";
-import { createSession, getSessionUser } from "../../../../lib/auth/session";
-import { getProductionDataSource } from "../../../../lib/dataSource/config";
-import { saveUserSajuProfileToPostgres } from "../../../../lib/dataSource/postgresUserService";
-import { isNicknameWithinLimit } from "../../../../lib/nickname";
+import { isValidDate } from "../../../../lib/saju/birthDate";
+import { createSession, getSessionUser } from "../../../../lib/server/auth/session";
+import { getProductionDataSource } from "../../../../lib/server/dataSource/config";
+import { saveUserSajuProfileToPostgres } from "../../../../lib/server/dataSource/postgresUserService";
+import { isNicknameWithinLimit } from "../../../../lib/user/nickname";
 
 type SajuProfile = {
   name: string;

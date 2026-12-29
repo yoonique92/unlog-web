@@ -2,18 +2,18 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft } from "../icons";
+import { ChevronLeft } from "../common/icons";
 
-import type { UnlogUser } from "../../lib/user";
-import type { TodayFortune } from "../../lib/todayFortune";
-import type { TodayCategoryScores } from "../../lib/todayFortuneCategoryScores";
-import type { TodayFortuneDetailItem } from "../../lib/todayFortuneDetail";
+import type { UnlogUser } from "../../lib/user/user";
+import type { TodayFortune } from "../../lib/today/todayFortune";
+import type { TodayCategoryScores } from "../../lib/today/todayFortuneCategoryScores";
+import type { TodayFortuneDetailItem } from "../../lib/today/todayFortuneDetail";
 
 import {
   getTodayFortuneForUser,
   GUEST_TODAY_HEADLINE,
-} from "../../lib/todayFortuneForUser";
-import { getHomeFortuneHeadline } from "../../lib/homeFortuneHeadline";
+} from "../../lib/today/todayFortuneForUser";
+import { getHomeFortuneHeadline } from "../../lib/today/homeFortuneHeadline";
 
 /*
   비회원 기본 운세

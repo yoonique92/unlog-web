@@ -1,7 +1,7 @@
 import { solarToLunar } from "ssaju";
-import { getSaju } from "../saju";
-import { getTodayFortuneForUser } from "../todayFortuneForUser";
-import type { UnlogUser } from "../user";
+import { getSaju } from ".";
+import { getTodayFortuneForUser } from "../today/todayFortuneForUser";
+import type { UnlogUser } from "../user/user";
 
 export type BirthInput = Omit<UnlogUser, "name">;
 
@@ -21,7 +21,7 @@ export type ConsistencyCheck = {
 
 const REPEAT_COUNT = 100;
 
-// 앞의 두 사례는 외부 만세력 여러 곳과 대조한 정답이 있다. (tests/golden/cases.ts)
+// 앞의 두 사례는 외부 만세력 여러 곳과 대조한 정답이 있다. (project/tests/golden/cases.ts)
 export const CONSISTENCY_PRESETS: readonly ConsistencyPreset[] = [
   {
     label: "양력 여성 1992-01-14 13:00",

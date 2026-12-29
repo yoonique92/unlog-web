@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { promises as fs } from "fs";
 import path from "path";
-import { getSessionUser } from "../../../../lib/auth/session";
-import { getProductionDataSource } from "../../../../lib/dataSource/config";
-import { connectFriendUserFromPostgres } from "../../../../lib/dataSource/postgresFriendService";
+import { getSessionUser } from "../../../../lib/server/auth/session";
+import { getProductionDataSource } from "../../../../lib/server/dataSource/config";
+import { connectFriendUserFromPostgres } from "../../../../lib/server/dataSource/postgresFriendService";
 import { acquireFriendConnectionMutationLock } from "../../../../lib/friends/connectionMutationLock";
 import {
   FRIEND_LIMIT_REACHED_CODE,

@@ -1,4 +1,4 @@
-import type { UnlogUser } from "../../lib/user";
+import type { UnlogUser } from "../../lib/user/user";
 import { getSaju } from "../../lib/saju";
 
 const fiveElementBackgrounds: Record<string, string> = {

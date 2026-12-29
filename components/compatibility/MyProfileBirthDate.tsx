@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-import type { UnlogUser } from "../../lib/user";
+import type { UnlogUser } from "../../lib/user/user";
 
 export default function MyProfileBirthDate() {
   const [savedProfile, setSavedProfile] = useState<string | null>(null);

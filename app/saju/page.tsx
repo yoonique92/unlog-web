@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import SajuDashboard from "../../components/saju/SajuDashboard";
-import type { UnlogUser } from "../../lib/user";
+import type { UnlogUser } from "../../lib/user/user";
 
 const dashboardPreviewUser: UnlogUser = {
   name: "나",

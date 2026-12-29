@@ -1,14 +1,14 @@
 import "server-only";
 import { yearlyReader } from "./yearlyReadingAI";
-import type { Situation, Detail } from "../yearlyReading";
+import type { Situation, Detail } from "../yearly/yearlyReading";
 
-import { findSajuProfileByUserId } from "../db/repositories/userRepository";
-import { findStoneContentStateForUser } from "../db/repositories/stoneReadRepository";
+import { findSajuProfileByUserId } from "../server/db/repositories/userRepository";
+import { findStoneContentStateForUser } from "../server/db/repositories/stoneReadRepository";
 import { getSaju } from "../saju";
 import {
   getYearlyInterpretation,
   type YearlyInterpretation,
-} from "../yearlyInterpretation";
+} from "../yearly/yearlyInterpretation";
 import { resolveStoneContentPolicy } from "./stoneContentPolicy";
 
 export type YearlyFortuneReadResult =

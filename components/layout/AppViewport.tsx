@@ -3,8 +3,8 @@
 import { usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
 import { Fragment, useLayoutEffect, useState, type ReactNode } from "react";
-import BottomNavigation from "../home/BottomNavigation";
-import MobileHeader from "../home/MobileHeader";
+import BottomNavigation from "./BottomNavigation";
+import MobileHeader from "./MobileHeader";
 
 const unframedPrefixes = ["/api", "/auth", "/dev", "/test"];
 const desktopBreakpoint = 640;

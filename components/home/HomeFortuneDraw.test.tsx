@@ -14,8 +14,8 @@ vi.mock("next/image", () => ({
     return <img {...props} alt={props.alt ?? ""} />;
   },
 }));
-import { getHomeFortuneHeadline } from "../../lib/homeFortuneHeadline";
-import { GUEST_TODAY_HEADLINE } from "../../lib/todayFortuneForUser";
+import { getHomeFortuneHeadline } from "../../lib/today/homeFortuneHeadline";
+import { GUEST_TODAY_HEADLINE } from "../../lib/today/todayFortuneForUser";
 import HomeFortuneDraw from "./HomeFortuneDraw";
 
 describe("outdoor home interactions", () => {

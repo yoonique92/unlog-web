@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
-import { getSessionUser } from "../../../../lib/auth/session";
-import { findStoneWalletBalanceForUser } from "../../../../lib/db/repositories/stoneReadRepository";
+import { getSessionUser } from "../../../../lib/server/auth/session";
+import { findStoneWalletBalanceForUser } from "../../../../lib/server/db/repositories/stoneReadRepository";
 
 function errorResponse(status: number, error: string) {
   return NextResponse.json({ success: false as const, error }, { status });

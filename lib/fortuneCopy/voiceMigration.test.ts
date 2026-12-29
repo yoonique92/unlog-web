@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { getTodayChemistryCopy } from "../../components/friends/FriendRelationshipDetail";
-import { getCareerInterpretation } from "../careerInterpretation";
-import { getCombinationInterpretation } from "../combinationInterpretation";
-import { getDaeunInterpretation } from "../daeunInterpretation";
-import { getPersonalityInterpretation } from "../interpretation";
-import { getMoneyInterpretation } from "../moneyInterpretation";
-import { getRelationshipInterpretation } from "../relationshipInterpretation";
-import { getTodayFortune } from "../todayFortune";
-import { getTodayFortuneDetails } from "../todayFortuneDetail";
-import type { TenGodName } from "../tenGodUtils";
-import { getYearlyInterpretation } from "../yearlyInterpretation";
+import { getCareerInterpretation } from "../interpretation/careerInterpretation";
+import { getCombinationInterpretation } from "../interpretation/combinationInterpretation";
+import { getDaeunInterpretation } from "../interpretation/daeunInterpretation";
+import { getPersonalityInterpretation } from "../interpretation/personalityInterpretation";
+import { getMoneyInterpretation } from "../interpretation/moneyInterpretation";
+import { getRelationshipInterpretation } from "../interpretation/relationshipInterpretation";
+import { getTodayFortune } from "../today/todayFortune";
+import { getTodayFortuneDetails } from "../today/todayFortuneDetail";
+import type { TenGodName } from "../saju/tenGodUtils";
+import { getYearlyInterpretation } from "../yearly/yearlyInterpretation";
 import { validateFortuneVoice } from "./voiceValidation";
 
 const TEN_GODS: TenGodName[] = [

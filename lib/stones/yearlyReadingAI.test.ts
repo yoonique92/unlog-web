@@ -2,8 +2,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { createHash, randomUUID } from "node:crypto";
 import { writeFileSync } from "node:fs";
-import { getPostgresClient, closePostgresClient } from "../db/postgres";
-import { previewInstructions } from "../prompts/yearlyReading";
+import { getPostgresClient, closePostgresClient } from "../server/db/postgres";
+import { previewInstructions } from "../server/prompts/yearlyReading";
 import { readingSource } from "./yearlyReadingInput";
 import { copiedExamples, matchingPhrases, parsePreview, generateReading, generateReviewedReading } from "./yearlyReadingAI";
 import { getYearlyFortunePreviewForUser } from "./yearlyFortunePreviewService";

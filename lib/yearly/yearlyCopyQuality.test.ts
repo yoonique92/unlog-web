@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { validateFortuneVoice } from "../fortuneCopy/voiceValidation";
-import { CAREER_SITUATIONS, LOVE_SITUATIONS } from "../yearlyReadingContext";
+import { CAREER_SITUATIONS, LOVE_SITUATIONS } from "./yearlyReadingContext";
 import { buildYearlyCalculationSnapshot } from "./buildYearlyCalculationSnapshot";
 import { buildYearlyCareerCopy } from "./buildYearlyCareerCopy";
 import { buildYearlyConditionCopy } from "./buildYearlyConditionCopy";

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import BirthDateInput, {
   isValidBirthDate,
-} from "../../../components/BirthDateInput";
+} from "../../../components/common/BirthDateInput";
 
 type CalendarType = "solar" | "lunar";
 type Gender = "female" | "male";

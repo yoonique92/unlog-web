@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, NotebookPen } from "../icons";
+import { ArrowLeft, NotebookPen } from "../common/icons";
 import { useRef, useState } from "react";
 import scene from "./HomeFortuneDraw.module.css";
 import styles from "./LogHouse.module.css";

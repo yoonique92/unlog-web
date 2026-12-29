@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getSaju } from "../saju";
+import { getSaju } from ".";
 import { calculateSajuWithBoundaryPolicies } from "./policyAdapter";
 
 function relationsOf(saju: ReturnType<typeof getSaju>) {

@@ -9,10 +9,10 @@ import {
   ShieldCheck,
   Sparkles,
   UserRoundSearch,
-} from "../icons";
-import type { LucideIcon } from "../icons";
+} from "../common/icons";
+import type { LucideIcon } from "../common/icons";
 
-import type { UnlogUser } from "../../lib/user";
+import type { UnlogUser } from "../../lib/user/user";
 
 type SajuDashboardProps = {
   user: UnlogUser;

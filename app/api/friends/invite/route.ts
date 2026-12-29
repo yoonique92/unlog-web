@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { promises as fs } from "fs";
 import path from "path";
-import { getSessionUser } from "../../../../lib/auth/session";
-import { getProductionDataSource } from "../../../../lib/dataSource/config";
+import { getSessionUser } from "../../../../lib/server/auth/session";
+import { getProductionDataSource } from "../../../../lib/server/dataSource/config";
 import { createInviteCode } from "../../../../lib/friends/inviteCode";
-import { getOrCreateInviteFromPostgres } from "../../../../lib/dataSource/postgresFriendService";
+import { getOrCreateInviteFromPostgres } from "../../../../lib/server/dataSource/postgresFriendService";
 
 type InviteRecord = {
   code: string;

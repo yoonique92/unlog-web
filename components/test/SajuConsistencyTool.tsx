@@ -8,7 +8,7 @@ import {
   type BirthResult,
   type ExpectedPillars,
 } from "../../lib/saju/consistency";
-import { isValidDate } from "../../lib/birthDate";
+import { isValidDate } from "../../lib/saju/birthDate";
 
 const STATUS_LABEL = { pass: "통과", fail: "실패", skip: "건너뜀" } as const;
 const fieldClass = "mt-1 block w-full rounded border border-gray-400 bg-white p-2 text-black";

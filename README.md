@@ -29,6 +29,22 @@ npm run dev
 
 `NEXT_PUBLIC_` 값은 빌드할 때 들어가므로 바꾼 뒤 다시 빌드하고 배포합니다. 신강·신약 값이 빠지면 기존 ssaju 공식으로 계산됩니다.
 
+## 폴더 구조
+
+| 폴더 | 내용 |
+|---|---|
+| `app/` | 화면 주소와 API(`app/api`). `app/dev`는 개발용 검증 화면 |
+| `components/<기능>/` | 화면 부품. 공통 틀은 `layout`, 여러 화면이 쓰는 부품은 `common`, 테스트 도구는 `test` |
+| `lib/saju`, `lib/myeongri` | 네 기둥 계산과 신강·신약 판정 |
+| `lib/today`, `lib/yearly`, `lib/interpretation` | 오늘의 운세, 신년운세, 성향 풀이 문장 |
+| `lib/friends`, `lib/stones`, `lib/user` | 친구와 궁합, 운석, 사용자 정보 |
+| `lib/server` | 서버에서만 쓰는 로그인, DB, 데이터 연결, AI 지시문 |
+| `public/` | 화면에 내려가는 이미지와 글꼴 |
+| `scripts/` | GitHub Actions가 실행하는 정적 빌드와 브라우저 검증 |
+| `project/` | `db`(마이그레이션), `tests`(여러 기능에 걸친 테스트), `tools`(DB 이전, 글꼴·이미지 변환, 테스트 계정), `assets`(글꼴 원본) |
+
+한 파일만 검사하는 테스트는 그 파일 옆에 둡니다.
+
 ## 테스트
 
 ```bash
@@ -39,11 +55,21 @@ npm run build
 
 - **테스트 정보 목록**: 테스트 배포를 PC에서 열면 휴대폰 화면 왼쪽에 나옵니다. 누른 정보가 앱에 들어가 로그인, DB, AI 없이 무료 화면을 확인할 수 있습니다.
 - **사주 일관성**: `/test/saju`에서 버튼을 누르면 같은 정보로 100번 계산해 결과를 비교합니다.
-- **테스트 계정**: 테스트 DB에 `db/migrations`를 번호순으로 적용한 뒤 발급합니다. 1번 양력, 2번 음력, 3번 시간 모름, 4번 신규 사용자입니다. 끝나면 `issue`를 `remove`로 바꿔 지웁니다.
+- **테스트 계정**: 테스트 DB에 `project/db/migrations`를 번호순으로 적용한 뒤 발급합니다. 1번 양력, 2번 음력, 3번 시간 모름, 4번 신규 사용자입니다. 끝나면 `issue`를 `remove`로 바꿔 지웁니다.
 
 ```bash
-node --env-file=.env.local scripts/test-account.mjs issue 1 --host localhost --stones 5
+node --env-file=.env.local project/tools/test-account.mjs issue 1 --host localhost --stones 5
 ```
+
+### 테스트 배포 잠금
+
+`project/tools/admin-gate/proxy.ts`를 저장소 루트로 복사해 배포하면 승인된 Google 계정만 볼 수 있습니다. 설정이 빠지면 모두 막습니다. 운영 배포에는 넣지 않습니다.
+
+| 이름 | 용도 |
+|---|---|
+| `ADMIN_GOOGLE_CLIENT_ID`, `ADMIN_GOOGLE_CLIENT_SECRET` | Google OAuth 클라이언트. 승인된 리디렉션 주소는 `https://<테스트 주소>/admin-gate/callback` |
+| `ADMIN_EMAILS` | 승인할 Google 이메일. 쉼표로 구분 |
+| `ADMIN_SESSION_SECRET` | 로그인 유지 서명. 32자 이상 |
 
 ## GitHub Pages 배포
 

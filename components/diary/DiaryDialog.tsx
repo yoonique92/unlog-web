@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, LockKeyhole, X } from "../icons";
+import { ChevronLeft, ChevronRight, LockKeyhole, X } from "../common/icons";
 import fortune from "../home/HomeFortuneResult.module.css";
 import styles from "./DiaryDialog.module.css";
 import { calendarDays, characters, dayLabel, examples, kstDay, kstQuestion, limitStory, moods, shiftMonth, type Entries, type Entry } from "./model";

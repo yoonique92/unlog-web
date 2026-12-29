@@ -10,8 +10,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("next/navigation", () => ({ notFound: mocks.notFound }));
-vi.mock("../../../lib/auth/session", () => ({ getSessionUser: mocks.getSessionUser }));
-vi.mock("../../../lib/db/repositories/userRepository", () => ({
+vi.mock("../../../lib/server/auth/session", () => ({ getSessionUser: mocks.getSessionUser }));
+vi.mock("../../../lib/server/db/repositories/userRepository", () => ({
   findSajuProfileByUserId: mocks.findSajuProfileByUserId,
 }));
 

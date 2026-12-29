@@ -11,13 +11,13 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 
-import type { UnlogUser } from "../../lib/user";
-import type { FriendRelationshipResult } from "../../lib/friendRelationship";
-import type { FourPillars } from "../../lib/friendRelationship";
+import type { UnlogUser } from "../../lib/user/user";
+import type { FriendRelationshipResult } from "../../lib/friends/friendRelationship";
+import type { FourPillars } from "../../lib/friends/friendRelationship";
 
 import { getSaju } from "../../lib/saju";
-import { getTodaySaju } from "../../lib/today";
-import { getFriendRelationship } from "../../lib/friendRelationship";
+import { getTodaySaju } from "../../lib/today/today";
+import { getFriendRelationship } from "../../lib/friends/friendRelationship";
 import {
   getDevelopmentSampleFriends,
   parseDevelopmentMockFriendCount,

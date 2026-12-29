@@ -1,8 +1,8 @@
 import "server-only";
-import { savedReading } from "../db/repositories/yearlyReadingRepository";
-import { previewInstructions, paidInstructions } from "../prompts/yearlyReading";
+import { savedReading } from "../server/db/repositories/yearlyReadingRepository";
+import { previewInstructions, paidInstructions } from "../server/prompts/yearlyReading";
 import { readingSource } from "./yearlyReadingInput";
-import { sectionNames, type Situation } from "../yearlyReading";
+import { sectionNames, type Situation } from "../yearly/yearlyReading";
 import { reviewReading, type ReadingField, type ReadingIssue } from "../fortuneCopy/readingQuality";
 
 type PreviewReading = { title: string; hashtags: string[]; paragraphs: string[] };

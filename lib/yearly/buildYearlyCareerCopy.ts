@@ -1,4 +1,4 @@
-import type { CareerSituationKey } from "../yearlyReadingContext";
+import type { CareerSituationKey } from "./yearlyReadingContext";
 import { YEARLY_COPY_VERSION } from "./buildYearlyOverallCopy";
 import {
   CAREER_CONTEXT_COPY_REGISTRY,

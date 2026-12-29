@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getTenGodForStem } from "../tenGodUtils";
+import { getTenGodForStem } from "./tenGodUtils";
 import { calculateSajuRaw } from "./calculator";
 import { normalizeSaju } from "./normalize";
 import type { SajuCalculationInput } from "./types";

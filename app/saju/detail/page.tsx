@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft } from "../../../components/icons";
+import { ChevronLeft } from "../../../components/common/icons";
 
-import type { UnlogUser } from "../../../lib/user";
+import type { UnlogUser } from "../../../lib/user/user";
 import SajuManse from "../../../components/saju/SajuManse";
 
 const subscribeToProfile = (onChange: () => void) => {

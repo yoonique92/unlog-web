@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   CAREER_SITUATIONS,
   type CareerSituationKey,
-} from "../yearlyReadingContext";
+} from "./yearlyReadingContext";
 import { buildYearlyCalculationSnapshot } from "./buildYearlyCalculationSnapshot";
 import { buildYearlyCareerCopy } from "./buildYearlyCareerCopy";
 import { buildYearlyInterpretationFacts } from "./buildYearlyInterpretationFacts";

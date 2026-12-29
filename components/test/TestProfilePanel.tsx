@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { PARTNER_STORAGE_KEY } from "../../lib/compatibilityPartner";
+import { PARTNER_STORAGE_KEY } from "../../lib/friends/compatibilityPartner";
 import { CONSISTENCY_PRESETS, checkConsistency, type ConsistencyPreset } from "../../lib/saju/consistency";
 import styles from "./TestProfilePanel.module.css";
 

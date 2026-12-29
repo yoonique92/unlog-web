@@ -1,5 +1,5 @@
-import { isValidDate } from "../birthDate";
-import type { FriendSnapshotInput } from "../db/repositories/friendWriteRepository";
+import { isValidDate } from "../saju/birthDate";
+import type { FriendSnapshotInput } from "../server/db/repositories/friendWriteRepository";
 
 type ParsedFriend = FriendSnapshotInput & { birthHour: string; birthMinute: string };
 

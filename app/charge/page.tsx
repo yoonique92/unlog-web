@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Gem } from "../../components/icons";
+import { Check, Gem } from "../../components/common/icons";
 import { useStoneWalletBalance } from "../../lib/stones/useStoneWalletBalance";
 
 type Product = {

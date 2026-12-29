@@ -11,7 +11,7 @@ import {
 } from "../../../../lib/friends/limit";
 import BirthDateInput, {
   isValidBirthDate,
-} from "../../../../components/BirthDateInput";
+} from "../../../../components/common/BirthDateInput";
 
 type Gender = "male" | "female";
 type DrawStep = "form" | "drawing" | "result";

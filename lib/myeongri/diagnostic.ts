@@ -7,7 +7,7 @@ import type {
   NormalizedSaju,
   SajuCalculationInput,
 } from "@/lib/saju/types";
-import { getTenGodForStem } from "@/lib/tenGodUtils";
+import { getTenGodForStem } from "@/lib/saju/tenGodUtils";
 import { analyzeStrength } from "./strength";
 import type {
   StrengthContribution,

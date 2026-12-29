@@ -3,13 +3,13 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import { ChevronLeft, ChevronRight } from "../../components/icons";
+import { ChevronLeft, ChevronRight } from "../../components/common/icons";
 
 import MyProfileBirthDate from "../../components/compatibility/MyProfileBirthDate";
-import { PARTNER_STORAGE_KEY, parsePartner } from "../../lib/compatibilityPartner";
-import { toKoreanDayPillar } from "../../lib/dayPillarCharacter";
+import { PARTNER_STORAGE_KEY, parsePartner } from "../../lib/friends/compatibilityPartner";
+import { toKoreanDayPillar } from "../../lib/saju/dayPillarCharacter";
 import { getSaju } from "../../lib/saju";
-import type { UnlogUser } from "../../lib/user";
+import type { UnlogUser } from "../../lib/user/user";
 
 const relationshipCards = [
   {

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { getTodayFortune } from "../todayFortune";
-import { calculateTodayCategoryScores } from "../todayFortuneCategoryScores";
-import { getTodayFortuneDetails } from "../todayFortuneDetail";
-import type { TenGodName } from "../tenGodUtils";
+import { getTodayFortune } from "../today/todayFortune";
+import { calculateTodayCategoryScores } from "../today/todayFortuneCategoryScores";
+import { getTodayFortuneDetails } from "../today/todayFortuneDetail";
+import type { TenGodName } from "../saju/tenGodUtils";
 import { reviewReading } from "./readingQuality";
 
 const TEN_GODS: TenGodName[] = [

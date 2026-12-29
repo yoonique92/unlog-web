@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, UserRound } from "../../../components/icons";
+import { ChevronLeft, UserRound } from "../../../components/common/icons";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 
@@ -10,14 +10,14 @@ import YearlyFortuneYearPicker, {
   createYearRange,
   getRecommendedYear,
 } from "../../../components/saju/YearlyFortuneYearPicker";
-import type { UnlogUser } from "../../../lib/user";
+import type { UnlogUser } from "../../../lib/user/user";
 import {
   CAREER_SITUATIONS,
   LOVE_SITUATIONS,
   parseYearlyReadingContext,
   type CareerSituationKey,
   type LoveSituationKey,
-} from "../../../lib/yearlyReadingContext";
+} from "../../../lib/yearly/yearlyReadingContext";
 
 type AuthMeResponse = {
   success: true;
