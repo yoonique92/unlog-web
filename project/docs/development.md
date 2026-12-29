@@ -79,3 +79,19 @@ node --env-file=.env.local project/tools/test-account.mjs issue 1 --host localho
 - 저장 실패, 중복 요청, 동시 편집 처리
 - 보관 기간, 삭제, 개인정보 안내
 - 가상 예시 기능 제거
+
+## 새로 만들기 전에 다시 쓸 함수
+
+같은 일을 하는 함수를 또 만들지 않는다. 아래에 있으면 가져다 쓴다.
+
+| 하려는 일 | 가져올 곳 |
+|---|---|
+| 저장된 내 정보 읽기, 저장, 지우기 | `src/lib/user/savedUser.ts` |
+| 회원 정보로 사주 계산 | `src/lib/user/userSaju.ts`의 `getUserSaju` |
+| 한자 간지를 한글로, 일주 캐릭터 이름 | `src/lib/saju/dayPillarCharacter.ts` |
+| 오행 관계표, 네 기둥 순서 | `src/lib/saju/elements.ts` |
+| API 오류 응답, 로그인 필요 응답 | `src/lib/server/api/responses.ts` |
+| DB 날짜와 사주 정보 변환 | `src/lib/server/db/repositories/rowValues.ts` |
+| 팝업, 이름 입력, 양력·음력·성별 버튼 | `src/components/common`의 `Popup`, `NameInput`, `OptionButtons` |
+
+그림은 화면에 보이는 크기의 2~3배 너비면 충분하다. 글꼴 조각은 `project/tools/assets/build-fonts.py`가 만들며, 홈 화면 문구가 크게 바뀌면 다시 실행한다.
