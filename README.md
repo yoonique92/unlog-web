@@ -31,17 +31,21 @@ npm run dev
 
 ## 폴더 구조
 
+화면과 서버 코드는 `src/`, 화면에 내려가는 파일은 `public/`, 개발에만 쓰는 파일은 `project/`에 둡니다. 루트에는 설정 파일만 있습니다.
+
 | 폴더 | 내용 |
 |---|---|
-| `app/` | 화면 주소와 API(`app/api`). `app/dev`는 개발용 검증 화면 |
-| `components/<기능>/` | 화면 부품. 공통 틀은 `layout`, 여러 화면이 쓰는 부품은 `common`, 테스트 도구는 `test` |
-| `lib/saju`, `lib/myeongri` | 네 기둥 계산과 신강·신약 판정 |
-| `lib/today`, `lib/yearly`, `lib/interpretation` | 오늘의 운세, 신년운세, 성향 풀이 문장 |
-| `lib/friends`, `lib/stones`, `lib/user` | 친구와 궁합, 운석, 사용자 정보 |
-| `lib/server` | 서버에서만 쓰는 로그인, DB, 데이터 연결, AI 지시문 |
+| `src/app/` | 화면 주소와 API(`src/app/api`). `src/app/dev`는 개발용 검증 화면 |
+| `src/components/<기능>/` | 화면 부품. 공통 틀은 `layout`, 여러 화면이 쓰는 부품은 `common`, 테스트 도구는 `test` |
+| `src/lib/saju`, `src/lib/myeongri` | 네 기둥 계산과 신강·신약 판정 |
+| `src/lib/today`, `src/lib/yearly`, `src/lib/interpretation` | 오늘의 운세, 신년운세, 성향 풀이 문장 |
+| `src/lib/friends`, `src/lib/stones`, `src/lib/user` | 친구와 궁합, 운석, 사용자 정보 |
+| `src/lib/server` | 서버에서만 쓰는 로그인, DB, 데이터 연결, AI 지시문 |
 | `public/` | 화면에 내려가는 이미지와 글꼴 |
-| `scripts/` | GitHub Actions가 실행하는 정적 빌드와 브라우저 검증 |
-| `project/` | `db`(마이그레이션), `tests`(여러 기능에 걸친 테스트), `tools`(DB 이전, 글꼴·이미지 변환, 테스트 계정), `assets`(글꼴 원본) |
+| `project/db`, `project/tests` | DB 마이그레이션, 여러 기능에 걸친 테스트 |
+| `project/tools` | 관리자 잠금, 정적 빌드와 브라우저 검증, DB 이전, 글꼴·이미지 변환, 테스트 계정 |
+| `project/pages` | GitHub Pages에 올리는 관리자 입구 화면 |
+| `project/assets` | 글꼴 원본 |
 
 한 파일만 검사하는 테스트는 그 파일 옆에 둡니다.
 
@@ -63,7 +67,7 @@ node --env-file=.env.local project/tools/test-account.mjs issue 1 --host localho
 
 ### 테스트 배포 잠금
 
-`project/tools/admin-gate/proxy.ts`를 저장소 루트로 복사해 배포하면 승인된 Google 계정만 볼 수 있습니다. 설정이 빠지면 모두 막습니다. 운영 배포에는 넣지 않습니다.
+`project/tools/admin-gate/proxy.ts`를 `src/`로 복사해 배포하면 승인된 Google 계정만 볼 수 있습니다. 설정이 빠지면 모두 막고, Vercel 테스트 배포에서 파일이 빠지면 빌드를 멈춥니다. 운영 배포에는 넣지 않습니다.
 
 | 이름 | 용도 |
 |---|---|
@@ -71,15 +75,13 @@ node --env-file=.env.local project/tools/test-account.mjs issue 1 --host localho
 | `ADMIN_EMAILS` | 승인할 Google 이메일. 쉼표로 구분 |
 | `ADMIN_SESSION_SECRET` | 로그인 유지 서명. 32자 이상 |
 
-## GitHub Pages 배포
+## GitHub Pages
 
-`node scripts/build-pages.mjs`가 `/unlog-web/` 경로용 정적 파일을 `out/`에 만듭니다. 사주 정보는 브라우저에 저장되고, 로그인, 친구 초대, 결제, 신년운세는 서버가 있어야 동작합니다.
+https://yoonique92.github.io/unlog-web/ 은 테스트 배포로 가는 관리자 로그인 버튼만 보여줍니다. 실제 잠금은 테스트 배포가 맡습니다.
 
-1. 테스트와 정적 빌드를 통과한 커밋의 `out/` 전체를 `.nojekyll`까지 `gh-pages` 루트에 커밋합니다.
-2. 배포된 사이트에서 이미지, 페이지 이동, 콘솔 오류를 확인합니다.
-3. 문제가 있으면 정상 산출물을 새 커밋으로 되돌립니다. 생성된 파일을 직접 고치거나 강제 푸시하지 않습니다.
+화면을 바꿀 때는 `project/pages/index.html`을 고친 뒤 `gh-pages` 루트의 `index.html`과 `404.html`에 같은 내용을 커밋합니다. 강제 푸시하지 않습니다. GitHub Actions의 화면 비교가 `gh-pages`의 이전 커밋을 기준으로 씁니다.
 
-`backup/2026-12-12-*` 브랜치는 복구용이므로 지우지 않습니다.
+`node project/tools/pages/build-pages.mjs`는 앱 전체를 정적 파일로 만들어 GitHub Actions에서 검증할 때 씁니다.
 
 ## 아직 연결하지 않은 기능
 
