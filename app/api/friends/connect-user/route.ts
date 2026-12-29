@@ -320,10 +320,6 @@ export async function POST(
         connectionIndex
       ];
 
-    console.log(
-      "✅ 친구 회원 연결 완료:",
-      updatedConnection
-    );
 
     return NextResponse.json({
       success: true,

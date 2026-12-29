@@ -1,6 +1,6 @@
 import "server-only";
 
-import { randomBytes } from "node:crypto";
+import { createInviteCode } from "../../friends/inviteCode";
 import { getPostgresClient } from "../postgres";
 
 const MAX_INVITE_CODE_ATTEMPTS = 5;
@@ -50,10 +50,6 @@ function mapInvite(row: FriendInviteRow, created: boolean): ActiveFriendInvite {
     isActive: row.is_active,
     created,
   };
-}
-
-function createInviteCode() {
-  return randomBytes(4).toString("hex");
 }
 
 /**

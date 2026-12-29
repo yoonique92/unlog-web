@@ -42,3 +42,6 @@ next-env.d.ts
 /data/
 /test-results/
 /.pages-build-*/
+
+# 로컬 JSON 모드가 쓰는 사용자 데이터
+/data/

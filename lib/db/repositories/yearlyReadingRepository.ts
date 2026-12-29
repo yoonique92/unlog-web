@@ -6,6 +6,10 @@ import type { Situation } from "../../yearlyReading";
 type Key = Situation & { userId: string; year: number; profileKey: string };
 type Row = { result: unknown; lease_id: string | null };
 
+// 미리보기는 무료라서 연도와 상황을 바꿔가며 계속 생성할 수 있다.
+// 하루에 새로 만드는 횟수를 제한하고, 넘으면 호출한 쪽이 기본 풀이를 보여준다.
+const DAILY_PREVIEW_LIMIT = 20;
+
 // Reserve a generation across server instances without holding a connection during inference.
 export async function savedReading<T>(
   key: Key, kind: "preview" | "paid",
@@ -22,6 +26,12 @@ export async function savedReading<T>(
   const cached = await lookup();
   if (cached?.result) return parse(cached.result);
   if (!process.env.OPENAI_API_KEY) throw Error("Missing generation configuration");
+  if (kind === "preview") {
+    const [{ count }] = await sql<{ count: number }[]>`
+      SELECT count(*)::int AS count FROM public.yearly_readings
+      WHERE user_id=${userId} AND kind='preview' AND updated_at > now()-interval '1 day'`;
+    if (count >= DAILY_PREVIEW_LIMIT) throw Error("Daily preview limit reached");
+  }
   const id = randomUUID();
   const reserved = await sql`
     INSERT INTO public.yearly_readings AS r

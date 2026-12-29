@@ -102,13 +102,13 @@ describe("getOrCreateActiveInvite", () => {
     expect(queries.some(({ text }) => text.includes("INSERT INTO"))).toBe(false);
   });
 
-  it("creates an eight-character lowercase hex invite when none is active", async () => {
+  it("creates a 128-bit lowercase hex invite when none is active", async () => {
     const { queries } = createFakeClient();
 
     const result = await getOrCreateActiveInvite(ownerUserId);
 
     expect(result).toMatchObject({ ownerUserId, isActive: true, created: true });
-    expect(result.code).toMatch(/^[0-9a-f]{8}$/);
+    expect(result.code).toMatch(/^[0-9a-f]{32}$/);
     expect(queries[2].text).toContain("ON CONFLICT DO NOTHING");
   });
 
