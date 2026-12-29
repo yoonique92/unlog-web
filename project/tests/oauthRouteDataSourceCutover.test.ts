@@ -9,11 +9,11 @@ const mocks = vi.hoisted(() => ({
   mkdir: vi.fn(),
 }));
 
-vi.mock("../../lib/server/auth/session", () => ({
+vi.mock("../../src/lib/server/auth/session", () => ({
   createSession: mocks.createSession,
 }));
 
-vi.mock("../../lib/server/dataSource/postgresUserService", () => ({
+vi.mock("../../src/lib/server/dataSource/postgresUserService", () => ({
   findOrCreateOAuthUserForSession: mocks.findOrCreateOAuthUserForSession,
 }));
 
@@ -28,9 +28,9 @@ vi.mock("fs", async (importOriginal) => {
   return { ...actual, default: { ...actual, promises }, promises };
 });
 
-import { GET as kakaoCallback } from "../../app/api/auth/kakao/callback/route";
-import { GET as naverCallback } from "../../app/api/auth/naver/callback/route";
-import { GET as googleCallback } from "../../app/api/auth/google/callback/route";
+import { GET as kakaoCallback } from "../../src/app/api/auth/kakao/callback/route";
+import { GET as naverCallback } from "../../src/app/api/auth/naver/callback/route";
+import { GET as googleCallback } from "../../src/app/api/auth/google/callback/route";
 
 type ProviderCase = {
   provider: "kakao" | "naver" | "google";

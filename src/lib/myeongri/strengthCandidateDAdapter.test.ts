@@ -10,7 +10,7 @@ import {
   type ProductionDayStrength,
 } from "./strengthCandidateDAdapter";
 import type { StrengthLevel } from "./types";
-import { STRENGTH_VALIDATION_CASES } from "../../project/tests/validation/strengthValidationCases";
+import { STRENGTH_VALIDATION_CASES } from "../../../project/tests/validation/strengthValidationCases";
 
 const FEATURE_FLAG = "NEXT_PUBLIC_UNLOG_STRENGTH_D_PRODUCTION_V1";
 

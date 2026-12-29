@@ -1,8 +1,8 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 
-// 테스트 배포 전용 잠금이다. 배포할 때 이 파일을 저장소 루트로 복사해야 켜진다.
-// 운영 배포에 두면 모든 요청마다 실행되어 비용이 늘기 때문에 루트에 커밋하지 않는다.
+// 테스트 배포 전용 잠금이다. 배포할 때 이 파일을 src 폴더로 복사해야 켜진다.
+// 운영 배포에 두면 모든 요청마다 실행되어 비용이 늘기 때문에 src에 커밋하지 않는다.
 // matcher를 두지 않아 이미지와 스크립트까지 모두 막는다.
 const CALLBACK_PATH = "/admin-gate/callback";
 const LOGIN_PATH = "/admin-gate/login";

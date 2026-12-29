@@ -9,7 +9,7 @@ import { analyzeJohu } from "./johu";
 import { validateReadingResponse } from "../reading/validator";
 import { compareLegacyAndUnlog } from "./comparison";
 import { RULE_METADATA, VERIFIED_RULE_COUNT } from "./rules";
-import { BALANCED, DEPLETION_HEAVY, SUPPORT_HEAVY, VERY_COLD, VERY_HOT } from "../../project/tests/fixtures/myeongriSynthetic";
+import { BALANCED, DEPLETION_HEAVY, SUPPORT_HEAVY, VERY_COLD, VERY_HOT } from "../../../project/tests/fixtures/myeongriSynthetic";
 
 const sampleInput = {
   birthDate: "1992-01-14", birthTime: "13:00", calendar: "solar" as const,

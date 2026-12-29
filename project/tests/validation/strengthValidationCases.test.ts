@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { analyzeStrength } from "../../../lib/myeongri/strength";
-import { calculateSajuWithBoundaryPolicies } from "../../../lib/saju/policyAdapter";
-import { getTenGodForStem } from "../../../lib/saju/tenGodUtils";
+import { analyzeStrength } from "../../../src/lib/myeongri/strength";
+import { calculateSajuWithBoundaryPolicies } from "../../../src/lib/saju/policyAdapter";
+import { getTenGodForStem } from "../../../src/lib/saju/tenGodUtils";
 import {
   analyzeWithFrozenCandidateD,
   FROZEN_CANDIDATE_D_BASE_RULES,
   FROZEN_CANDIDATE_D_RULES,
-} from "../../../lib/myeongri/strengthCandidateD";
+} from "../../../src/lib/myeongri/strengthCandidateD";
 import {
   EXTREME_STRENGTH_REFERENCE_CASES,
   evaluateCandidateDValidation,
