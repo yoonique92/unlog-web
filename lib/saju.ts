@@ -65,10 +65,8 @@ function toLegacyFiveElements(saju: NormalizedSaju): FiveElements {
   return result;
 }
 
-/**
- * ssaju 0.2.0의 기존 dayStrength 산식을 그대로 사용하되, 입력 원국만
- * policy adapter가 만든 canonical 원국으로 교체합니다.
- */
+// ssaju 0.2.0의 기존 dayStrength 산식을 그대로 사용하되, 입력 원국만
+// policy adapter가 만든 canonical 원국으로 교체합니다.
 function calculateLegacyDayStrength(
   saju: NormalizedSaju,
 ): SajuResult["advanced"]["dayStrength"] {
@@ -91,12 +89,10 @@ function calculateLegacyDayStrength(
   };
 }
 
-/**
- * 기존 UI/API 호환용 래퍼입니다.
- * 공식 원국과 그 종속 데이터는 policy adapter의 normalized 결과를 사용합니다.
- * advanced의 격국/용신은 기존 ssaju 진단값을 보존하며, 운영 신규 분석에서는
- * analyzeUnlogSaju를 사용합니다.
- */
+// 기존 UI/API 호환용 래퍼입니다.
+// 공식 원국과 그 종속 데이터는 policy adapter의 normalized 결과를 사용합니다.
+// advanced의 격국/용신은 기존 ssaju 진단값을 보존하며, 운영 신규 분석에서는
+// analyzeUnlogSaju를 사용합니다.
 export function getSaju(
   birthDate: string,
   hour: string,
