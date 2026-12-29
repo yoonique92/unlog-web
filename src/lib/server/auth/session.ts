@@ -1,107 +1,72 @@
 import "server-only";
 
-import { createHmac, timingSafeEqual } from "crypto";
+import { createHash, randomBytes } from "crypto";
 import { cookies } from "next/headers";
+import {
+  findSession,
+  insertSession,
+  removeSession,
+} from "../db/repositories/sessionRepository";
+import type { AuthProvider } from "../db/repositories/userRepository";
 
 const SESSION_COOKIE = "unlog-session";
 const SESSION_MAX_AGE = 60 * 60 * 24 * 7;
+// 32바이트 무작위 값을 base64url로 적은 길이. 형식이 다르면 DB를 조회하지 않는다.
+const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
 export type SessionUser = {
   id: string;
   name: string;
-  provider: "kakao" | "naver" | "google";
+  provider: AuthProvider;
 };
 
-type SessionPayload = SessionUser & {
-  expiresAt: number;
-};
-
-function getSecret() {
-  const secret = process.env.SESSION_SECRET;
-
-  if (!secret || secret.length < 32) {
-    throw new Error("SESSION_SECRET must be at least 32 characters long.");
-  }
-
-  return secret;
+function hashToken(token: string) {
+  return createHash("sha256").update(token).digest("hex");
 }
 
-function sign(value: string) {
-  return createHmac("sha256", getSecret()).update(value).digest("base64url");
+async function readTokenHash() {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  return token && TOKEN_PATTERN.test(token) ? hashToken(token) : null;
 }
 
-function encodeSession(payload: SessionPayload) {
-  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  return `${body}.${sign(body)}`;
-}
+export async function createSession(user: Pick<SessionUser, "id" | "provider">) {
+  const previousHash = await readTokenHash();
+  const token = randomBytes(32).toString("base64url");
 
-function decodeSession(value: string): SessionPayload | null {
-  const [body, signature] = value.split(".");
+  await insertSession({
+    tokenHash: hashToken(token),
+    userId: user.id,
+    provider: user.provider,
+    maxAgeSeconds: SESSION_MAX_AGE,
+  });
+  if (previousHash) await removeSession(previousHash);
 
-  if (!body || !signature) return null;
-
-  const expected = sign(body);
-  const actualBuffer = Buffer.from(signature);
-  const expectedBuffer = Buffer.from(expected);
-
-  if (
-    actualBuffer.length !== expectedBuffer.length ||
-    !timingSafeEqual(actualBuffer, expectedBuffer)
-  ) {
-    return null;
-  }
-
-  try {
-    const payload = JSON.parse(
-      Buffer.from(body, "base64url").toString("utf8")
-    ) as SessionPayload;
-
-    if (
-      !payload.id ||
-      typeof payload.name !== "string" ||
-      payload.expiresAt <= Date.now()
-    ) {
-      return null;
-    }
-
-    return payload;
-  } catch {
-    return null;
-  }
-}
-
-export async function createSession(user: SessionUser) {
-  const expiresAt = Date.now() + SESSION_MAX_AGE * 1000;
-  const cookieStore = await cookies();
-
-  cookieStore.set(
-    SESSION_COOKIE,
-    encodeSession({ ...user, expiresAt }),
-    {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: SESSION_MAX_AGE,
-      path: "/",
-    }
-  );
+  (await cookies()).set(SESSION_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: SESSION_MAX_AGE,
+    path: "/",
+  });
 }
 
 export async function getSessionUser(): Promise<SessionUser | null> {
-  const value = (await cookies()).get(SESSION_COOKIE)?.value;
-  if (!value) return null;
+  const tokenHash = await readTokenHash();
+  if (!tokenHash) return null;
 
-  const payload = decodeSession(value);
-  if (!payload) return null;
-
-  return {
-    id: payload.id,
-    name: payload.name,
-    provider: payload.provider,
-  };
+  const session = await findSession(tokenHash);
+  return session
+    ? {
+        id: session.userId,
+        name: session.displayName,
+        provider: session.provider,
+      }
+    : null;
 }
 
 export async function deleteSession() {
-  const cookieStore = await cookies();
-  cookieStore.delete(SESSION_COOKIE);
+  const tokenHash = await readTokenHash();
+  // 기록을 먼저 지워, 실패하면 로그아웃된 것처럼 보이지 않게 한다.
+  if (tokenHash) await removeSession(tokenHash);
+  (await cookies()).delete(SESSION_COOKIE);
 }

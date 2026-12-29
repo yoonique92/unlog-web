@@ -1,137 +1,99 @@
-import { createHmac } from "crypto";
+import { createHash } from "crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const TEST_SESSION_SECRET = "test-session-secret-at-least-32-characters";
-const SESSION_COOKIE = "unlog-session";
+type StoredSession = {
+  userId: string;
+  provider: "kakao" | "naver" | "google";
+};
 
-const cookieState = vi.hoisted(() => ({
-  value: undefined as string | undefined,
+const state = vi.hoisted(() => ({
+  cookie: undefined as string | undefined,
+  sessions: new Map<string, StoredSession>(),
+  findSession: vi.fn(),
+  removeSession: vi.fn(),
 }));
 
 vi.mock("next/headers", () => ({
   cookies: async () => ({
-    get(name: string) {
-      if (name !== SESSION_COOKIE || cookieState.value === undefined) {
-        return undefined;
-      }
-
-      return { name, value: cookieState.value };
+    get: () => (state.cookie === undefined ? undefined : { value: state.cookie }),
+    set: (_name: string, value: string) => {
+      state.cookie = value;
     },
-    set(name: string, value: string) {
-      if (name === SESSION_COOKIE) cookieState.value = value;
-    },
-    delete(name: string) {
-      if (name === SESSION_COOKIE) cookieState.value = undefined;
+    delete: () => {
+      state.cookie = undefined;
     },
   }),
 }));
 
-import { GET as getCurrentUser } from "../../../app/api/auth/me/route";
-import { createSession, getSessionUser } from "./session";
+vi.mock("../db/repositories/sessionRepository", () => ({
+  insertSession: async (input: StoredSession & { tokenHash: string }) => {
+    state.sessions.set(input.tokenHash, input);
+  },
+  findSession: state.findSession,
+  removeSession: state.removeSession,
+}));
 
-function createSignedSession(payload: Record<string, unknown>) {
-  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  const signature = createHmac("sha256", TEST_SESSION_SECRET)
-    .update(body)
-    .digest("base64url");
+import { createSession, deleteSession, getSessionUser } from "./session";
 
-  return `${body}.${signature}`;
-}
-
-function setSignedPayload(payload: Record<string, unknown>) {
-  cookieState.value = createSignedSession(payload);
-}
+const user = { id: "user-1", provider: "kakao" as const };
 
 describe("auth session", () => {
   beforeEach(() => {
-    process.env.SESSION_SECRET = TEST_SESSION_SECRET;
-    cookieState.value = undefined;
-  });
-
-  it("accepts a correctly signed onboarding session with an empty name", async () => {
-    await createSession({ id: "new-user", name: "", provider: "kakao" });
-
-    await expect(getSessionUser()).resolves.toEqual({
-      id: "new-user",
-      name: "",
-      provider: "kakao",
+    vi.clearAllMocks();
+    state.cookie = undefined;
+    state.sessions.clear();
+    state.findSession.mockImplementation(async (hash: string) => {
+      const session = state.sessions.get(hash);
+      return session ? { ...session, displayName: "" } : null;
+    });
+    state.removeSession.mockImplementation(async (hash: string) => {
+      state.sessions.delete(hash);
     });
   });
 
-  it("continues to accept a correctly signed session with a saved name", async () => {
-    await createSession({
-      id: "existing-user",
-      name: "홍길동",
-      provider: "naver",
-    });
+  it("stores only the hash of the cookie token", async () => {
+    await createSession(user);
 
-    await expect(getSessionUser()).resolves.toEqual({
-      id: "existing-user",
-      name: "홍길동",
-      provider: "naver",
-    });
+    const hash = createHash("sha256").update(state.cookie!).digest("hex");
+    expect([...state.sessions.keys()]).toEqual([hash]);
+    await expect(getSessionUser()).resolves.toEqual({ ...user, name: "" });
   });
 
-  it("rejects a session whose name field is missing", async () => {
-    setSignedPayload({
-      id: "missing-name-user",
-      provider: "google",
-      expiresAt: Date.now() + 60_000,
-    });
+  it("rejects the old cookie after logout", async () => {
+    await createSession(user);
+    const oldCookie = state.cookie;
 
+    await deleteSession();
+    expect(state.cookie).toBeUndefined();
+
+    state.cookie = oldCookie;
     await expect(getSessionUser()).resolves.toBeNull();
   });
 
-  it("rejects a session whose name is not a string", async () => {
-    setSignedPayload({
-      id: "invalid-name-user",
-      name: 123,
-      provider: "google",
-      expiresAt: Date.now() + 60_000,
-    });
+  it("replaces the previous session when signing in again", async () => {
+    await createSession(user);
+    const oldCookie = state.cookie;
+    await createSession(user);
 
-    await expect(getSessionUser()).resolves.toBeNull();
+    expect(state.cookie).not.toBe(oldCookie);
+    expect(state.sessions.size).toBe(1);
   });
 
-  it("rejects an expired session", async () => {
-    setSignedPayload({
-      id: "expired-user",
-      name: "홍길동",
-      provider: "kakao",
-      expiresAt: Date.now() - 1,
-    });
+  it("keeps the cookie when the session row could not be removed", async () => {
+    await createSession(user);
+    state.removeSession.mockRejectedValueOnce(new Error("db down"));
 
-    await expect(getSessionUser()).resolves.toBeNull();
+    await expect(deleteSession()).rejects.toThrow("db down");
+    expect(state.cookie).toBeDefined();
   });
 
-  it("rejects a session with an invalid signature", async () => {
-    setSignedPayload({
-      id: "tampered-user",
-      name: "홍길동",
-      provider: "kakao",
-      expiresAt: Date.now() + 60_000,
-    });
-    const [body] = cookieState.value!.split(".");
-    cookieState.value = `${body}.invalid-signature`;
+  it.each([undefined, "", "old-body.old-signature", "a".repeat(44)])(
+    "ignores a malformed cookie without a lookup: %s",
+    async (cookie) => {
+      state.cookie = cookie;
 
-    await expect(getSessionUser()).resolves.toBeNull();
-  });
-
-  it("lets /api/auth/me recognize a signed onboarding session", async () => {
-    await createSession({ id: "new-api-user", name: "", provider: "google" });
-
-    const response = await getCurrentUser();
-    const body = await response.json();
-
-    expect(response.status).toBe(200);
-    expect(body).toMatchObject({
-      success: true,
-      user: {
-        id: "new-api-user",
-        name: "",
-        provider: "google",
-        sajuProfile: null,
-      },
-    });
-  });
+      await expect(getSessionUser()).resolves.toBeNull();
+      expect(state.findSession).not.toHaveBeenCalled();
+    }
+  );
 });

@@ -1,4 +1,4 @@
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SocialLoginCompletePage from "./page";
 
@@ -103,5 +103,41 @@ describe("SocialLoginCompletePage", () => {
       expect(navigation.replace).toHaveBeenCalledWith("/onboarding/saju")
     );
     expect(localStorage.getItem("unlog-user")).toBeNull();
+  });
+
+  it("다른 회원으로 로그인하면 앞사람의 사주 정보를 지운다", async () => {
+    localStorage.setItem("unlog-user-id", "previous-user");
+    localStorage.setItem("unlog-user", JSON.stringify(baseProfile));
+    mockAuthMeUser({ sajuProfile: null });
+
+    render(<SocialLoginCompletePage />);
+
+    await waitFor(() =>
+      expect(navigation.replace).toHaveBeenCalledWith("/onboarding/saju")
+    );
+    expect(localStorage.getItem("unlog-user")).toBeNull();
+    expect(localStorage.getItem("unlog-user-id")).toBe("user-id");
+  });
+
+  it("친구 연결에 실패해도 계속할 수 있다", async () => {
+    navigation.searchParams = new URLSearchParams("connectionId=connection-1");
+    mockAuthMeUser({ sajuProfile: baseProfile });
+    vi.mocked(fetch).mockImplementationOnce(vi.mocked(fetch).getMockImplementation()!);
+    vi.mocked(fetch).mockResolvedValueOnce({ ok: false } as Response);
+
+    render(<SocialLoginCompletePage />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "연결 없이 계속하기" }));
+    expect(navigation.replace).toHaveBeenCalledWith("/");
+  });
+
+  it("로그인을 확인하지 못하면 다시 로그인할 수 있다", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+
+    render(<SocialLoginCompletePage />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "다시 로그인하기" }));
+    expect(navigation.replace).toHaveBeenCalledWith("/login?error=failed");
   });
 });

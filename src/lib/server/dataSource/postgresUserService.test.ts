@@ -85,6 +85,7 @@ describe("postgresUserService", () => {
           id: userId,
           name: "운로그",
           provider: "naver",
+          providers: ["naver"],
           sajuProfile: null,
         },
       },
@@ -101,7 +102,7 @@ describe("postgresUserService", () => {
     expect(mocks.findOrCreateSocialUser).not.toHaveBeenCalled();
   });
 
-  it("passes already validated saju values through and returns response/session contracts", async () => {
+  it("passes already validated saju values through and returns the response contract", async () => {
     const input = {
       userId,
       name: "사용자",
@@ -124,7 +125,6 @@ describe("postgresUserService", () => {
 
     await expect(saveUserSajuProfileToPostgres(input)).resolves.toEqual({
       ok: true,
-      sessionName: "사용자",
       response: {
         success: true,
         sajuProfile: {

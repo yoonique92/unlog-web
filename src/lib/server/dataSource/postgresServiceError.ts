@@ -2,6 +2,7 @@ import "server-only";
 
 export type PostgresServiceOperation =
   | "oauth-user"
+  | "oauth-link"
   | "auth-me"
   | "save-saju"
   | "friend-invite"

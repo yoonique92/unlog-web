@@ -1,9 +1,6 @@
-import { promises as fs } from "fs";
-import path from "path";
 import { NextResponse } from "next/server";
 import { isValidDate } from "../../../../lib/saju/birthDate";
-import { createSession, getSessionUser } from "../../../../lib/server/auth/session";
-import { getProductionDataSource } from "../../../../lib/server/dataSource/config";
+import { getSessionUser } from "../../../../lib/server/auth/session";
 import { saveUserSajuProfileToPostgres } from "../../../../lib/server/dataSource/postgresUserService";
 import { isNicknameWithinLimit } from "../../../../lib/user/nickname";
 
@@ -16,14 +13,6 @@ type SajuProfile = {
   calendarType: "solar" | "lunar";
   gender: "male" | "female";
 };
-
-type StoredUser = {
-  id: string;
-  [key: string]: unknown;
-  sajuProfile?: SajuProfile;
-};
-
-const usersPath = path.join(process.cwd(), "data", "users.json");
 
 export async function POST(request: Request) {
   const sessionUser = await getSessionUser();
@@ -65,54 +54,14 @@ export async function POST(request: Request) {
       );
     }
 
-    if (getProductionDataSource() === "postgres") {
-      const result = await saveUserSajuProfileToPostgres({
-        userId: sessionUser.id,
-        name: profile.name,
-        birthDate: profile.birthDate,
-        birthHour: profile.birthHour,
-        birthMinute: profile.birthMinute,
-        birthTimeUnknown: Boolean(profile.birthTimeUnknown),
-        calendarType: profile.calendarType,
-        gender: profile.gender,
-      });
-
-      if (!result.ok) {
-        return NextResponse.json(result.error.body, {
-          status: result.error.status,
-        });
-      }
-
-      await createSession({
-        id: sessionUser.id,
-        name: result.sessionName,
-        provider: sessionUser.provider,
-      });
-      return NextResponse.json(result.response);
-    }
-
-    const parsed = JSON.parse(await fs.readFile(usersPath, "utf8"));
-    const users: StoredUser[] = Array.isArray(parsed) ? parsed : [];
-    const user = users.find((item) => item.id === sessionUser.id);
-
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: "사용자를 찾을 수 없습니다." },
-        { status: 404 }
-      );
-    }
-
-    user.name = profile.name;
-    user.sajuProfile = profile;
-    await fs.writeFile(usersPath, JSON.stringify(users, null, 2), "utf8");
-
-    await createSession({
-      id: sessionUser.id,
-      name: profile.name,
-      provider: sessionUser.provider,
+    const result = await saveUserSajuProfileToPostgres({
+      userId: sessionUser.id,
+      ...profile,
+      birthTimeUnknown: Boolean(profile.birthTimeUnknown),
     });
-
-    return NextResponse.json({ success: true, sajuProfile: profile });
+    return result.ok
+      ? NextResponse.json(result.response)
+      : NextResponse.json(result.error.body, { status: result.error.status });
   } catch (error) {
     console.error("사주 정보 저장 실패:", error);
     return NextResponse.json(

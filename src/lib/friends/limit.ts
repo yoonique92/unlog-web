@@ -22,13 +22,3 @@ export function getStoredFriendCountForUser(
     0
   );
 }
-
-export function hasReachedStoredFriendLimit(
-  connections: readonly StoredFriendConnection[],
-  userId: string
-) {
-  return (
-    getStoredFriendCountForUser(connections, userId) >=
-    MAX_STORED_FRIENDS
-  );
-}
