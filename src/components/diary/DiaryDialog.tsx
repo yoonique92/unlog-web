@@ -70,6 +70,8 @@ export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onC
     if (frame) observer.observe(frame);
     const header = d.querySelector("header");
     if (header) observer.observe(header);
+    // 글꼴이 늦게 도착하면 글 높이가 달라지므로 팝업 크기를 다시 잰다.
+    document.fonts?.addEventListener("loadingdone", resize);
     window.addEventListener("resize", resize);
     window.visualViewport?.addEventListener("resize", resize);
     window.visualViewport?.addEventListener("scroll", resize);
@@ -82,6 +84,7 @@ export default function DiaryDialog({ entries, onSave, onDelete, onExamples, onC
     return () => {
       resizeDialog.current = null;
       d.close(); observer.disconnect(); document.body.style.overflow = overflow; trigger?.focus();
+      document.fonts?.removeEventListener("loadingdone", resize);
       window.removeEventListener("resize", resize);
       window.visualViewport?.removeEventListener("resize", resize);
       window.visualViewport?.removeEventListener("scroll", resize);
