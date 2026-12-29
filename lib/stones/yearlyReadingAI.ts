@@ -36,8 +36,8 @@ const formats = {
   plan: zodTextFormat(plan.omit({title:true}).extend({titles:z.array(field).length(3)}), "yearly_plan"),
   preview: zodTextFormat(z.strictObject({hashtags:z.array(field).length(3),trait:field,conclusion:field,reason:field,scene:field,tension:field,detail:field,question:z.string().regex(/^[^\n*.!?]+\?$/),basis}), "yearly_preview"),
   year: zodTextFormat(z.strictObject({ overview:twoParagraphs.extend({opening:introduction}), anchor:field, money:topic, health:topic, basis }), "yearly_year"),
-  life: zodTextFormat(z.strictObject({ career:topic, love:topic, relationships:topic, opportunities:twoParagraphs, basis }), "yearly_life"),
-  calendar: zodTextFormat(z.strictObject({months:z.array(field).length(12),basis}), "yearly_calendar"),
+  life: zodTextFormat(z.strictObject({ career:topic, love:topic, relationships:topic, basis }), "yearly_life"),
+  calendar: zodTextFormat(z.strictObject({opportunities:twoParagraphs,months:z.array(field).length(12),basis}), "yearly_calendar"),
 };
 
 const sampleLines = approvedExamples.replace(/[*\x60]/g,"").split("\n")
@@ -186,7 +186,7 @@ async function requestPart(client: OpenAI, kind: Stage, data: object, prior: Rec
       continue;
     }
     if (response.status !== "completed") throw Error("Incomplete reading");
-    const { basis: evidence, ...result } = formats[kind].$parseRaw(response.output_text);
+    const { basis: evidence, ...result } = formats[kind].$parseRaw(response.output_text.replace(/\\u000[bBcC]|\\f/g," "));
     if (evidence.some(s => !s.trim())) throw Error("Empty basis");
     if (kind === "plan" && "titles" in result) {
       const {titles,...judgment}=result;
