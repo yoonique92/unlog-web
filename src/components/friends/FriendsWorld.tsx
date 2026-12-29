@@ -25,6 +25,7 @@ import { getUserSaju } from "../../lib/user/userSaju";
 import { ChevronRight } from "../common/icons";
 import FriendDeletePopup from "./FriendDeletePopup";
 import FriendGrid from "./FriendGrid";
+import FriendEffects from "./FriendEffects";
 import FriendInvitePopup from "./FriendInvitePopup";
 import FriendMatchPopup from "./FriendMatchPopup";
 
@@ -200,7 +201,7 @@ export default function FriendsWorld() {
   };
 
   return (
-    <main className="relative flex flex-col justify-between [container-type:inline-size]">
+    <main className="relative flex flex-col justify-between [container-type:inline-size] [--friends-ink:#624337] [--friends-lavender:#9c85c3]">
       {/* 단상 중심(1096/1518)을 기준으로 배경과 캐릭터를 하단에 정렬합니다. */}
       <section className="relative min-h-[max(82cqw,calc(73.8cqw_+_50px))] max-h-[115cqw] w-full flex-[0.89_0_0px] [container-type:inline-size]">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -221,20 +222,7 @@ export default function FriendsWorld() {
         </div>
         {/* 신미 원본의 발끝(1217/1254)을 단상 윗면 중앙에 맞춥니다. */}
         <div className="pointer-events-none absolute bottom-[21.4cqw] left-1/2 aspect-square w-[38%] -translate-x-1/2 select-none">
-          <div
-            aria-hidden="true"
-            className="absolute bottom-[1%] left-1/2 h-[6%] w-[54%] -translate-x-1/2 rounded-full bg-[#995930]/25 blur-[0.7cqw]"
-          />
-          <Image
-            src="/image/home/shinmi-outdoor.webp"
-            alt="신미 캐릭터"
-            width={1254}
-            height={1254}
-            unoptimized
-            loading="eager"
-            draggable={false}
-            className="relative size-full object-contain"
-          />
+          <FriendEffects />
         </div>
         <div className="absolute right-4 top-[6px] z-40">
           <button
@@ -243,13 +231,13 @@ export default function FriendsWorld() {
             disabled={creatingInvite}
             className="flex min-h-[44px] items-center justify-center px-1 disabled:opacity-60"
           >
-            <span className="rounded-full bg-linear-to-b from-[#a585e0] to-[#9776d5] px-[11px] py-2 text-[10.5px] leading-[15px] font-bold whitespace-nowrap text-white shadow-[0_2px_4px_#6847a31a] active:brightness-95">
+            <span className="rounded-full bg-(--friends-lavender) bg-linear-to-b from-[#ac99cd] to-[#9178bd] px-[11px] py-2 text-[10.5px] leading-[15px] font-bold whitespace-nowrap text-white text-shadow-[0_1px_2px_#50396e55] shadow-[inset_0_1px_2px_#ffffff29,0_2px_5px_#69537f1c] active:brightness-95">
               {creatingInvite ? "링크 만드는 중..." : "+ 친구 초대"}
             </span>
           </button>
         </div>
-        <div className="absolute bottom-[60cqw] flex w-full flex-col items-center gap-[2.2cqw] text-[#542E20]">
-          <h1 className="text-[5.76cqw] leading-none font-bold tracking-[-0.04em]">
+        <div className="absolute bottom-[60cqw] flex w-full flex-col items-center gap-[2.2cqw] text-(--friends-ink)">
+          <h1 className="text-[5.76cqw] leading-none font-extrabold tracking-[-0.05em]">
             오늘의 찰떡 궁합
           </h1>
           {bestMatch && (
@@ -265,7 +253,7 @@ export default function FriendsWorld() {
           <button
             type="button"
             onClick={() => goToRelationshipDetail(bestMatch.friend)}
-            className="absolute left-1/2 top-[calc(100%_-_10cqw)] z-40 flex h-[9.5cqw] min-h-[34px] w-[41.4%] -translate-x-1/2 items-center justify-center gap-[0.32em] rounded-full bg-linear-to-b from-[#a481e5] to-[#9069d1] px-2 text-[clamp(12.5px,4.05cqw,17.6px)] leading-none font-bold whitespace-nowrap text-white shadow-[0_3px_7px_#67419d26] active:brightness-95"
+            className="absolute left-1/2 top-[calc(100%_-_10cqw)] z-40 flex h-[9.5cqw] min-h-[34px] w-[41.4%] -translate-x-1/2 items-center justify-center gap-[0.32em] rounded-full bg-(--friends-lavender) bg-linear-to-b from-[#b09dcf] via-(--friends-lavender) to-[#8c71b9] px-2 text-[clamp(12.5px,4.05cqw,17.6px)] leading-none font-bold whitespace-nowrap text-white text-shadow-[0_1px_2px_#50396e55] shadow-[inset_0_1px_3px_#ffffff38,inset_0_-2px_3px_#59417d1a,0_3px_8px_#69537f26] active:brightness-95"
           >
             <span>궁합 확인하기</span>
             <ChevronRight aria-hidden="true" className="size-[1em] shrink-0" strokeWidth={2.5} />

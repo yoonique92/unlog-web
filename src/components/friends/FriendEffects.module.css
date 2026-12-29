@@ -1,0 +1,136 @@
+.effects, .hearts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hearts { container-type: inline-size; }
+
+.glow {
+  position: absolute;
+  inset: -25%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff4d6 38%, #fff4d6db 55%, #fff4d600 100%);
+  animation: breathe 5.6s ease-in-out infinite;
+}
+
+.effects .heart {
+  --travel: 0.85;
+  position: absolute;
+  height: auto;
+  translate: -50% -50%;
+  opacity: 0;
+  animation: launchHeart 2s linear var(--delay) infinite;
+}
+
+/* 캐릭터 너비를 기준으로 볼과 어깨 뒤에서 출발한다. */
+.upperLeft {
+  left: 18%;
+  top: 49%;
+  width: 19%;
+  --tilt: -17deg;
+  --peak-x: -32cqw;
+  --peak-y: -25cqw;
+  --end-x: -45cqw;
+  --end-y: -41cqw;
+  --delay: -0.38s;
+}
+
+.lowerRight {
+  left: 72%;
+  top: 71%;
+  width: 16%;
+  --tilt: 14deg;
+  --peak-x: 39cqw;
+  --peak-y: -9cqw;
+  --end-x: 54cqw;
+  --end-y: -18cqw;
+  --delay: -0.24s;
+}
+
+.upperRight {
+  left: 82%;
+  top: 48%;
+  width: 20%;
+  --tilt: 18deg;
+  --peak-x: 36cqw;
+  --peak-y: -27cqw;
+  --end-x: 46cqw;
+  --end-y: -41cqw;
+  --delay: -1.38s;
+}
+
+.lowerLeft {
+  left: 28%;
+  top: 71%;
+  width: 14%;
+  --tilt: -11deg;
+  --peak-x: -39cqw;
+  --peak-y: -6cqw;
+  --end-x: -52cqw;
+  --end-y: -16cqw;
+  --delay: -1.24s;
+}
+
+/* 위쪽 하트가 튀어나온 뒤 같은 쪽 작은 하트가 0.2초 늦게 따라온다. */
+.tinyLeft {
+  left: 20%;
+  top: 56%;
+  width: 9%;
+  --tilt: -12deg;
+  --peak-x: -31cqw;
+  --peak-y: -10cqw;
+  --end-x: -45cqw;
+  --end-y: -18cqw;
+  --delay: -0.18s;
+}
+
+.tinyRight {
+  left: 80%;
+  top: 55%;
+  width: 9.5%;
+  --tilt: 13deg;
+  --peak-x: 32cqw;
+  --peak-y: -11cqw;
+  --end-x: 46cqw;
+  --end-y: -20cqw;
+  --delay: -1.18s;
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.15; transform: scale(0.87); }
+  50% { opacity: 0.3; transform: scale(1); }
+}
+
+@keyframes launchHeart {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg) scale(0.32);
+    animation-timing-function: cubic-bezier(0.18, 0.55, 0.35, 1);
+  }
+  4% { opacity: 1; }
+  18% {
+    opacity: 1;
+    transform: translate(calc(var(--peak-x) * var(--travel)), calc(var(--peak-y) * var(--travel)))
+      rotate(var(--tilt)) scale(1.2);
+    animation-timing-function: ease-out;
+  }
+  25% { opacity: 0.94; }
+  40%, 100% {
+    opacity: 0;
+    transform: translate(calc(var(--end-x) * var(--travel)), calc(var(--end-y) * var(--travel)))
+      rotate(calc(var(--tilt) * 1.45)) scale(0.76);
+  }
+}
+
+.effects[data-paused="true"] .hearts > *,
+.effects[data-paused="true"] > * {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .effects .heart, .effects .glow { animation: none; }
+  .effects .heart { transform: translate(var(--peak-x), var(--peak-y)) rotate(var(--tilt)); }
+  .effects .glow { opacity: 0.22; }
+  .effects .upperLeft, .effects .lowerRight { opacity: 0.9; }
+}
