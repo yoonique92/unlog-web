@@ -1,5 +1,5 @@
 name: Publish public site
-# main에 합친 화면을 정적 파일로 만들어 gh-pages에 새 커밋으로 올린다.
+# 개발 담당이 main에 합친 화면을 정적 파일로 만들어 gh-pages에 새 커밋으로 올린다.
 on:
   push:
     branches: [main]
@@ -12,7 +12,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    # 개발 담당이 합치거나 직접 실행했을 때만 배포한다.
+    if: github.ref == 'refs/heads/main' && github.triggering_actor == 'MinsangKwak'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

@@ -31,7 +31,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 여러 사람이 각자 AI로 작업한다. 기획·디자인 담당은 개발자가 아닐 수 있으니 쉬운 말로 설명하고, 명령은 대신 실행한다.
 
 - 최신 `main`에서 `design/날짜-작업이름`(디자인) 또는 `feat/날짜-작업이름`(기능) 브랜치를 새로 만들어 작업한다. 이미 합쳐진 브랜치는 다시 쓰지 않는다.
-- `main`과 `gh-pages`에는 직접 올리지 않는다. 올린 뒤 브랜치 이름과 바뀐 화면을 사용자에게 알려 개발 담당에게 전하게 한다. 개발 담당이 모아서 squash-merge하면 공개 사이트(`gh-pages`)가 자동으로 바뀐다. 관리자 페이지(Vercel)는 요청받았을 때만 배포한다.
+- `main`과 `gh-pages`에는 직접 올리지 않는다. 올린 뒤 브랜치 이름과 바뀐 화면을 사용자에게 알려 개발 담당에게 전하게 한다. 배포는 개발 담당만 한다. 개발 담당이 모아서 squash-merge하면 공개 사이트(`gh-pages`)가 자동으로 바뀐다. 관리자 페이지(Vercel)는 요청받았을 때만 배포한다.
 - 디자인 작업은 `src/components`, `src/app`의 화면과 `public/image`만 고친다. 사주 계산(`src/lib/saju`, `src/lib/myeongri`), API, 로그인, 결제, DB, 새 패키지가 필요하면 멈추고 개발 담당과 상의하라고 알린다.
 - `.env.local`과 비밀값은 커밋하지 않는다.
 

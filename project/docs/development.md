@@ -50,10 +50,10 @@ node --env-file=.env.local project/tools/test-account.mjs issue 1 --host localho
 
 | 주소 | 브랜치 | 배포 방법 |
 |---|---|---|
-| [공개 사이트](https://yoonique92.github.io/unlog-web/) | `gh-pages` | `main`에 화면이나 패키지 변경이 합쳐지면 자동 배포 |
+| [공개 사이트](https://yoonique92.github.io/unlog-web/) | `gh-pages` | 개발 담당이 `main`에 화면이나 패키지 변경을 합치면 자동 배포 |
 | [관리자 페이지](https://unlog-test.vercel.app) | `main` | 요청할 때만 Vercel에 배포해 하루 배포 횟수를 아낌 |
 
-공개 사이트는 `.github/workflows/publish-pages.yml`이 테스트와 정적 빌드를 통과한 `out/`을 `gh-pages`에 새 커밋으로 올립니다. 다시 배포하려면 GitHub의 Actions에서 **Publish public site**를 골라 **Run workflow**를 누릅니다.
+공개 사이트는 `.github/workflows/publish-pages.yml`이 테스트와 정적 빌드를 통과한 `out/`을 `gh-pages`에 새 커밋으로 올립니다. 개발 담당(`MinsangKwak`) 계정으로 합치거나 실행했을 때만 배포하며, 다른 사람이 올린 작업은 배포되지 않습니다. 다시 배포하려면 GitHub의 Actions에서 **Publish public site**를 골라 **Run workflow**를 누릅니다.
 
 - 사주 정보는 방문자의 브라우저에 저장합니다. 로그인, 친구 초대, 결제, 신년운세는 서버가 있어야 해서 공개 사이트에서는 동작하지 않습니다.
 - 테스트 정보 목록은 공개 사이트에 나오지 않습니다.
