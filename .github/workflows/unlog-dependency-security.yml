@@ -79,11 +79,11 @@ jobs:
         run: |
           node -e "const fs=require('fs');const a=JSON.parse(fs.readFileSync('evidence/audit-all.json'));const p=JSON.parse(fs.readFileSync('evidence/audit-production.json'));if(p.totals.total||a.totals.critical||a.totals.high||a.totals.moderate)process.exit(1);"
       - name: Check ESLint configuration loads with patched parser
-        run: npm exec -- eslint --print-config app/page.tsx > /dev/null
+        run: npm exec -- eslint --print-config src/app/page.tsx > /dev/null
       - name: Run existing regression tests
         run: npm run test:run
       - name: Build the validated source for visual comparison
-        run: node scripts/build-pages.mjs
+        run: node project/tools/pages/build-pages.mjs
       - name: Check generated files
         run: |
           test -f out/.nojekyll
@@ -146,7 +146,7 @@ jobs:
             if curl -fsS http://127.0.0.1:4173/unlog-web/ -o /dev/null; then break; fi
             sleep 1
           done
-          node scripts/verify-pages-browser.mjs
+          node project/tools/pages/verify-pages-browser.mjs
       - name: Capture identical synthetic states and compare both exports
         run: |
           mkdir -p "$RUNNER_TEMP/new-preview" "$RUNNER_TEMP/old-preview"
