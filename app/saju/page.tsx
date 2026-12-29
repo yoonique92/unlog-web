@@ -32,7 +32,7 @@ export default function SajuPage() {
   return (
     <SajuDashboard
       user={savedUser}
-      bannerImage="/image/saju/saju-story-banner-v9.png"
+      bannerImage="/image/saju/saju-story-banner-v9.webp"
     />
   );
 }

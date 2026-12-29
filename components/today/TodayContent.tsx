@@ -9,40 +9,17 @@ import type { TodayFortune } from "../../lib/todayFortune";
 import type { TodayCategoryScores } from "../../lib/todayFortuneCategoryScores";
 import type { TodayFortuneDetailItem } from "../../lib/todayFortuneDetail";
 
-import { getSaju } from "../../lib/saju";
-import { getTodaySaju } from "../../lib/today";
-import { getTodayFortune } from "../../lib/todayFortune";
-
 import {
-  getTenGodForStem,
-  getTenGodForBranch,
-} from "../../lib/tenGodUtils";
-
-import { personalizeTodayFortune } from "../../lib/todayFortunePersonalizer";
-
-import {
-  calculateTodayCategoryScores,
-} from "../../lib/todayFortuneCategoryScores";
-
-import {
-  calculateTodayFortuneScore,
-} from "../../lib/todayFortuneScore";
-
-import {
-  getTodayFortuneDetails,
-} from "../../lib/todayFortuneDetail";
-
-import {
-  getScoreAdjustedHeadline,
-} from "../../lib/todayFortuneHeadline";
+  getTodayFortuneForUser,
+  GUEST_TODAY_HEADLINE,
+} from "../../lib/todayFortuneForUser";
 import { getHomeFortuneHeadline } from "../../lib/homeFortuneHeadline";
 
 /*
   비회원 기본 운세
 */
 const guestFortune: TodayFortune = {
-  headline:
-    "미뤄둔 일을 가볍게 시작해보기 좋은 날이에요.",
+  headline: GUEST_TODAY_HEADLINE,
 
   tip:
     "계속 마음에 걸리던 일이 있다면 가장 작은 단계부터 시작해보세요.",
@@ -201,225 +178,12 @@ export default function TodayContent() {
         setUserName(user.name);
       }
 
-      /*
-        사주 정보가 모두 있을 때만
-        개인 운세 계산
-      */
-      if (
-        user.birthDate &&
-        user.birthHour !== undefined &&
-        user.birthMinute !== undefined &&
-        user.calendarType &&
-        user.gender
-      ) {
-        /*
-          1. 회원 사주 계산
-        */
-        const sajuResult =
-          getSaju(
-            user.birthDate,
-            String(user.birthHour),
-            String(user.birthMinute),
-            user.calendarType,
-            user.gender,
-            Boolean(user.birthTimeUnknown)
-          );
-
-        /*
-          2. 오늘 일진
-        */
-        const todaySaju =
-          getTodaySaju();
-
-        /*
-          3. 오늘 천간 십성
-        */
-        const todayStemTenGod =
-          getTenGodForStem(
-            sajuResult.dayStem,
-            todaySaju.stem
-          );
-
-        /*
-          4. 오늘 지지 십성
-        */
-        const todayBranchTenGod =
-          getTenGodForBranch(
-            sajuResult.dayStem,
-            todaySaju.branch
-          );
-
-        /*
-          5. 기본 오늘 운세
-        */
-        const baseFortune =
-          getTodayFortune({
-            dayStem:
-              sajuResult.dayStem,
-
-            fiveElements:
-              sajuResult
-                .fiveElements,
-
-            strength:
-              sajuResult
-                .advanced
-                .dayStrength
-                .strength,
-
-            todayStem:
-              todaySaju.stem,
-
-            todayBranch:
-              todaySaju.branch,
-
-            todayStemTenGod,
-
-            todayBranchTenGod,
-          });
-
-        /*
-          6. 회원 원국 개인화
-        */
-        const personalizedFortune =
-          personalizeTodayFortune({
-            fortune:
-              baseFortune,
-
-            tenGods:
-              sajuResult.tenGods,
-
-            fiveElements:
-              sajuResult
-                .fiveElements,
-
-            strength:
-              sajuResult
-                .advanced
-                .dayStrength
-                .strength,
-          });
-
-        /*
-          7. 분야별 점수 먼저 계산
-        */
-        const scores =
-          calculateTodayCategoryScores({
-            todayStemTenGod,
-
-            todayBranchTenGod,
-
-            fiveElements:
-              sajuResult
-                .fiveElements,
-
-            strength:
-              sajuResult
-                .advanced
-                .dayStrength
-                .strength,
-          });
-
-        setCategoryScores(
-          scores
-        );
-
-        /*
-          8. 분야별 점수를 종합해서
-             오늘 전체 점수 계산
-        */
-        const todayScore =
-          calculateTodayFortuneScore({
-            scores,
-          });
-
-        setScore(
-          todayScore
-        );
-
-        /*
-          9. 총점에 따라
-             메인 한 줄 문구 보정
-
-          80점 이상이면
-          조금 더 긍정적인 톤으로 변경
-        */
-        const adjustedHeadline =
-          getScoreAdjustedHeadline(
-            personalizedFortune.headline,
-            todayScore
-          );
-
-        /*
-          최종 운세 저장
-        */
-        setFortune({
-          ...personalizedFortune,
-
-          headline:
-            adjustedHeadline,
-        });
-
-        /*
-          10. 분야별 점수를 반영한
-              상세 운세 생성
-        */
-        const details =
-          getTodayFortuneDetails({
-            todayStemTenGod,
-
-            todayBranchTenGod,
-
-            strength:
-              sajuResult
-                .advanced
-                .dayStrength
-                .strength,
-
-            scores,
-          });
-
-        setDetailItems(
-          details
-        );
-
-        /*
-          개발 확인용
-        */
-        console.log(
-          "오늘 천간 십성:",
-          todayStemTenGod
-        );
-
-        console.log(
-          "오늘 지지 십성:",
-          todayBranchTenGod
-        );
-
-        console.log(
-          "오늘 분야별 점수:",
-          scores
-        );
-
-        console.log(
-          "오늘 전체 점수:",
-          todayScore
-        );
-
-        console.log(
-          "기존 headline:",
-          personalizedFortune.headline
-        );
-
-        console.log(
-          "최종 headline:",
-          adjustedHeadline
-        );
-
-        console.log(
-          "오늘 상세 운세:",
-          details
-        );
+      const result = getTodayFortuneForUser(user);
+      if (result) {
+        setFortune(result.fortune);
+        setScore(result.score);
+        setCategoryScores(result.scores);
+        setDetailItems(result.details);
       }
     } catch (error) {
       console.error(

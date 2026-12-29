@@ -54,3 +54,18 @@ export function getDayPillarCharacterName(dayPillar: string) {
 
   return color && animal ? `${color} ${animal}` : null;
 }
+
+const STEM_KO: Record<string, string> = {
+  甲: "갑", 乙: "을", 丙: "병", 丁: "정", 戊: "무",
+  己: "기", 庚: "경", 辛: "신", 壬: "임", 癸: "계",
+};
+
+const BRANCH_KO: Record<string, string> = {
+  子: "자", 丑: "축", 寅: "인", 卯: "묘", 辰: "진", 巳: "사",
+  午: "오", 未: "미", 申: "신", 酉: "유", 戌: "술", 亥: "해",
+};
+
+// 계산 결과는 한자, 캐릭터 표는 한글을 쓰므로 비교 전에 한글 일주로 맞춘다.
+export function toKoreanDayPillar(stem: string, branch: string) {
+  return `${STEM_KO[stem] ?? stem}${BRANCH_KO[branch] ?? branch}`;
+}

@@ -215,7 +215,7 @@ const fiveElementSampleFriends: FriendCharacter[] = [
     id: "sample-wood",
     name: "푸름",
     dayPillar: "갑자",
-    image: "/image/friends/preview-v2/pureum-cow.png",
+    image: "/image/friends/preview-v2/pureum-cow.webp",
     width: 82,
     previewGardenStyle: {"height":109.33333,"transformOrigin":"top left","transform":"translate(-4.87512px, -0.15762px) scale(1.13245)"},
   },
@@ -223,7 +223,7 @@ const fiveElementSampleFriends: FriendCharacter[] = [
     id: "sample-fire",
     name: "해나",
     dayPillar: "병인",
-    image: "/image/friends/preview-v2/haena-horse.png",
+    image: "/image/friends/preview-v2/haena-horse.webp",
     width: 82,
     previewGardenStyle: {"height":108.75177,"transformOrigin":"top left","transform":"translate(-5.73836px, -1.59627px) scale(1.11680)"},
   },
@@ -231,7 +231,7 @@ const fiveElementSampleFriends: FriendCharacter[] = [
     id: "sample-earth",
     name: "토리",
     dayPillar: "무진",
-    image: "/image/friends/preview-v2/tori-dog.png",
+    image: "/image/friends/preview-v2/tori-dog.webp",
     width: 82,
     previewGardenStyle: {"height":103.06944,"transformOrigin":"top left","transform":"translate(-7.49702px, -10.02500px) scale(1.19525)"},
   },
@@ -239,7 +239,7 @@ const fiveElementSampleFriends: FriendCharacter[] = [
     id: "sample-metal",
     name: "은결",
     dayPillar: "경자",
-    image: "/image/friends/preview-v2/eungyeol-snake.png",
+    image: "/image/friends/preview-v2/eungyeol-snake.webp",
     width: 82,
     previewGardenStyle: {"height":109.33333,"transformOrigin":"top left","transform":"translate(-6.06752px, -5.19396px) scale(1.17998)"},
   },
@@ -247,7 +247,7 @@ const fiveElementSampleFriends: FriendCharacter[] = [
     id: "sample-water",
     name: "하람",
     dayPillar: "임해",
-    image: "/image/friends/preview-v2/haram-hamster.png",
+    image: "/image/friends/preview-v2/haram-hamster.webp",
     width: 82,
     previewGardenStyle: {"height":74.75783,"transformOrigin":"top left","transform":"translate(-9.11661px, -16.77311px) scale(1.23674)"},
     previewGardenBubbleStyle: { transform: "translateY(-28px)" },
@@ -643,19 +643,10 @@ export default function FriendsWorld() {
       currentListPage
     );
 
-  useEffect(() => {
-    if (
-      currentListPage >
-      totalFriendListPages - 1
-    ) {
-      setCurrentListPage(
-        totalFriendListPages - 1
-      );
-    }
-  }, [
-    currentListPage,
-    totalFriendListPages,
-  ]);
+  // 친구 수가 줄면 그리는 도중에 바로 마지막 페이지로 맞춘다.
+  if (currentListPage > totalFriendListPages - 1) {
+    setCurrentListPage(totalFriendListPages - 1);
+  }
 
   const goToPreviousGardenPage = () => {
     setCurrentListPage(

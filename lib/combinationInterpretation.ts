@@ -13,7 +13,6 @@ export function getCombinationInterpretation(
   const results: CombinationResult[] = [];
 
   const bigyeon = counts["비견"] || 0;
-  const geobjae = counts["겁재"] || 0;
   const siksin = counts["식신"] || 0;
   const sanggwan = counts["상관"] || 0;
   const pyeonjae = counts["편재"] || 0;

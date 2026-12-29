@@ -117,7 +117,7 @@ describe("YearlyFortunePage flow", () => {
     const selectionSurface = main.firstElementChild as HTMLElement;
     expect(main.className).toContain("bg-white");
     expect(selectionSurface.style.backgroundImage).toContain(
-      "/image/saju/신년운세_배경화면_01.png"
+      "/image/saju/신년운세_배경화면_01.webp"
     );
     expect(selectionSurface.style.backgroundImage).not.toContain(
       "linear-gradient"

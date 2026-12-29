@@ -80,7 +80,7 @@ export default function CompatibilityPage() {
         <div className="px-5 pb-6">
           <section className="relative -mx-5 aspect-[43/32] overflow-visible bg-[#DCEEFF] px-5 py-5">
             <Image
-              src="/image/compatibility/compatibility-story-banner-v11.png"
+              src="/image/compatibility/compatibility-story-banner-v11.webp"
               alt="하트를 함께 들고 있는 두 양 캐릭터"
               fill
               priority
@@ -127,7 +127,7 @@ export default function CompatibilityPage() {
               <div className="relative h-[158px] w-[clamp(100px,26vw,108px)] shrink-0 sm:h-[146px] sm:w-[100px]">
                 <div className="relative aspect-square w-full overflow-hidden rounded-full border-[3px] border-white bg-[#E9E2FF] shadow-[0_5px_18px_rgba(105,85,173,0.18)]">
                   <Image
-                    src="/image/home/mouse_character_men.png"
+                    src="/image/home/mouse_character_men.webp"
                     alt="내 캐릭터 프로필"
                     fill
                     sizes="100px"
@@ -142,7 +142,7 @@ export default function CompatibilityPage() {
 
               <div className="relative mb-8 h-12 w-[clamp(56px,20vw,88px)] shrink-0 overflow-hidden sm:h-10 sm:w-20">
                 <Image
-                  src="/image/compatibility/compatibility-heart-connector.png"
+                  src="/image/compatibility/compatibility-heart-connector.webp"
                   alt=""
                   fill
                   unoptimized
@@ -177,7 +177,7 @@ export default function CompatibilityPage() {
               <div className="flex items-center justify-center gap-2">
                 <div className="relative h-[24px] min-w-0 flex-1 overflow-hidden">
                   <Image
-                    src="/image/compatibility/relationship-note-divider.png"
+                    src="/image/compatibility/relationship-note-divider.webp"
                     alt=""
                     width={1812}
                     height={724}
@@ -190,7 +190,7 @@ export default function CompatibilityPage() {
                 </h2>
                 <div className="relative h-[24px] min-w-0 flex-1 scale-x-[-1] overflow-hidden">
                   <Image
-                    src="/image/compatibility/relationship-note-divider.png"
+                    src="/image/compatibility/relationship-note-divider.webp"
                     alt=""
                     width={1812}
                     height={724}

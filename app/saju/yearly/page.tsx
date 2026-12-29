@@ -220,7 +220,7 @@ function YearlyFortuneFlow({
           activeYear === null
             ? {
                 backgroundImage:
-                  'url("/image/saju/신년운세_배경화면_01.png")',
+                  'url("/image/saju/신년운세_배경화면_01.webp")',
                 backgroundPosition: "top center",
                 backgroundRepeat: "no-repeat",
                 backgroundSize: "100% auto",

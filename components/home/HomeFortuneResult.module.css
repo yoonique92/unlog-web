@@ -142,6 +142,7 @@
   font-size: clamp(15px, 4vw, 16px);
   font-weight: 500;
   line-height: 1.8;
+  word-break: keep-all;
   overflow-wrap: anywhere;
 }
 .details {

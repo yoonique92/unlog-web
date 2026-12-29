@@ -2,13 +2,12 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ChevronRight,
   Search,
   ShieldCheck,
   Sparkles,
-  Star,
   UserRoundSearch,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -31,9 +30,9 @@ type MenuCard = {
 };
 
 const insightCards: MenuCard[] = [
-  { title: "신년운세", description: "", icon: UserRoundSearch, color: "bg-[#EEE9FF] text-[#7652E8]", href: "/saju/yearly", image: "/image/saju/new-year-card-main-v2.png" },
-  { title: "대운 흐름", description: "", icon: ShieldCheck, color: "bg-[#EEE9FF] text-[#7652E8]", image: "/image/saju/daeun-card-background.png", overlayImage: "/image/saju/daeun-card-title.png" },
-  { title: "월별 운세", description: "", icon: Search, color: "bg-[#EEE9FF] text-[#7652E8]", image: "/image/saju/monthly-card-background.png", overlayImage: "/image/saju/monthly-card-title-v3.png" },
+  { title: "신년운세", description: "", icon: UserRoundSearch, color: "bg-[#EEE9FF] text-[#7652E8]", href: "/saju/yearly", image: "/image/saju/new-year-card-main-v2.webp" },
+  { title: "대운 흐름", description: "", icon: ShieldCheck, color: "bg-[#EEE9FF] text-[#7652E8]", image: "/image/saju/daeun-card-background.webp", overlayImage: "/image/saju/daeun-card-title.webp" },
+  { title: "월별 운세", description: "", icon: Search, color: "bg-[#EEE9FF] text-[#7652E8]", image: "/image/saju/monthly-card-background.webp", overlayImage: "/image/saju/monthly-card-title-v3.webp" },
 ];
 
 const lifeStoryTopics = [
@@ -77,6 +76,7 @@ function SajuMenuSection({
   compact = false,
   featuredFirst = false,
   onNavigate,
+  onPending,
 }: {
   number: string;
   title: string;
@@ -85,6 +85,7 @@ function SajuMenuSection({
   compact?: boolean;
   featuredFirst?: boolean;
   onNavigate?: (href: string) => void;
+  onPending: (title: string) => void;
 }) {
   return (
     <section className="mt-7">
@@ -97,7 +98,7 @@ function SajuMenuSection({
               key={menu.title}
               type="button"
               aria-label={menu.title}
-              onClick={menu.href ? () => onNavigate?.(menu.href!) : undefined}
+              onClick={() => menu.href ? onNavigate?.(menu.href) : onPending(menu.title)}
               className={`saju-jelly-card relative cursor-pointer overflow-hidden rounded-[20px] border border-[#ECECF0] bg-[#F7F7F9] p-3 text-left shadow-[0_6px_18px_rgba(78,62,137,0.045)] ${compact ? `h-[127px] ${featuredFirst && index === 0 ? "col-span-2" : ""} ${!menu.image ? menu.color : ""}` : "aspect-square"}`}
             >
               {menu.image ? (
@@ -149,7 +150,7 @@ function SajuMenuSection({
   );
 }
 
-function LifeStorySection() {
+function LifeStorySection({ onPending }: { onPending: (title: string) => void }) {
   const [selectedTag, setSelectedTag] = useState<FortuneTag>("애정운");
   const visibleTopics = selectedTag === "애정운" ? lifeStoryTopics : [];
 
@@ -173,12 +174,18 @@ function LifeStorySection() {
           </button>
         ))}
       </div>
+      {visibleTopics.length === 0 && (
+        <p className="mt-3 px-1 py-4 text-[14px] font-medium text-[#8C8598]">
+          {selectedTag} 이야기는 준비하고 있어요.
+        </p>
+      )}
       {visibleTopics.length > 0 && (
         <div className="mt-3 border-t border-[#EEEAF2]">
           {visibleTopics.map((topic) => (
             <button
               key={topic}
               type="button"
+              onClick={() => onPending(topic)}
               className="flex min-h-[58px] w-full items-center border-b border-[#EEEAF2] bg-white px-1 py-[15px] text-left transition active:bg-[#FAF9FD]"
             >
               <span className="min-w-0 flex-1 break-keep text-[16px] font-bold leading-[1.45] tracking-[-0.025em] text-[#302A48] sm:text-[14px]">
@@ -198,6 +205,15 @@ export default function SajuDashboard({
   bannerImage,
 }: SajuDashboardProps) {
   const router = useRouter();
+  const [pendingTitle, setPendingTitle] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!pendingTitle) return;
+    const timer = window.setTimeout(() => setPendingTitle(null), 2500);
+    return () => window.clearTimeout(timer);
+  }, [pendingTitle]);
+
+  const showPending = (title: string) => setPendingTitle(title);
 
   return (
     <main className="min-h-full bg-[#DCD8FF]">
@@ -252,7 +268,7 @@ export default function SajuDashboard({
               <div className="absolute h-[78px] w-[78px] rounded-full border border-white/80" />
               <div className="relative flex h-[108px] w-[108px] items-center justify-center rounded-full bg-white/20 backdrop-blur-[1px]">
                 <Image
-                  src="/image/home/mouse_character_men.png"
+                  src="/image/home/mouse_character_men.webp"
                   alt={`${user.name}님의 사주 캐릭터`}
                   width={120}
                   height={120}
@@ -272,11 +288,19 @@ export default function SajuDashboard({
             compact
             featuredFirst
             onNavigate={(href) => router.push(href)}
+            onPending={showPending}
           />
 
-          <LifeStorySection />
+          <LifeStorySection onPending={showPending} />
         </div>
 
+        <div role="status" className="pointer-events-none sticky bottom-4 z-20 flex justify-center px-5">
+          {pendingTitle && (
+            <p className="break-keep rounded-full bg-[#302A48]/90 px-4 py-2 text-center text-[13px] font-bold text-white">
+              아직 준비하고 있는 풀이예요.
+            </p>
+          )}
+        </div>
       </div>
     </main>
   );

@@ -1,28 +1,39 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 
 import type { UnlogUser } from "../../../lib/user";
 import SajuManse from "../../../components/saju/SajuManse";
 
+const subscribeToProfile = (onChange: () => void) => {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+};
+
+function parseUser(savedProfile: string | null | undefined): UnlogUser | null {
+  if (!savedProfile) return null;
+  try {
+    return JSON.parse(savedProfile) as UnlogUser;
+  } catch {
+    return null;
+  }
+}
+
 export default function SajuDetailPage() {
   const router = useRouter();
-  const [user, setUser] = useState<UnlogUser | null>(null);
+  // undefined는 서버에서 그린 화면이라 아직 저장된 정보를 모르는 상태다.
+  const savedProfile = useSyncExternalStore(
+    subscribeToProfile,
+    () => localStorage.getItem("unlog-user"),
+    () => undefined,
+  );
+  const user = useMemo(() => parseUser(savedProfile), [savedProfile]);
 
   useEffect(() => {
-    try {
-      const savedProfile = localStorage.getItem("unlog-user");
-      if (!savedProfile) {
-        router.replace("/saju");
-        return;
-      }
-      setUser(JSON.parse(savedProfile) as UnlogUser);
-    } catch {
-      router.replace("/saju");
-    }
-  }, [router]);
+    if (savedProfile !== undefined && !user) router.replace("/saju");
+  }, [router, savedProfile, user]);
 
   return (
     <main className="min-h-full bg-[#F5F2FF]">

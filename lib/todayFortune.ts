@@ -394,55 +394,6 @@ const groupInteraction =
     );
   }
 
-  /*
-    개발 확인용
-  */
-
-  console.log(
-    "오늘 운세 V5:",
-    {
-      stemTenGod:
-        todayStemTenGod,
-
-      branchTenGod:
-        todayBranchTenGod,
-
-      interaction:
-  interaction
-    ? "정확한 십성 조합 해석"
-    : groupInteraction
-    ? "5그룹 조합 해석"
-    : "기본 십성 해석",
-group: groupInteraction
-  ? {
-      stem:
-        groupInteraction.stemGroup,
-
-      branch:
-        groupInteraction.branchGroup,
-    }
-  : null,
-      selected: {
-        love:
-          loveTenGod,
-
-        money:
-          moneyTenGod,
-
-        career:
-          careerTenGod,
-
-        study:
-          studyTenGod,
-
-        health:
-          healthTenGod,
-      },
-
-      headline,
-    }
-  );
-
   return {
     headline,
     tip,

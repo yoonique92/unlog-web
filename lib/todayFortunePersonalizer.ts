@@ -235,18 +235,6 @@ export function personalizeTodayFortune({
       return item;
     });
 
-  console.log("V7 원국 개인화:", {
-    counts,
-
-    groups: {
-      companion: companionCount,
-      expression: expressionCount,
-      wealth: wealthCount,
-      officer: officerCount,
-      resource: resourceCount,
-    },
-  });
-
   return {
     ...fortune,
     fortunes: personalizedFortunes,

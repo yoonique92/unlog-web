@@ -158,7 +158,7 @@ export default function MyPage() {
               <div className="flex min-h-[112px] items-center gap-4">
                 <div className="flex h-[88px] w-[88px] shrink-0 items-center justify-center rounded-full bg-white">
                   <Image
-                    src="/image/home/mouse_character_men.png"
+                    src="/image/home/mouse_character_men.webp"
                     alt="운로그 캐릭터"
                     width={120}
                     height={120}

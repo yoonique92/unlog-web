@@ -53,7 +53,7 @@ export default function HomeFortuneResult({ children, onClose, onDetails, return
         <div className={styles.artwork} aria-hidden="true">
           <span className={styles.glow} />
           <Image
-            src="/image/home/fortune-result-orb.png"
+            src="/image/home/fortune-result-orb.webp"
             alt=""
             width={1254}
             height={1254}
