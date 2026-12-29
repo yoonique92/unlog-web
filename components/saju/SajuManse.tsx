@@ -9,6 +9,13 @@ const fiveElementBackgrounds: Record<string, string> = {
   수: "#CCD0D6",
 };
 
+const PILLAR_COLUMNS = [
+  { position: "hour", label: "시주" },
+  { position: "day", label: "일주" },
+  { position: "month", label: "월주" },
+  { position: "year", label: "년주" },
+] as const;
+
 type SajuManseProps = {
   user: UnlogUser;
   showProfileSummary?: boolean;
@@ -46,67 +53,47 @@ export default function SajuManse({
         ? `${user.birthHour}시`
         : `${user.birthHour}시 ${user.birthMinute}분`
   } | ${user.gender === "female" ? "여성" : "남성"}`;
-  const pillars = [
-    {
-      label: "시주",
-      stem: user.birthTimeUnknown ? "-" : saju.pillarDetails.hour.stem,
-      branch: user.birthTimeUnknown ? "-" : saju.pillarDetails.hour.branch,
-      stemKo: user.birthTimeUnknown ? "" : saju.pillarDetails.hour.stemKo,
-      branchKo: user.birthTimeUnknown ? "" : saju.pillarDetails.hour.branchKo,
-      stemElement: user.birthTimeUnknown ? "" : saju.pillarDetails.hour.element.stem,
-      branchElement: user.birthTimeUnknown ? "" : saju.pillarDetails.hour.element.branch,
-      stemTenGod: saju.tenGods.hour.stem || "-",
-      branchTenGod: saju.tenGods.hour.branch || "-",
-    },
-    {
-      label: "일주",
-      stem: saju.pillarDetails.day.stem,
-      branch: saju.pillarDetails.day.branch,
-      stemKo: saju.pillarDetails.day.stemKo,
-      branchKo: saju.pillarDetails.day.branchKo,
-      stemElement: saju.pillarDetails.day.element.stem,
-      branchElement: saju.pillarDetails.day.element.branch,
-      stemTenGod:
-        !saju.tenGods.day.stem || saju.tenGods.day.stem === "(일간)"
-          ? "일간"
-          : saju.tenGods.day.stem,
-      branchTenGod: saju.tenGods.day.branch || "-",
-    },
-    {
-      label: "월주",
-      stem: saju.pillarDetails.month.stem,
-      branch: saju.pillarDetails.month.branch,
-      stemKo: saju.pillarDetails.month.stemKo,
-      branchKo: saju.pillarDetails.month.branchKo,
-      stemElement: saju.pillarDetails.month.element.stem,
-      branchElement: saju.pillarDetails.month.element.branch,
-      stemTenGod: saju.tenGods.month.stem || "-",
-      branchTenGod: saju.tenGods.month.branch || "-",
-    },
-    {
-      label: "년주",
-      stem: saju.pillarDetails.year.stem,
-      branch: saju.pillarDetails.year.branch,
-      stemKo: saju.pillarDetails.year.stemKo,
-      branchKo: saju.pillarDetails.year.branchKo,
-      stemElement: saju.pillarDetails.year.element.stem,
-      branchElement: saju.pillarDetails.year.element.branch,
-      stemTenGod: saju.tenGods.year.stem || "-",
-      branchTenGod: saju.tenGods.year.branch || "-",
-    },
-  ];
-  const positions = ["hour", "day", "month", "year"] as const;
-  const twelveStages = positions.map((position) =>
+  const pillars = PILLAR_COLUMNS.map(({ position, label }) => {
+    const tenGods = {
+      stemTenGod: position === "day" ? "일간" : saju.tenGods[position].stem || "-",
+      branchTenGod: saju.tenGods[position].branch || "-",
+    };
+    if (position === "hour" && user.birthTimeUnknown) {
+      return {
+        label,
+        stem: "-",
+        branch: "-",
+        stemKo: "",
+        branchKo: "",
+        stemElement: "",
+        branchElement: "",
+        ...tenGods,
+      };
+    }
+
+    const detail = saju.pillarDetails[position];
+    return {
+      label,
+      stem: detail.stem,
+      branch: detail.branch,
+      stemKo: detail.stemKo,
+      branchKo: detail.branchKo,
+      stemElement: detail.element.stem,
+      branchElement: detail.element.branch,
+      ...tenGods,
+    };
+  });
+  const twelveStages = PILLAR_COLUMNS.map(({ position }) =>
     position === "hour" && user.birthTimeUnknown
       ? ["-"]
       : [saju.stages12.bong[position] || "-"]
   );
-  const twelveSals = positions.map((position) =>
+  const twelveSals = PILLAR_COLUMNS.map(({ position }) =>
     position === "hour" && user.birthTimeUnknown
       ? ["-"]
       : [saju.sals[position].twelveSal || "-"]
   );
-  const otherSals = positions.map((position) => {
+  const otherSals = PILLAR_COLUMNS.map(({ position }) => {
     if (position === "hour" && user.birthTimeUnknown) return ["-"];
 
     const names = saju.sals[position].sals.map((sal) => sal.name);
