@@ -42,3 +42,6 @@ next-env.d.ts
 /data/
 /test-results/
 /.pages-build-*/
+
+# 테스트 배포에서만 복사해 쓰는 관리자 잠금
+/proxy.ts
