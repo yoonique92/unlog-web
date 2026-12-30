@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 
 type Entry = {
   friend: { id: string | number; name: string; image: string };
-  relationship: { todayChemistryScore: number };
+  relationship: { todayChemistryScore: number } | null;
 };
 
 export default function FriendGrid<T extends Entry>({ matches, best, onSelect }: {
@@ -18,7 +18,7 @@ export default function FriendGrid<T extends Entry>({ matches, best, onSelect }:
   const thumb = useRef<HTMLDivElement>(null);
   const visible = matches.filter(({ friend }) => friend.name.includes(query.trim()));
   if (order === "name") visible.sort((a, b) => a.friend.name.localeCompare(b.friend.name, "ko"));
-  if (order === "score") visible.sort((a, b) => b.relationship.todayChemistryScore - a.relationship.todayChemistryScore);
+  if (order === "score") visible.sort((a, b) => (b.relationship?.todayChemistryScore ?? 0) - (a.relationship?.todayChemistryScore ?? 0));
   const rows = Math.ceil(visible.length / 4);
   const icon = "grid size-[8.5cqw] place-items-center rounded-full bg-white/75 text-[#996dce] shadow-[0_1px_3px_#81567114]";
   function toggleSearch() {

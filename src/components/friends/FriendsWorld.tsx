@@ -14,6 +14,7 @@ import {
   type FriendRelationshipResult,
 } from "../../lib/friends/friendRelationship";
 import { FRIEND_LIMIT_REACHED_MESSAGE, MAX_STORED_FRIENDS } from "../../lib/friends/limit";
+import { RELATIONSHIP_PATH, saveRelationshipTarget } from "../../lib/friends/relationshipTarget";
 import {
   createDevelopmentMockFriends,
   fiveElementSampleFriends,
@@ -29,8 +30,9 @@ import FriendInvitePopup from "./FriendInvitePopup";
 import FriendMatchPopup from "./FriendMatchPopup";
 
 type ApiFriend = FriendCharacter & { connectionId: string };
-type FriendMatch = { friend: FriendCharacter; relationship: FriendRelationshipResult };
-type MySaju = { dayPillar: string; pillars?: FourPillars };
+// 내 사주 정보가 없으면 궁합을 계산하지 않고 relationship을 비워 둔다.
+type FriendMatch = { friend: FriendCharacter; relationship: FriendRelationshipResult | null };
+type MySaju = { dayPillar: string; pillars: FourPillars };
 
 const isDevelopmentEnvironment = process.env.NODE_ENV === "development";
 const isPagesPreview = process.env.NEXT_PUBLIC_UNLOG_PAGES === "true";
@@ -40,12 +42,11 @@ const sampleFriends = getDevelopmentSampleFriends({
   sampleFriends: fiveElementSampleFriends,
 });
 
-// 내 사주 정보가 없을 때 궁합 계산에 쓰는 기본 일주
-const DEFAULT_MY_SAJU: MySaju = { dayPillar: "갑자" };
+const getMatchScore = ({ relationship }: FriendMatch) => relationship?.todayChemistryScore ?? 0;
 
 export default function FriendsWorld() {
   const router = useRouter();
-  const [mySaju, setMySaju] = useState(DEFAULT_MY_SAJU);
+  const [mySaju, setMySaju] = useState<MySaju | null>(null);
   const [friends, setFriends] = useState<FriendCharacter[]>(sampleFriends);
   const [storedFriendCount, setStoredFriendCount] = useState(0);
   const [selectedFriend, setSelectedFriend] = useState<FriendMatch | null>(null);
@@ -116,7 +117,7 @@ export default function FriendsWorld() {
     () =>
       friends.map((friend) => ({
         friend,
-        relationship: getFriendRelationship({
+        relationship: mySaju && getFriendRelationship({
           myDayPillar: mySaju.dayPillar,
           friendDayPillar: friend.dayPillar,
           myPillars: mySaju.pillars,
@@ -127,13 +128,12 @@ export default function FriendsWorld() {
       })),
     [friends, mySaju, today.stem, today.branch],
   );
-  const bestMatch = matches.reduce<FriendMatch | null>(
-    (best, match) =>
-      !best || match.relationship.todayChemistryScore > best.relationship.todayChemistryScore
-        ? match
-        : best,
-    null,
-  );
+  const bestMatch = mySaju
+    ? matches.reduce<FriendMatch | null>(
+        (best, match) => (!best || getMatchScore(match) > getMatchScore(best) ? match : best),
+        null,
+      )
+    : null;
 
   const deleteFriend = async () => {
     if (!deleteTargetFriend) return;
@@ -189,14 +189,8 @@ export default function FriendsWorld() {
   };
 
   const goToRelationshipDetail = (friend: FriendCharacter) => {
-    const params = new URLSearchParams({
-      name: friend.name,
-      dayPillar: friend.dayPillar,
-      image: friend.image,
-      ...(friend.pillars ? { pillars: JSON.stringify(friend.pillars) } : {}),
-    });
-
-    router.push(`/friends/relationship?${params}`);
+    saveRelationshipTarget(friend);
+    router.push(RELATIONSHIP_PATH);
   };
 
   return (
@@ -261,10 +255,10 @@ export default function FriendsWorld() {
             </span>
           )}
         </div>
-        {bestMatch && (
+        {matches.length > 0 && (
           <button
             type="button"
-            onClick={() => goToRelationshipDetail(bestMatch.friend)}
+            onClick={() => goToRelationshipDetail((bestMatch ?? matches[0]).friend)}
             className="absolute left-1/2 top-[calc(100%_-_10cqw)] z-40 flex h-[9.5cqw] min-h-[34px] w-[41.4%] -translate-x-1/2 items-center justify-center gap-[0.32em] rounded-full bg-linear-to-b from-[#a481e5] to-[#9069d1] px-2 text-[clamp(12.5px,4.05cqw,17.6px)] leading-none font-bold whitespace-nowrap text-white shadow-[0_3px_7px_#67419d26] active:brightness-95"
           >
             <span>궁합 확인하기</span>

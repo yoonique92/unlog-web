@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight } from "../../components/common/icons";
 
 import MyProfileBirthDate from "../../components/compatibility/MyProfileBirthDate";
 import { PARTNER_STORAGE_KEY, parsePartner } from "../../lib/friends/compatibilityPartner";
+import { RELATIONSHIP_PATH, saveRelationshipTarget } from "../../lib/friends/relationshipTarget";
 import { toKoreanPillar } from "../../lib/saju/dayPillarCharacter";
 import type { UnlogUser } from "../../lib/user/user";
 import { calculateUserSaju } from "../../lib/user/userSaju";
@@ -49,17 +50,16 @@ const TestPartnerPanel = process.env.NEXT_PUBLIC_UNLOG_TEST_TOOLS === "true"
 
 const subscribeNothing = () => () => {};
 
-function relationshipPath(partner: UnlogUser) {
+function toRelationshipTarget(partner: UnlogUser) {
   const saju = calculateUserSaju(partner);
-  const params = new URLSearchParams({
+  return {
     name: partner.name,
     dayPillar: toKoreanPillar(`${saju.dayStem}${saju.dayBranch}`),
     image: partner.gender === "female"
       ? "/image/friends/tiger_character_women.webp"
       : "/image/friends/dragon_character_men.webp",
-    pillars: JSON.stringify(saju.pillars),
-  });
-  return `/friends/relationship?${params}`;
+    pillars: saju.pillars,
+  };
 }
 
 export default function CompatibilityPage() {
@@ -104,7 +104,8 @@ export default function CompatibilityPage() {
       return;
     }
     try {
-      router.push(relationshipPath(partner));
+      saveRelationshipTarget(toRelationshipTarget(partner));
+      router.push(RELATIONSHIP_PATH);
     } catch {
       setIsPartnerFormOpen(true);
     }
