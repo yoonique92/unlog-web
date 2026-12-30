@@ -4,10 +4,11 @@ import type { FriendRelationshipResult } from "../../lib/friends/friendRelations
 import type { FriendCharacter } from "../../lib/friends/sampleFriends";
 import { getDayPillarCharacterName } from "../../lib/saju/dayPillarCharacter";
 import Popup from "../common/Popup";
+import { MISSING_PROFILE_DESCRIPTION, MISSING_PROFILE_TITLE } from "./RelationshipGuide";
 
 type FriendMatchPopupProps = {
   friend: FriendCharacter;
-  relationship: FriendRelationshipResult;
+  relationship: FriendRelationshipResult | null;
   onClose: () => void;
   onOpenDetail: (friend: FriendCharacter) => void;
   onDelete: (friend: FriendCharacter) => void;
@@ -49,7 +50,7 @@ export default function FriendMatchPopup({
             </p>
           </div>
         </div>
-        <div className="mr-[10px] flex h-[52px] shrink-0 flex-col items-end justify-center">
+        {relationship && <div className="mr-[10px] flex h-[52px] shrink-0 flex-col items-end justify-center">
           <p className="whitespace-nowrap text-[11px] font-bold leading-none text-[#EC5C94]">
             오늘 궁합
           </p>
@@ -59,15 +60,15 @@ export default function FriendMatchPopup({
             </span>
             <span className="mb-[1px] ml-[2px] text-[13px] font-bold text-[#EC5C94]">점</span>
           </div>
-        </div>
+        </div>}
       </div>
       <div className="my-4 h-px bg-[#EEEAF5]" />
       <div className="px-3">
         <p className="break-keep text-[15px] font-extrabold text-[#302B64]">
-          {relationship.friendRoleTitle}
+          {relationship ? relationship.friendRoleTitle : MISSING_PROFILE_TITLE}
         </p>
         <p className="mt-[3px] break-keep text-[15px] font-medium leading-[1.65] text-[#5F5A68]">
-          {relationship.friendRoleDescription}
+          {relationship ? relationship.friendRoleDescription : MISSING_PROFILE_DESCRIPTION}
         </p>
       </div>
       <div aria-hidden="true" className="mb-5 mt-3 h-px bg-[#EEEAF5]" />

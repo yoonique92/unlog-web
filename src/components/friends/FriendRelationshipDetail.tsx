@@ -1,19 +1,20 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ChevronLeft } from "../common/icons";
 
 import { getDayPillarCharacterName } from "../../lib/saju/dayPillarCharacter";
 import { getTodaySaju } from "../../lib/today/today";
 import {
   getFriendRelationship,
-  type FourPillars,
   type FriendRelationshipResult,
 } from "../../lib/friends/friendRelationship";
+import { readRelationshipTarget, type RelationshipTarget } from "../../lib/friends/relationshipTarget";
 import { readSavedUser } from "../../lib/user/savedUser";
 import { getUserSaju } from "../../lib/user/userSaju";
+import RelationshipGuide from "./RelationshipGuide";
 
 type TodayChemistryCopy = { headline: string; body: string; advice: string };
 
@@ -68,26 +69,14 @@ export function getTodayChemistryCopy(score: number): TodayChemistryCopy {
   };
 }
 
+type DetailState = { target: RelationshipTarget | null; relationship: FriendRelationshipResult | null };
+
 export default function FriendRelationshipDetail() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const friendName = searchParams.get("name") ?? "친구";
-  const friendDayPillar = searchParams.get("dayPillar") ?? "";
-  const friendImage = searchParams.get("image") ?? "/image/friends/mouse_character_men.webp";
-  const friendPillarsParam = searchParams.get("pillars");
-  const friendPillars = useMemo(() => {
-    try {
-      return friendPillarsParam ? (JSON.parse(friendPillarsParam) as FourPillars) : undefined;
-    } catch {
-      return undefined;
-    }
-  }, [friendPillarsParam]);
-
-  const [relationship, setRelationship] = useState<FriendRelationshipResult | null>(null);
+  const [state, setState] = useState<DetailState | null>(null);
 
   useEffect(() => {
-    if (!friendDayPillar) return;
-
+    const target = readRelationshipTarget();
     let mySaju: ReturnType<typeof getUserSaju> = null;
     try {
       mySaju = getUserSaju(readSavedUser());
@@ -97,20 +86,22 @@ export default function FriendRelationshipDetail() {
 
     const today = getTodaySaju();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 브라우저에 저장된 정보는 첫 화면을 그린 뒤에만 읽을 수 있다
-    setRelationship(
-      getFriendRelationship({
-        myDayPillar: mySaju ? `${mySaju.dayStem}${mySaju.dayBranch}` : "갑자",
-        friendDayPillar,
-        myPillars: mySaju?.pillars,
-        friendPillars,
+    setState({
+      target,
+      relationship: target && mySaju && getFriendRelationship({
+        myDayPillar: `${mySaju.dayStem}${mySaju.dayBranch}`,
+        friendDayPillar: target.dayPillar,
+        myPillars: mySaju.pillars,
+        friendPillars: target.pillars,
         todayStem: today.stem,
         todayBranch: today.branch,
       }),
-    );
-  }, [friendDayPillar, friendPillars]);
+    });
+  }, []);
 
+  const target = state?.target;
+  const relationship = state?.relationship;
   const detail = relationship ? getTodayChemistryCopy(relationship.todayChemistryScore) : null;
-  const characterName = getDayPillarCharacterName(friendDayPillar);
 
   return (
     <main className="min-h-full bg-[#F5F2FF] pb-12">
@@ -133,7 +124,9 @@ export default function FriendRelationshipDetail() {
       </header>
       {/* 본문 */}
       <div className="mx-auto max-w-[480px] px-4 py-5">
-        {!relationship || !detail ? (
+        {state && !(target && relationship) ? (
+          <RelationshipGuide missing={target ? "profile" : "target"} />
+        ) : !target || !relationship || !detail ? (
           <div className="rounded-[28px] bg-white px-5 py-10 text-center shadow-sm">
             <p className="text-[14px] font-medium text-[#77727F]">
               오늘의 궁합을 살펴보고 있어요...
@@ -147,8 +140,8 @@ export default function FriendRelationshipDetail() {
               <div className="flex justify-center">
                 <div className="flex h-[86px] w-[86px] items-center justify-center rounded-[28px] bg-[#F2EDFF]">
                   <Image
-                    src={friendImage}
-                    alt={`${friendName} 캐릭터`}
+                    src={target.image}
+                    alt={`${target.name} 캐릭터`}
                     width={78}
                     height={78}
                     className="h-[78px] w-[78px] object-contain"
@@ -157,11 +150,11 @@ export default function FriendRelationshipDetail() {
               </div>
               {/* 일주 캐릭터명 */}
               <p className="mt-4 text-[13px] font-semibold tracking-[-0.02em] text-[#8A7BBC]">
-                {characterName}
+                {getDayPillarCharacterName(target.dayPillar)}
               </p>
               {/* 제목 */}
               <h2 className="mt-[3px] text-[21px] font-extrabold tracking-[-0.03em] text-[#18145B]">
-                <span className="text-[#7047FF]">{friendName}님</span>과 오늘의 궁합
+                <span className="text-[#7047FF]">{target.name}님</span>과 오늘의 궁합
               </h2>
               {/* 점수 */}
               <div className="mt-4 flex items-end justify-center">
